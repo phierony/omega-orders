@@ -1,0 +1,37 @@
+# Lean / Lake build output and downloaded dependencies
+/.lake/
+/lake-packages/
+/build/
+
+# Blueprint build output (rebuilt by `leanblueprint pdf/web` and by CI)
+/blueprint/print/
+/blueprint/web/
+/blueprint/lean_decls
+/blueprint/src/*.paux
+/blueprint/src/web.bbl
+
+# LaTeX auxiliary files
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv
+*.bbl
+*.blg
+
+# Jekyll
+/home_page/_site/
+/home_page/.jekyll-cache/
+
+# Python
+__pycache__/
+*.pyc
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

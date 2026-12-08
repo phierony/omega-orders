@@ -1,0 +1,2605 @@
+% Blueprint for Proposition 3.8 of Fornasiero--Hieronymi--Walsberg,
+% "How to avoid a compact set" (Adv. Math. 317 (2017)), i.e. the
+% omega-order version of Hieronymi--Tychonievich, Theorem A, and its
+% consequence for expansions of the real field (cf. HT, Theorem E).
+%
+% Lean declarations are in the namespace FHW, in the files FHW/*.lean.
+% Variables are indexed by arbitrary finite types: the first option of the
+% implementation note in Chapter 3.
+
+%======================================================================
+\chapter{Introduction}
+%======================================================================
+
+This blueprint contains a complete proof of Proposition~3.8 of
+Fornasiero, Hieronymi and Walsberg~\cite{FHW}, written so that it can be
+formalized in Lean step by step. In~\cite{FHW} the proposition is the
+version of Theorem~A of Hieronymi and Tychonievich~\cite{HT} in which the
+closed discrete index set is replaced by an arbitrary definable
+$\omega$-order, and its proof is left to the reader.
+
+\paragraph{Informal statement.}
+Let $\mathcal R$ be an expansion of $(\R,<)$ that defines an open interval
+$U\subseteq\R$, a set $D\subseteq\R$ with an ordering $\prec$, and a function
+$g\colon\R^3\times D\to D$ such that
+\begin{itemize}
+  \item $(D,\prec)$ has order type $\omega$ and $D$ is dense in $U$;
+  \item for all $a<b$ in $U$ and all $e\preceq d$ in $D$, the set
+        $\{c\in\Ioo ab : g(c,a,b,d)=e\}$ has nonempty interior.
+\end{itemize}
+Then for every $n$, every subset of $D^n$ and every open subset of $U^n$ is
+definable in $\mathcal R$ (with parameters).
+
+\paragraph{Strategy.}
+\begin{enumerate}
+  \item \emph{Reduction.} An open $W\subseteq U^n$ is the union of the boxes
+        with corners in $D$ that it contains, so it is definable from a
+        subset of $D^{2n}$ (Chapter~\ref{chap:main}). It remains to define
+        arbitrary $A\subseteq D^m$.
+  \item \emph{Decoding.} For $c\in\R$ and $e\in D$ let $\lambda$ and $\rho$
+        be the neighbours of $c$ in the finite set
+        $\seg e=\{x\in D : x\preceq e\}$. The set $\LA(\gamma)$ of
+        \emph{left approximations} of a real $\gamma$ consists of the
+        $e\in D$ that are their own left neighbour of $\gamma$. For
+        parameters $\delta\in D$, $\gamma\in\R$ and $c\in\R^m$ we put
+        \[
+          \Y_m(\delta,\gamma,c)=\{(g(c_i,\lambda_i,\rho_i,e))_{i<m} :
+          e\in\LA(\gamma),\ \delta\preceq e\},
+        \]
+        where $\lambda_i,\rho_i$ are the neighbours of $c_i$ in $\seg e$.
+        This family is uniformly definable
+        (Chapters~\ref{chap:decode}--\ref{chap:defdecode}).
+  \item \emph{Construction.} Given $A=\{a_n : n\in\N\}\subseteq D^m$ we
+        build, by recursion on $n$, stages $d_0\prec d_1\prec\cdots$ and
+        nested intervals for $\gamma$ and for each $c_i$, so that the left
+        approximations of $\gamma$ above $d_0$ are exactly the $d_n$, and at
+        stage $d_n$ the real $c_i$ decodes to $a_{n,i}$
+        (Chapter~\ref{chap:construction}). Then $\Y_m(d_0,\gamma,c)=A$.
+\end{enumerate}
+
+\paragraph{Relation to~\cite{HT}.}
+In~\cite{HT} the index set is a closed discrete $D\subseteq\R_{\ge 0}$
+ordered by $<$, and real values enter through $f\colon D\to\R$ with $f(D)$
+dense in $U$. Here the index order is $\prec$ and the values are the elements
+of $D$ themselves. Comparisons of indices ($e\le d$, $D_{\le d}$) become
+$e\preceq d$ and $\seg d$; comparisons of values ($f(e)<f(d)$, $f(e)<c$)
+become comparisons in $\R$. The finite approximations $(L,R)$ of~\cite{HT}
+are the pairs $(\LA(c)\cap\seg d,\ \text{right approximations}\cap\seg d)$;
+we avoid them by working directly with nested intervals whose endpoints are
+consecutive in $\seg d$. Instead of the real $c_2$ of~\cite{HT}, which marks
+the start of each $m$-tuple, we use $m$ coding reals; the number of
+parameters is irrelevant for definability.
+
+\paragraph{Expansions of the real field.}
+Chapter~\ref{chap:field} applies the proposition to expansions of
+$(\R,<,+,\cdot)$: if such an expansion defines a dense $\omega$-orderable
+set, then it defines $\mathbb Z$ and every open subset of every $\R^n$
+(Corollary~\ref{cor:field-fo}). This extends Theorem~E of~\cite{HT}, whose
+proof the chapter follows: the field operations give a decoding function
+$g$ satisfying hypothesis (ii) automatically. The chapter ends with the
+case of a definable discrete $D\subseteq\R^n$ and $f\colon D\to\R$ with
+somewhere dense image (Corollary~\ref{cor:discrete-fo}), which contains
+Hieronymi's theorems~\cite{H10,H11} for $K=\R$.
+
+\paragraph{Formal setting.}
+Instead of first-order formulas we work with a \emph{definability
+structure} (Definition~\ref{def:defstr}): a family of subsets of the
+$\R^\alpha$, $\alpha$ a finite type of variables, closed under the
+operations that first-order definability is closed
+under. Lemma~\ref{lem:bridge} shows that the sets definable with parameters
+in any first-order expansion of $(\R,<)$ (Mathlib's \texttt{Set.Definable})
+form such a structure. Theorem~\ref{thm:main} is the statement for an
+arbitrary definability structure, and Corollary~\ref{cor:fo} is
+Proposition~3.8 of \cite{FHW} as stated there.
+
+\paragraph{Conventions.}
+\begin{itemize}
+  \item Variables are indexed by types. For a type $\alpha$, $\R^\alpha$ is
+        the set of functions $\alpha\to\R$, with coordinates $x_i$ for
+        $i\in\alpha$. In particular $\R^n=\R^{\fin n}$, where
+        $\fin n=\{0,\dots,n-1\}$ is \texttt{Fin n}; tuples in $\R^n$ are
+        indexed from $0$. Definability is only considered for finite
+        $\alpha$.
+  \item One new variable: \texttt{Option}~$\alpha$ is $\alpha$ together with
+        one new element $\star$ (\texttt{none}). For $x\in\R^\alpha$ and
+        $t\in\R$, $\snoc(x,t)\in\R^{\texttt{Option}\,\alpha}$ is $x$ extended
+        by the value $t$ at $\star$ (\texttt{Option.elim' t x}).
+  \item A tuple of new variables: for $x\in\R^\alpha$ and $z\in\R^\beta$,
+        $\app(x,z)\in\R^{\alpha\oplus\beta}$ has the coordinates $x_i$ at
+        $\texttt{inl}\,i$ and $z_j$ at $\texttt{inr}\,j$
+        (\texttt{Sum.elim x z}).
+  \item A relation $\prec$ on $\R$ is a binary predicate \texttt{prec} on
+        $\R$, and a function $g\colon\R^4\to\R$ is curried: $g(c,a,b,d)$ is
+        \texttt{g c a b d}.
+  \item $\Ioo ab$, $\Icc ab$, $\Ioc ab$, $\Ico ab$ are the intervals as in
+        Mathlib. In particular $\Ioo ab=\emptyset$ when $b\le a$.
+\end{itemize}
+
+%======================================================================
+\chapter{Setting and statement}
+\label{chap:setting}
+%======================================================================
+
+\begin{definition}[Definability structure]
+\label{def:defstr}
+\lean{FHW.DefStructure}
+\leanok
+A \emph{definability structure} on $\R$ is a family
+$\cS=(\cS_\alpha)_\alpha$, indexed by types $\alpha$, with $\cS_\alpha$ a set
+of subsets of $\R^\alpha$, such that for all finite types $\alpha$, $\beta$:
+\begin{enumerate}
+  \item[(S1)] $\emptyset\in\cS_\alpha$; if $X,Y\in\cS_\alpha$ then
+        $X\cap Y\in\cS_\alpha$ and $\R^\alpha\setminus X\in\cS_\alpha$.
+  \item[(S2)] (Reindexing) If $\sigma\colon\alpha\to\beta$ is any map and
+        $X\in\cS_\alpha$, then
+        $\{x\in\R^\beta : x\circ\sigma\in X\}\in\cS_\beta$.
+  \item[(S3)] (Projection) If $X\in\cS_{\texttt{Option}\,\alpha}$ then
+        $\{x\in\R^\alpha : \exists t\in\R,\ \snoc(x,t)\in X\}\in\cS_\alpha$.
+  \item[(S4)] (Order) $\{x\in\R^2 : x_0<x_1\}\in\cS_{\fin 2}$.
+  \item[(S5)] (Parameters) For every $a\in\R$,
+        $\{x\in\R^1 : x_0=a\}\in\cS_{\fin 1}$.
+\end{enumerate}
+We write $X\in\cS$ for $X\in\cS_\alpha$ when $\alpha$ is clear, and call
+such $X$ \emph{definable}. In Lean, $X\in\cS_\alpha$ is \texttt{S.Def X};
+the axioms do not constrain $\cS_\alpha$ for infinite $\alpha$.
+\end{definition}
+
+\begin{lemma}[First-order definability is a definability structure]
+\label{lem:bridge}
+\lean{FHW.DefStructure.ofLanguage}
+\leanok
+\uses{def:defstr}
+Let $\Lang$ be a first-order language and let $\R$ be an
+$\Lang$-structure in which $\{x\in\R^2 : x_0<x_1\}$ is definable with
+parameters. Let $\cS_\alpha$ be the set of $X\subseteq\R^\alpha$ that are
+$\Lang$-definable with parameters from $\R$
+(\texttt{Set.Definable Set.univ L X}). Then $(\cS_\alpha)_\alpha$ is a
+definability structure.
+\end{lemma}
+
+\begin{proof}
+\leanok
+(S1): \texttt{Set.definable\_empty}, \texttt{Set.Definable.inter},
+\texttt{Set.Definable.compl}.
+(S2): \texttt{Set.Definable.preimage\_comp} applied to $\sigma$.
+(S3): the set in (S3) is the image of $X$ under
+$y\mapsto y\circ\texttt{some}$, because $\snoc(x,t)\circ\texttt{some}=x$ and
+$y=\snoc(y\circ\texttt{some},\ y_\star)$ for every
+$y\in\R^{\texttt{Option}\,\alpha}$. Apply
+\texttt{Set.Definable.image\_comp}, whose finiteness hypotheses hold for
+$\alpha$ and $\texttt{Option}\,\alpha$.
+(S4): hypothesis.
+(S5): \texttt{Set.Definable.singleton\_of\_mem} with $A=\R$.
+\end{proof}
+
+\begin{definition}[$\omega$-order]
+\label{def:omega}
+\lean{FHW.IsOmegaOrder, FHW.Preceq, FHW.IsOmegaOrder.rank}
+\leanok
+Let $D\subseteq\R$ and let $\prec$ be a binary relation on $\R$. We say that
+$\prec$ is an \emph{$\omega$-order on $D$} if
+\begin{enumerate}
+  \item[(O1)] $x\prec y$ implies $x\in D$ and $y\in D$;
+  \item[(O2)] there is a map $\nu\colon\R\to\N$ that is a bijection from $D$
+        onto $\N$ (\texttt{Set.BijOn $\nu$ D univ}) such that
+        $x\prec y\iff\nu(x)<\nu(y)$ for all $x,y\in D$.
+\end{enumerate}
+We write $x\preceq y$ for ($x\prec y$, or $x=y\in D$). Thus $x\preceq y$
+implies $x,y\in D$. Equivalently, $(D,\prec)$ is order-isomorphic to
+$(\N,<)$. In Lean, $x\preceq y$ is \texttt{Preceq D prec x y}, and a map
+$\nu$ as in (O2) is fixed by choice (\texttt{IsOmegaOrder.rank}).
+\end{definition}
+
+\begin{definition}[Hypotheses of Proposition 3.8]
+\label{def:hyp}
+\lean{FHW.Hyp}
+\leanok
+\uses{def:defstr, def:omega}
+Let $\cS$ be a definability structure, $U,D\subseteq\R$, $\prec$ a binary
+relation on $\R$ and $g\colon\R^4\to\R$. We write $\mathrm{Hyp}$ for the
+conjunction of:
+\begin{enumerate}
+  \item[(H0)] $U$ is open, order-connected (\texttt{Set.OrdConnected U}) and
+        nonempty;
+  \item[(H1)] $\prec$ is an $\omega$-order on $D$;
+  \item[(H2)] ($D$ is dense in $U$) for all $a<b$ with $\Ioo ab\subseteq U$,
+        $\Ioo ab\cap D\neq\emptyset$;
+  \item[(H3)] $g(c,a,b,d)\in D$ whenever $d\in D$;
+  \item[(H4)] for all $a,b\in U$ with $a<b$ and all $d,e$ with $e\preceq d$,
+        the set $\{c : g(c,a,b,d)=e\}\cap\Ioo ab$ has nonempty interior;
+  \item[(H5)] $\{x\in\R^1 : x_0\in D\}\in\cS$,
+        $\{x\in\R^2 : x_0\prec x_1\}\in\cS$ and
+        $\Gamma_g:=\{x\in\R^5 : x_3\in D,\ x_4=g(x_0,x_1,x_2,x_3)\}\in\cS$.
+\end{enumerate}
+\end{definition}
+
+\begin{remark}
+Only the restriction of $g$ to $\R^3\times D$ matters, matching
+$g\colon\R^3\times D\to D$ in~\cite{FHW}. Hypothesis (H3) is included to
+match~\cite{FHW} but is never used. Definability of $U$ is not assumed:
+none of the definitions below mention $U$.
+\end{remark}
+
+\begin{theorem}[Proposition 3.8 of \cite{FHW}]
+\label{thm:main}
+\lean{FHW.prop_3_8}
+\leanok
+\uses{def:hyp}
+Assume $\mathrm{Hyp}$. Then for every finite type $\alpha$ (for instance
+$\alpha=\fin n$ with $n\in\N$):
+\begin{enumerate}
+  \item every $A\subseteq\R^\alpha$ with $A\subseteq D^\alpha$ belongs to
+        $\cS$;
+  \item every open $W\subseteq\R^\alpha$ with $W\subseteq U^\alpha$ belongs
+        to $\cS$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\leanok
+\uses{thm:subsets, thm:open}
+Part (1) is Theorem~\ref{thm:subsets} and part (2) is
+Theorem~\ref{thm:open}.
+\end{proof}
+
+\begin{corollary}[Proposition 3.8, first-order form]
+\label{cor:fo}
+\lean{FHW.prop_3_8_firstOrder}
+\leanok
+\uses{lem:bridge, def:hyp}
+Let $\Lang$ be a first-order language and let $\R$ be an $\Lang$-structure
+in which $\{x\in\R^2 : x_0<x_1\}$ is definable with parameters. Let $U$ be a
+nonempty open interval (possibly unbounded; in Lean: open, order-connected
+and nonempty). Suppose that the following are $\Lang$-definable with
+parameters: a set $D\subseteq\R$ with a relation $\lhd$ such that
+$(D,\lhd)$ has order type $\omega$ (a map $\mu\colon\R\to\N$ that is a
+bijection from $D$ onto $\N$, with $x\lhd y\iff\mu(x)<\mu(y)$ on $D$), and a
+function $g\colon\R^3\times D\to D$ (in Lean: $g\colon\R^4\to\R$ with
+$g(c,a,b,d)\in D$ for $d\in D$, and $\Gamma_g$ definable). Suppose that $D$
+is dense in $U$ (in the form (H2)) and that for
+all $a<b$ in $U$ and all $e,d\in D$ with ($e\lhd d$ or $e=d$), the set
+$\{c : g(c,a,b,d)=e\}\cap\Ioo ab$ has nonempty interior. Then for every
+finite type $\alpha$, every subset of $D^\alpha$ and every open subset of
+$U^\alpha$ is $\Lang$-definable with parameters. (The definability of $U$
+need not be assumed: $U$ is an open subset of $U^1$, so it is definable by the
+conclusion.)
+\end{corollary}
+
+\begin{proof}
+\leanok
+\uses{lem:bridge, thm:main, lem:omega-of-iso, lem:dp-data, lem:dp-bool}
+Let $\cS$ be the definability structure of Lemma~\ref{lem:bridge}. Let
+$\prec$ be the restriction of $\lhd$ to $D$; it is an $\omega$-order on $D$
+by Lemma~\ref{lem:omega-of-iso}, and its graph
+$\{x : x_0\in D\wedge x_1\in D\wedge x_0\lhd x_1\}$ is in $\cS$ by
+Lemma~\ref{lem:dp-data} (applied to $\lhd$) and Lemma~\ref{lem:dp-bool}.
+In Lean $g$ is already a function on $\R^4$, and only its values on
+$\R^3\times D$ enter $\mathrm{Hyp}$. Now check $\mathrm{Hyp}$:
+(H0) because $U$ is a nonempty open interval; (H1) as just shown; (H2) is
+the density of $D$; (H3) because $g$ maps into $D$; (H4) is the assumption
+on $g$, since for $e,d\in D$, $e\preceq d$ iff ($e\lhd d$ or $e=d$)
+(Lemma~\ref{lem:omega-of-iso}); (H5) by definability of $D$, $\prec$ and
+$g$. Theorem~\ref{thm:main} gives the conclusion.
+\end{proof}
+
+\begin{remark}
+The interval $U$ must be nonempty, as required in (H0): for $U=\emptyset$
+the density condition and hypothesis (ii) are vacuous, so they carry no
+information about $D$.
+\end{remark}
+
+%======================================================================
+\chapter{Definability toolkit}
+\label{chap:toolkit}
+%======================================================================
+
+Throughout this chapter $\cS$ is a definability structure, and
+$\alpha$, $\beta$, $\iota$ are finite types.
+
+\begin{definition}[Definable predicate]
+\label{def:defpred}
+\lean{FHW.DefStructure.DefPred}
+\leanok
+\uses{def:defstr}
+A predicate $P$ on $\R^\alpha$ is \emph{definable}, written $\DP(P)$, if
+$\{x\in\R^\alpha : P(x)\}\in\cS_\alpha$.
+\end{definition}
+
+\begin{lemma}[Boolean combinations]
+\label{lem:dp-bool}
+\lean{FHW.DefStructure.DefPred.true, FHW.DefStructure.DefPred.false,
+  FHW.DefStructure.DefPred.and, FHW.DefStructure.DefPred.not,
+  FHW.DefStructure.DefPred.or, FHW.DefStructure.DefPred.imp,
+  FHW.DefStructure.DefPred.iff}
+\leanok
+\uses{def:defpred}
+If $P,Q$ are definable predicates on $\R^\alpha$, then so are $\top$, $\bot$,
+$P\wedge Q$, $\neg P$, $P\vee Q$, $P\to Q$ and $P\leftrightarrow Q$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+By (S1), $\emptyset$ and $\R^\alpha=\R^\alpha\setminus\emptyset$ are in
+$\cS_\alpha$, and $\cS_\alpha$ is closed under $\cap$ and complement. Then
+$X\cup Y=\R^\alpha\setminus((\R^\alpha\setminus X)\cap(\R^\alpha\setminus Y))$,
+$P\to Q$ is $\neg P\vee Q$, and $P\leftrightarrow Q$ is
+$(P\to Q)\wedge(Q\to P)$.
+\end{proof}
+
+\begin{lemma}[Reindexing]
+\label{lem:dp-reindex}
+\lean{FHW.DefStructure.DefPred.reindex}
+\leanok
+\uses{def:defpred}
+If $P$ is a definable predicate on $\R^\alpha$ and
+$\sigma\colon\alpha\to\beta$, then $x\mapsto P(x\circ\sigma)$ is a definable
+predicate on $\R^\beta$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+This is (S2).
+\end{proof}
+
+\begin{lemma}[Existential quantifier]
+\label{lem:dp-exists}
+\lean{FHW.DefStructure.DefPred.exists_option}
+\leanok
+\uses{def:defpred}
+If $P$ is a definable predicate on $\R^{\texttt{Option}\,\alpha}$, then
+$x\mapsto\exists t\in\R,\ P(\snoc(x,t))$ is a definable predicate on
+$\R^\alpha$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+This is (S3).
+\end{proof}
+
+\begin{lemma}[Universal quantifier]
+\label{lem:dp-forall}
+\lean{FHW.DefStructure.DefPred.forall_option}
+\leanok
+\uses{def:defpred}
+If $P$ is a definable predicate on $\R^{\texttt{Option}\,\alpha}$, then
+$x\mapsto\forall t\in\R,\ P(\snoc(x,t))$ is a definable predicate on
+$\R^\alpha$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:dp-bool, lem:dp-exists}
+$\forall t\,P(\snoc(x,t))$ is equivalent to
+$\neg\exists t\,\neg P(\snoc(x,t))$. Apply Lemma~\ref{lem:dp-bool},
+Lemma~\ref{lem:dp-exists} and Lemma~\ref{lem:dp-bool} again.
+\end{proof}
+
+\begin{lemma}[Quantifying over a tuple]
+\label{lem:dp-exists-tuple}
+\lean{FHW.DefStructure.DefPred.exists_sum}
+\leanok
+\uses{def:defpred}
+If $P$ is a definable predicate on $\R^{\alpha\oplus\beta}$, then
+$x\mapsto\exists z\in\R^\beta,\ P(\app(x,z))$ is a definable predicate on
+$\R^\alpha$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:dp-exists, lem:dp-reindex}
+Induction on the finite type $\beta$
+(\texttt{Finite.induction\_empty\_option}), for all $\alpha$ and $P$ at
+once. There are three cases.
+\begin{itemize}
+  \item Equivalences: let $e\colon\beta\simeq\beta'$ and assume the claim
+        for $\beta$. For a definable predicate $P$ on
+        $\R^{\alpha\oplus\beta'}$, the predicate
+        $P''(w)=P(w\circ(\mathrm{id}\oplus e^{-1}))$ on
+        $\R^{\alpha\oplus\beta}$ is a reindexing of $P$
+        (Lemma~\ref{lem:dp-reindex}), and
+        $\exists z\in\R^\beta\,P''(\app(x,z))\iff
+        \exists z'\in\R^{\beta'}\,P(\app(x,z'))$ via $z'=z\circ e^{-1}$.
+  \item $\beta$ empty: $\R^\beta$ has exactly one element $z$, and
+        $\app(x,z)=x\circ\tau$ for the map
+        $\tau\colon\alpha\oplus\beta\to\alpha$ with
+        $\tau(\texttt{inl}\,i)=i$. So the predicate is $P$ reindexed along
+        $\tau$ (Lemma~\ref{lem:dp-reindex}).
+  \item $\beta=\texttt{Option}\,\beta'$: write $z\in\R^\beta$ as
+        $\snoc(z',t)$ with $z'\in\R^{\beta'}$. Let
+        $\rho\colon\alpha\oplus\texttt{Option}\,\beta'\to
+        \texttt{Option}(\alpha\oplus\beta')$ send $\texttt{inl}\,i$ to
+        $\texttt{some}(\texttt{inl}\,i)$, $\texttt{inr}(\texttt{some}\,j)$ to
+        $\texttt{some}(\texttt{inr}\,j)$ and $\texttt{inr}\,\star$ to
+        $\star$. Then $\app(x,\snoc(z',t))=\snoc(\app(x,z'),t)\circ\rho$, so
+        \[
+          \exists z\in\R^\beta\,P(\app(x,z))\iff
+          \exists z'\in\R^{\beta'}\ \exists t\in\R\
+          P'(\snoc(\app(x,z'),t)),
+        \]
+        where $P'(y)=P(y\circ\rho)$ is a reindexing of $P$. The inner
+        $\exists t$ is Lemma~\ref{lem:dp-exists}, the outer the induction
+        hypothesis.
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Universal quantifier over a tuple]
+\label{lem:dp-forall-tuple}
+\lean{FHW.DefStructure.DefPred.forall_sum}
+\leanok
+\uses{def:defpred}
+If $P$ is a definable predicate on $\R^{\alpha\oplus\beta}$, then
+$x\mapsto\forall z\in\R^\beta,\ P(\app(x,z))$ is a definable predicate on
+$\R^\alpha$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:dp-exists-tuple, lem:dp-bool}
+$\forall z\,P(\app(x,z))$ is equivalent to
+$\neg\exists z\,\neg P(\app(x,z))$; use Lemma~\ref{lem:dp-bool} and
+Lemma~\ref{lem:dp-exists-tuple}.
+\end{proof}
+
+\begin{lemma}[Finite conjunctions and disjunctions]
+\label{lem:dp-finite}
+\lean{FHW.DefStructure.DefPred.forall_finite,
+  FHW.DefStructure.DefPred.exists_finite}
+\leanok
+\uses{def:defpred}
+If $P_i$ is a definable predicate on $\R^\alpha$ for each $i$ in the finite
+type $\iota$, then so are $x\mapsto\forall i\in\iota,\ P_i(x)$ and
+$x\mapsto\exists i\in\iota,\ P_i(x)$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:dp-bool}
+Induction on the finite type $\iota$
+(\texttt{Finite.induction\_empty\_option}) using Lemma~\ref{lem:dp-bool}:
+the empty conjunction is $\top$, the empty disjunction is $\bot$,
+$\texttt{Option}\,\iota$ splits as $\iota$ together with the index $\star$,
+and the claim is invariant under equivalences $\iota\simeq\iota'$.
+\end{proof}
+
+\begin{lemma}[Order atoms]
+\label{lem:dp-order}
+\lean{FHW.DefStructure.DefPred.lt, FHW.DefStructure.DefPred.le,
+  FHW.DefStructure.DefPred.eq, FHW.DefStructure.DefPred.eq_const}
+\leanok
+\uses{def:defpred}
+For $i,j\in\alpha$ and $a\in\R$, the predicates $x_i<x_j$, $x_i\le x_j$,
+$x_i=x_j$ and $x_i=a$ on $\R^\alpha$ are definable.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:dp-reindex, lem:dp-bool}
+$x_i<x_j$ is the predicate of (S4) reindexed along $(0\mapsto i,1\mapsto j)$
+(Lemma~\ref{lem:dp-reindex}). $x_i\le x_j$ is $\neg(x_j<x_i)$.
+$x_i=x_j$ is $x_i\le x_j\wedge x_j\le x_i$. $x_i=a$ is the predicate of
+(S5) reindexed along $(0\mapsto i)$.
+\end{proof}
+
+\begin{lemma}[Substituting parameters]
+\label{lem:dp-param}
+\lean{FHW.DefStructure.DefPred.subst_sum}
+\leanok
+\uses{def:defpred}
+If $P$ is a definable predicate on $\R^{\alpha\oplus\beta}$ and
+$a\in\R^\beta$, then $x\mapsto P(\app(x,a))$ is a definable predicate on
+$\R^\alpha$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:dp-exists-tuple, lem:dp-order, lem:dp-finite, lem:dp-reindex,
+  lem:dp-bool}
+$P(\app(x,a))$ is equivalent to
+$\exists z\in\R^\beta\,\big[(\forall j\in\beta,\ z_j=a_j)\wedge
+P(\app(x,z))\big]$. The predicate in brackets, viewed as a predicate of
+$\app(x,z)\in\R^{\alpha\oplus\beta}$, is definable: each $z_j=a_j$ is an
+instance of Lemma~\ref{lem:dp-order} (at coordinate $\texttt{inr}\,j$), the
+conjunction over $j$
+is Lemma~\ref{lem:dp-finite}, and $\wedge$ is Lemma~\ref{lem:dp-bool}.
+Conclude with Lemma~\ref{lem:dp-exists-tuple}.
+\end{proof}
+
+\begin{lemma}[Atoms from $D$ and $\prec$]
+\label{lem:dp-data}
+\lean{FHW.DefStructure.DefPred.mem, FHW.DefStructure.DefPred.prec,
+  FHW.DefStructure.DefPred.preceq}
+\leanok
+\uses{def:defpred, def:omega}
+Let $D\subseteq\R$ and let $\prec$ be a binary relation on $\R$ with
+$\{x\in\R^1 : x_0\in D\}\in\cS$ and $\{x\in\R^2 : x_0\prec x_1\}\in\cS$. For
+$i,j\in\alpha$ the predicates $x_i\in D$, $x_i\prec x_j$ and
+$x_i\preceq x_j$ on $\R^\alpha$ are definable.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:dp-reindex, lem:dp-order, lem:dp-bool}
+The first two are the given sets reindexed along $(0\mapsto i)$ and
+$(0\mapsto i,1\mapsto j)$ (Lemma~\ref{lem:dp-reindex}). For the third,
+$x_i\preceq x_j\iff x_i\prec x_j\vee(x_i=x_j\wedge x_j\in D)$; use
+Lemma~\ref{lem:dp-order} and Lemma~\ref{lem:dp-bool}.
+\end{proof}
+
+\begin{lemma}[Graph atom]
+\label{lem:dp-graph}
+\lean{FHW.DefStructure.DefPred.graph}
+\leanok
+\uses{def:defpred}
+Let $D\subseteq\R$ and $g\colon\R^4\to\R$ with
+$\Gamma_g=\{x\in\R^5 : x_3\in D,\ x_4=g(x_0,x_1,x_2,x_3)\}\in\cS$. For
+$i,j,k,l,p\in\alpha$ the predicate
+$x_p\in D\wedge x_l=g(x_i,x_j,x_k,x_p)$ on $\R^\alpha$ is definable.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:dp-reindex}
+Reindex $\Gamma_g$ along
+$(0\mapsto i,1\mapsto j,2\mapsto k,3\mapsto p,4\mapsto l)$
+(Lemma~\ref{lem:dp-reindex}).
+\end{proof}
+
+\begin{remark}
+Lemmas~\ref{lem:dp-data} and~\ref{lem:dp-graph} deliberately assume only
+the definability of $D$, $\prec$ and $\Gamma_g$, not $\mathrm{Hyp}$. Under
+$\mathrm{Hyp}$ their hypotheses hold by (H5). In
+Chapter~\ref{chap:field}, Lemma~\ref{lem:dp-data} is used (via (D1) and
+(D3)) to prove that $\Gamma_g$ is definable, which is one of the
+conditions of $\mathrm{Hyp}$; so it must not depend on $\mathrm{Hyp}$.
+\end{remark}
+
+\begin{remark}[Implementation note]
+Most of the work in formalizing the definability lemmas
+(Lemmas~\ref{lem:def-nbr}--\ref{lem:def-coded}, \ref{lem:theta-def},
+\ref{lem:gfield-def} and~\ref{lem:image-def}) is bookkeeping of variables:
+each predicate must be written as a reindexing of predicates on smaller
+tuple spaces. Two ways to keep this manageable:
+\begin{enumerate}
+  \item State the axioms for arbitrary finite index types, i.e.\ families
+        $\cS_\alpha$ of subsets of $\alpha\to\R$ for every finite type
+        $\alpha$, with reindexing along any map $\alpha\to\beta$ and
+        projection along $\alpha\to\alpha\oplus\texttt{Unit}$. Then each
+        variable can be named by a constructor of an inductive type, and no
+        arithmetic on \texttt{Fin} indices is needed. Mathlib's
+        \texttt{Set.Definable} is already stated for arbitrary index types,
+        so Lemma~\ref{lem:bridge} carries over unchanged.
+  \item Alternatively, prove once that every first-order formula built from
+        the atoms of Lemmas~\ref{lem:dp-order}, \ref{lem:dp-data},
+        \ref{lem:dp-graph} (and, in Chapter~\ref{chap:field}, the graphs of
+        $+$ and $\cdot$) defines a set in $\cS$, for instance via Mathlib's
+        \texttt{FirstOrder.Language.BoundedFormula} for a language with one
+        symbol per atom. Each concrete definability lemma then amounts to
+        writing down a formula and checking its semantics.
+\end{enumerate}
+The mathematical content of the concrete lemmas is the same either way.
+This blueprint follows the first option: definability structures are
+indexed by finite types (Definition~\ref{def:defstr}), one new variable is
+added with \texttt{Option}, and a tuple of new variables with $\oplus$.
+\end{remark}
+
+%======================================================================
+\chapter{Facts about \texorpdfstring{$\omega$}{omega}-orders}
+\label{chap:omega}
+%======================================================================
+
+Throughout this chapter $\prec$ is an $\omega$-order on $D\subseteq\R$, with
+$\nu$ as in Definition~\ref{def:omega} (in Lean \texttt{h.rank}, for
+\texttt{h : IsOmegaOrder D prec}).
+
+\begin{definition}[Initial segment]
+\label{def:initseg}
+\lean{FHW.initSeg}
+\leanok
+\uses{def:omega}
+For $d\in\R$ let $\seg d=\{e\in\R : e\preceq d\}$.
+\end{definition}
+
+\begin{lemma}[Basic properties]
+\label{lem:omega-basic}
+\lean{FHW.IsOmegaOrder.preceq_iff, FHW.IsOmegaOrder.irrefl,
+  FHW.IsOmegaOrder.trans, FHW.IsOmegaOrder.preceq_trans,
+  FHW.IsOmegaOrder.prec_of_preceq_of_prec,
+  FHW.IsOmegaOrder.lt_of_not_preceq, FHW.IsOmegaOrder.not_prec_of_preceq}
+\leanok
+\uses{def:omega}
+For all $x,y,z\in\R$:
+\begin{enumerate}
+  \item $x\preceq y\iff x\in D\wedge y\in D\wedge\nu(x)\le\nu(y)$;
+  \item $\neg(x\prec x)$; if $x\prec y$ and $y\prec z$ then $x\prec z$;
+        if $x\preceq y$ and $y\preceq z$ then $x\preceq z$;
+        if $x\preceq y$ and $y\prec z$ then $x\prec z$;
+  \item if $x,y\in D$ and $\neg(x\preceq y)$ then $y\prec x$;
+  \item if $x\preceq y$ then $\neg(y\prec x)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\leanok
+(1) If $x\prec y$ then $x,y\in D$ by (O1) and $\nu(x)<\nu(y)$ by (O2); if
+$x=y\in D$ then $\nu(x)=\nu(y)$. Conversely, if $x,y\in D$ and
+$\nu(x)\le\nu(y)$, then either $\nu(x)<\nu(y)$, so $x\prec y$, or
+$\nu(x)=\nu(y)$, so $x=y$ by injectivity of $\nu$ on $D$.
+(2)--(4) follow from (1), (O1), (O2) and the corresponding facts for $<$
+and $\le$ on $\N$.
+\end{proof}
+
+\begin{lemma}[Initial segments are finite]
+\label{lem:initseg-finite}
+\lean{FHW.IsOmegaOrder.initSeg_finite}
+\leanok
+\uses{def:initseg}
+For every $d$, the set $\seg d$ is finite.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:omega-basic}
+If $\seg d\neq\emptyset$ then $d\in D$. By Lemma~\ref{lem:omega-basic}(1),
+$\nu$ maps $\seg d$ into $\{0,\dots,\nu(d)\}$, and $\nu$ is injective on
+$D\supseteq\seg d$. So $\seg d$ is finite
+(\texttt{Set.Finite.of\_finite\_image}, \texttt{Set.finite\_le\_nat}).
+\end{proof}
+
+\begin{lemma}[Least elements]
+\label{lem:omega-min}
+\lean{FHW.IsOmegaOrder.exists_min}
+\leanok
+\uses{def:omega}
+Every nonempty $X\subseteq D$ has an element $x_0$ with $x_0\preceq x$ for
+all $x\in X$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:omega-basic}
+Let $k$ be the least element of $\nu(X)\subseteq\N$ (\texttt{Nat.find}) and
+$x_0\in X$ with $\nu(x_0)=k$. Use Lemma~\ref{lem:omega-basic}(1).
+\end{proof}
+
+\begin{lemma}[Greatest elements of finite sets]
+\label{lem:omega-max}
+\lean{FHW.IsOmegaOrder.exists_max}
+\leanok
+\uses{def:omega}
+Every finite nonempty $F\subseteq D$ has an element $b$ with $x\preceq b$ for
+all $x\in F$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:omega-basic}
+Take $b\in F$ maximizing $\nu$ on $F$ (\texttt{Set.exists\_max\_image}) and
+use Lemma~\ref{lem:omega-basic}(1).
+\end{proof}
+
+\begin{lemma}[Countability]
+\label{lem:omega-countable}
+\lean{FHW.IsOmegaOrder.countable}
+\leanok
+\uses{def:omega}
+$D$ is countable.
+\end{lemma}
+
+\begin{proof}
+\leanok
+$\nu$ is injective on $D$ with values in $\N$.
+\end{proof}
+
+\begin{lemma}[Increasing sequences]
+\label{lem:omega-mono}
+\lean{FHW.IsOmegaOrder.preceq_of_le, FHW.IsOmegaOrder.exists_preceq}
+\leanok
+\uses{def:omega}
+Let $(d_n)_{n\in\N}$ satisfy $d_n\prec d_{n+1}$ for all $n$. Then
+\begin{enumerate}
+  \item $d_k\preceq d_n$ whenever $k\le n$;
+  \item for every $e\in D$ there is $n$ with $e\preceq d_n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:omega-basic}
+All $d_n$ lie in $D$ by (O1), and $\nu(d_n)<\nu(d_{n+1})$, so
+$n\mapsto\nu(d_n)$ is strictly increasing; in particular $\nu(d_n)\ge n$.
+(1) follows from Lemma~\ref{lem:omega-basic}(1). For (2) take $n=\nu(e)$:
+then $\nu(e)\le\nu(d_n)$, so $e\preceq d_n$.
+\end{proof}
+
+\begin{lemma}[Bracketing]
+\label{lem:omega-bracket}
+\lean{FHW.IsOmegaOrder.exists_bracket}
+\leanok
+\uses{def:omega}
+Let $(d_n)$ satisfy $d_n\prec d_{n+1}$ for all $n$, and let $e$ satisfy
+$d_0\prec e$. Then there is $n$ with $d_n\prec e$ and $e\preceq d_{n+1}$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:omega-mono, lem:omega-basic}
+$e\in D$ by (O1). By Lemma~\ref{lem:omega-mono}(2) there is a least $k$
+with $e\preceq d_k$. Since $d_0\prec e$, Lemma~\ref{lem:omega-basic}(4)
+gives $\neg(e\preceq d_0)$, so $k=n+1$ for some $n$. By minimality
+$\neg(e\preceq d_n)$, so $d_n\prec e$ by Lemma~\ref{lem:omega-basic}(3).
+\end{proof}
+
+\begin{lemma}[Order type $\omega$]
+\label{lem:omega-of-iso}
+\lean{FHW.isOmegaOrder_restrict}
+\leanok
+\uses{def:omega}
+Let $D\subseteq\R$ and let $\lhd$ be a binary relation on $\R$ such that
+$(D,\lhd)$ has order type $\omega$, i.e.\ there is a map
+$\mu\colon\R\to\N$ that is a bijection from $D$ onto $\N$
+(\texttt{Set.BijOn}) with $x\lhd y\iff\mu(x)<\mu(y)$ for all $x,y\in D$.
+Then
+the restriction $x\prec y:\iff x\in D\wedge y\in D\wedge x\lhd y$ is an
+$\omega$-order on $D$, and for $x,y\in D$ we have $x\preceq y$ iff
+($x\lhd y$ or $x=y$).
+\end{lemma}
+
+\begin{proof}
+\leanok
+(O1) holds by construction. For (O2) take $\nu(x)=\mu(x)$ for $x\in D$ and
+$\nu(x)=0$ otherwise. The last claim is the definition of $\preceq$.
+\end{proof}
+
+\begin{lemma}[$\omega$-orders from finite initial segments]
+\label{lem:omega-of-finite}
+\lean{FHW.isOmegaOrder_of_finite_initSeg}
+\leanok
+\uses{def:omega}
+Let $E\subseteq\R$ be infinite and let $\prec$ be a binary relation on $\R$
+such that: $x\prec y$ implies $x,y\in E$; $\prec$ is irreflexive and
+transitive; for distinct $e,e'\in E$, $e\prec e'$ or $e'\prec e$; and for
+every $e\in E$ the set $P(e)=\{e' : e'\prec e\}$ is finite. Then $\prec$ is
+an $\omega$-order on $E$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+Let $\nu(x)=|P(x)|$ for $x\in E$ (\texttt{Set.ncard}) and $\nu(x)=0$
+otherwise.
+\begin{enumerate}
+  \item If $e\prec e'$ then $P(e)\subsetneq P(e')$: transitivity gives
+        $\subseteq$, and $e\in P(e')\setminus P(e)$ by irreflexivity. So
+        $\nu(e)<\nu(e')$ (\texttt{Set.ncard\_lt\_ncard}).
+  \item For $e,e'\in E$: $e\prec e'\iff\nu(e)<\nu(e')$. ($\Rightarrow$) is
+        item 1. ($\Leftarrow$) If $\neg(e\prec e')$, then $e=e'$ or
+        $e'\prec e$ by totality, so $\nu(e')\le\nu(e)$. In particular $\nu$ is
+        injective on $E$.
+  \item $\nu(E)$ is downward closed in $\N$: let $e\in E$ with $\nu(e)=k$.
+        The set $P(e)$ has $k$ elements and is contained in $E$ (first
+        hypothesis). By items 1 and 2, $\nu$ maps $P(e)$ injectively into
+        $\{0,\dots,k-1\}$, so $\nu(P(e))$ is a $k$-element subset of a
+        $k$-element set and equals it (\texttt{Set.InjOn.ncard\_image},
+        \texttt{Set.eq\_of\_subset\_of\_ncard\_le}).
+  \item $\nu(E)$ is infinite, since $E$ is infinite and $\nu$ is injective on
+        $E$ (\texttt{Set.infinite\_image\_iff}). So $\nu(E)$ is unbounded, and
+        a downward closed unbounded subset of $\N$ is all of $\N$.
+\end{enumerate}
+So $\nu$ is a bijection from $E$ onto $\N$ (\texttt{Set.BijOn}), and (O2)
+holds by item 2. (O1) is a hypothesis.
+\end{proof}
+
+%======================================================================
+\chapter{Elementary facts about \texorpdfstring{$\R$}{R}}
+\label{chap:reals}
+%======================================================================
+
+\begin{lemma}[Finite gap]
+\label{lem:gap}
+\lean{FHW.exists_gap}
+\leanok
+Let $F\subseteq\R$ be finite and $d<y$. Then there is $w$ with
+$d<w\le y$ and $F\cap\Ioo dw=\emptyset$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+$G:=(F\cap\Ioo dy)\cup\{y\}$ is finite and nonempty; let $w=\min G$. Every
+element of $G$ is $>d$, so $w>d$, and $w\le y$. If $f\in F\cap\Ioo dw$, then
+$f\in F\cap\Ioo dy$ since $w\le y$, so $f\in G$ and $w\le f$, contradicting
+$f<w$.
+\end{proof}
+
+\begin{lemma}[Consecutive elements]
+\label{lem:consecutive}
+\lean{FHW.exists_consecutive}
+\leanok
+Let $F\subseteq\R$ be finite, $x\in\R$ and $x'\in F$ with $x<x'$. Then there is
+$\beta\in F$ with $x<\beta\le x'$ and $F\cap\Ioo x\beta=\emptyset$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+$F\cap\Ioc x{x'}$ is finite and contains $x'$; let $\beta$ be its minimum.
+Then $x<\beta\le x'$. If $f\in F\cap\Ioo x\beta$ then
+$f\in F\cap\Ioc x{x'}$ because $\beta\le x'$, so $\beta\le f$, a
+contradiction.
+\end{proof}
+
+\begin{lemma}[Nonempty interior]
+\label{lem:interior}
+\lean{FHW.exists_Ioo_subset_of_interior_nonempty}
+\leanok
+If $X\subseteq\R$ has nonempty interior, there are $\kappa<\mu$ with
+$\Ioo\kappa\mu\subseteq X$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+Let $c\in\interior X$. Since $\interior X$ is open there is $\varepsilon>0$
+with $\mathrm{ball}(c,\varepsilon)\subseteq\interior X\subseteq X$
+(\texttt{Metric.isOpen\_iff}), and
+$\mathrm{ball}(c,\varepsilon)=\Ioo{c-\varepsilon}{c+\varepsilon}$
+(\texttt{Real.ball\_eq\_Ioo}).
+\end{proof}
+
+\begin{lemma}[Open sets extend to the right]
+\label{lem:open-right}
+\lean{FHW.exists_Icc_subset_of_isOpen}
+\leanok
+If $V\subseteq\R$ is open and $d\in V$, there is $t>d$ with
+$\Icc dt\subseteq V$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+Since $V$ is open there is $\varepsilon>0$ with
+$\mathrm{ball}(d,\varepsilon)=\Ioo{d-\varepsilon}{d+\varepsilon}\subseteq V$
+(\texttt{Metric.isOpen\_iff}, \texttt{Real.ball\_eq\_Ioo}). Take
+$t=d+\varepsilon/2$.
+\end{proof}
+
+\begin{lemma}[Open sets in $\R^\iota$]
+\label{lem:open-pi}
+\lean{FHW.exists_forall_abs_sub_lt_subset}
+\leanok
+Let $\iota$ be a finite type. If $W\subseteq\R^\iota$ is open and
+$x\in W$, there is $\varepsilon>0$ such that every $z\in\R^\iota$ with
+$|z_j-x_j|<\varepsilon$ for all $j\in\iota$ lies in $W$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+$\R^\iota$ carries the sup metric (for a \texttt{Fintype} instance). By
+\texttt{Metric.isOpen\_iff} there is $\varepsilon>0$ with
+$\mathrm{ball}(x,\varepsilon)\subseteq W$, and by \texttt{ball\_pi}
+$\mathrm{ball}(x,\varepsilon)=\{z : \forall j,\ |z_j-x_j|<\varepsilon\}$.
+\end{proof}
+
+\begin{lemma}[Nested intervals]
+\label{lem:nested}
+\lean{FHW.exists_forall_mem_Ioo}
+\leanok
+Let $(p_n)$ be strictly increasing and $(q_n)$ strictly decreasing
+sequences of reals with $p_n<q_n$ for all $n$. Then there is $c$ with
+$p_n<c<q_n$ for all $n$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+First, $p_k<q_n$ for all $k,n$: if $k\le n$ then $p_k\le p_n<q_n$, and if
+$k>n$ then $p_k<q_k<q_n$. So $(p_k)$ is bounded above; let
+$c=\sup_k p_k$ (\texttt{ciSup}). Then $p_n<p_{n+1}\le c$
+(\texttt{le\_ciSup}), and $c\le q_{n+1}<q_n$ because every $p_k<q_{n+1}$
+(\texttt{ciSup\_le}).
+\end{proof}
+
+%======================================================================
+\chapter{Consequences of density}
+\label{chap:density}
+%======================================================================
+
+Throughout this chapter we assume $\mathrm{Hyp}$
+(Definition~\ref{def:hyp}).
+
+\begin{lemma}[Intervals in $U$]
+\label{lem:U-interval}
+\lean{FHW.Hyp.Icc_subset_U, FHW.Hyp.exists_Icc_subset_U}
+\leanok
+\uses{def:hyp}
+\begin{enumerate}
+  \item If $p,q\in U$ then $\Icc pq\subseteq U$.
+  \item There are $u<v$ with $\Icc uv\subseteq U$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:open-right}
+(1) is order-connectedness (\texttt{Set.OrdConnected.out}). (2): pick
+$u\in U$ by (H0) and apply Lemma~\ref{lem:open-right}.
+\end{proof}
+
+\begin{lemma}[Avoiding a finite set]
+\label{lem:dense-avoid}
+\lean{FHW.Hyp.exists_mem_D_Ioo_not_mem}
+\leanok
+\uses{def:hyp}
+Let $a<b$ with $\Ioo ab\subseteq U$ and let $F\subseteq\R$ be finite. Then
+there is $x\in D\cap\Ioo ab$ with $x\notin F$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:gap}
+By Lemma~\ref{lem:gap} there is $w$ with $a<w\le b$ and
+$F\cap\Ioo aw=\emptyset$. Then $\Ioo aw\subseteq\Ioo ab\subseteq U$, so (H2)
+gives $x\in D\cap\Ioo aw$.
+\end{proof}
+
+\begin{lemma}[Points far up in the order]
+\label{lem:dense-above}
+\lean{FHW.Hyp.exists_mem_D_Ioo_prec}
+\leanok
+\uses{def:hyp}
+Let $a<b$ with $\Ioo ab\subseteq U$ and let $e\in D$. Then there is
+$x\in D\cap\Ioo ab$ with $e\prec x$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:dense-avoid, lem:initseg-finite, lem:omega-basic}
+Apply Lemma~\ref{lem:dense-avoid} with $F=\seg e$, which is finite by
+Lemma~\ref{lem:initseg-finite}. The resulting $x\in D$ satisfies
+$\neg(x\preceq e)$, so $e\prec x$ by Lemma~\ref{lem:omega-basic}(3).
+\end{proof}
+
+\begin{lemma}[Two points]
+\label{lem:dense-two}
+\lean{FHW.Hyp.exists_two_mem_D_Ioo}
+\leanok
+\uses{def:hyp}
+Let $a<b$ with $\Ioo ab\subseteq U$. Then there are $x<x'$ in
+$D\cap\Ioo ab$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+By (H2) pick $x\in D\cap\Ioo ab$. Then $x<b$ and
+$\Ioo xb\subseteq\Ioo ab\subseteq U$, so (H2) gives $x'\in D\cap\Ioo xb$.
+\end{proof}
+
+\begin{lemma}[First point in an interval]
+\label{lem:dense-min}
+\lean{FHW.Hyp.exists_min_mem_D_Ioo}
+\leanok
+\uses{def:hyp}
+Let $a<b$ with $\Ioo ab\subseteq U$. Then there is $d'\in D\cap\Ioo ab$
+such that $d'\preceq e$ for every $e\in D\cap\Ioo ab$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:omega-min}
+$D\cap\Ioo ab$ is nonempty by (H2); apply Lemma~\ref{lem:omega-min}.
+\end{proof}
+
+\begin{lemma}[Coding intervals]
+\label{lem:coding-interval}
+\lean{FHW.Hyp.exists_coding_interval}
+\leanok
+\uses{def:hyp}
+Let $a,b\in U$ with $a<b$, and let $e\preceq d$. Then there are $\kappa<\mu$
+with $a\le\kappa$, $\mu\le b$ and $g(c,a,b,d)=e$ for all
+$c\in\Ioo\kappa\mu$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:interior}
+By (H4) the set $X=\{c : g(c,a,b,d)=e\}\cap\Ioo ab$ has nonempty interior.
+Lemma~\ref{lem:interior} gives $\kappa<\mu$ with $\Ioo\kappa\mu\subseteq X$.
+Since $\Ioo\kappa\mu\subseteq\Ioo ab$ and $\kappa<\mu$, we get $a\le\kappa$
+and $\mu\le b$ (\texttt{Set.Ioo\_subset\_Ioo\_iff}).
+\end{proof}
+
+%======================================================================
+\chapter{Neighbours, left approximations and decoding}
+\label{chap:decode}
+%======================================================================
+
+Throughout this chapter $\prec$ is an $\omega$-order on $D$ and
+$g\colon\R^4\to\R$. None of the lemmas of this chapter uses that $\prec$ is
+an $\omega$-order, so their Lean statements hold for an arbitrary relation
+$\prec$ on $\R$.
+
+\begin{definition}[Neighbours]
+\label{def:nbr}
+\lean{FHW.IsLeftNbr, FHW.IsRightNbr}
+\leanok
+\uses{def:initseg}
+For $c,e,x\in\R$ define
+\begin{align*}
+  \LN(c,e,x)&:\iff e\in D\ \wedge\ x\preceq e\ \wedge\ x<c\ \wedge\
+     \forall y\,(y\preceq e\to y<c\to y\le x),\\
+  \RN(c,e,x)&:\iff e\in D\ \wedge\ x\preceq e\ \wedge\ c<x\ \wedge\
+     \forall y\,(y\preceq e\to c<y\to x\le y).
+\end{align*}
+So $\LN(c,e,x)$ says that $x$ is the largest element of $\seg e$ below $c$,
+and $\RN(c,e,x)$ that $x$ is the smallest element of $\seg e$ above $c$.
+\end{definition}
+
+\begin{lemma}[Neighbours are unique]
+\label{lem:nbr-unique}
+\lean{FHW.IsLeftNbr.unique, FHW.IsRightNbr.unique}
+\leanok
+\uses{def:nbr}
+If $\LN(c,e,x)$ and $\LN(c,e,x')$ then $x=x'$. If $\RN(c,e,x)$ and
+$\RN(c,e,x')$ then $x=x'$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+For $\LN$: $x'\preceq e$ and $x'<c$, so $x'\le x$; symmetrically
+$x\le x'$. $\RN$ is analogous.
+\end{proof}
+
+\begin{lemma}[Neighbours from a gap]
+\label{lem:nbr-gap}
+\lean{FHW.isLeftNbr_of_gap, FHW.isRightNbr_of_gap}
+\leanok
+\uses{def:nbr}
+Let $d\in D$ and $\alpha<c<\beta$, and suppose no $y\preceq d$ lies in
+$\Ioo\alpha\beta$. If $\alpha\preceq d$ then $\LN(c,d,\alpha)$, and if
+$\beta\preceq d$ then $\RN(c,d,\beta)$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+For $\LN(c,d,\alpha)$ it remains to check: if $y\preceq d$ and $y<c$ then
+$y\le\alpha$. Otherwise $\alpha<y<c<\beta$, so $y\in\Ioo\alpha\beta$, which
+is excluded. $\RN(c,d,\beta)$ is symmetric.
+\end{proof}
+
+\begin{definition}[Left approximations]
+\label{def:leftapprox}
+\lean{FHW.leftApprox}
+\leanok
+\uses{def:nbr}
+For $c\in\R$ let $\LA(c)=\{e\in\R : \LN(c,e,e)\}$.
+\end{definition}
+
+\begin{lemma}[Characterization of left approximations]
+\label{lem:leftapprox-iff}
+\lean{FHW.mem_leftApprox_iff}
+\leanok
+\uses{def:leftapprox}
+$e\in\LA(c)$ if and only if $e\in D$, $e<c$, and there is no $y$ with
+$y\prec e$ and $e<y<c$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+($\Rightarrow$) $e\in D$ and $e<c$ are part of $\LN(c,e,e)$. If $y\prec e$
+and $e<y<c$, then $y\preceq e$ and $y<c$, so $y\le e$, a contradiction.
+($\Leftarrow$) $e\preceq e$ because $e\in D$. Let $y\preceq e$ with $y<c$.
+If $y=e$ then $y\le e$. Otherwise $y\prec e$, so by assumption
+$\neg(e<y<c)$; since $y<c$ this gives $y\le e$.
+\end{proof}
+
+\begin{lemma}[Left approximation from a gap]
+\label{lem:leftapprox-gap}
+\lean{FHW.mem_leftApprox_of_gap}
+\leanok
+\uses{def:leftapprox}
+Let $d\in D$, $c\in\Ioo dy$, and suppose no element of $\seg d$ lies in
+$\Ioo dy$. Then $d\in\LA(c)$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:leftapprox-iff}
+We use Lemma~\ref{lem:leftapprox-iff}. We have $d\in D$ and $d<c$. If
+$y'\prec d$ and $d<y'<c$, then $y'\in\seg d$ and $y'\in\Ioo dy$ because
+$c<y$, which is excluded.
+\end{proof}
+
+\begin{lemma}[Non-approximations]
+\label{lem:leftapprox-not}
+\lean{FHW.not_mem_leftApprox_of_lt, FHW.not_mem_leftApprox_of_le}
+\leanok
+\uses{def:leftapprox}
+\begin{enumerate}
+  \item If $d\prec e$ and $e<d<c$, then $e\notin\LA(c)$.
+  \item If $c\le e$, then $e\notin\LA(c)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:leftapprox-iff}
+(1) $y:=d$ satisfies $y\prec e$ and $e<y<c$; apply
+Lemma~\ref{lem:leftapprox-iff}. (2) Elements of $\LA(c)$ are $<c$.
+\end{proof}
+
+\begin{definition}[Decoding]
+\label{def:decodes}
+\lean{FHW.Decodes}
+\leanok
+\uses{def:nbr}
+For $c,e,z\in\R$ let
+\[
+  \Dec(c,e,z):\iff\exists a\,\exists b\ \big(\LN(c,e,a)\wedge\RN(c,e,b)
+  \wedge z=g(c,a,b,e)\big).
+\]
+\end{definition}
+
+\begin{lemma}[Decoding is functional]
+\label{lem:decodes-unique}
+\lean{FHW.Decodes.unique}
+\leanok
+\uses{def:decodes}
+If $\Dec(c,e,z)$ and $\Dec(c,e,z')$ then $z=z'$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:nbr-unique}
+By Lemma~\ref{lem:nbr-unique} the witnesses $a$ and $b$ are the same in both,
+so $z=g(c,a,b,e)=z'$.
+\end{proof}
+
+\begin{definition}[Coded set]
+\label{def:coded}
+\lean{FHW.codedSet}
+\leanok
+\uses{def:decodes, def:leftapprox}
+For a type $\iota$, $\delta,\gamma\in\R$ and $c\in\R^\iota$ let
+\[
+  \Y_\iota(\delta,\gamma,c)=\{x\in\R^\iota : \exists e\ \big(e\in\LA(\gamma)
+  \wedge\delta\preceq e\wedge\forall i\in\iota,\ \Dec(c_i,e,x_i)\big)\}.
+\]
+Here $\delta$ is the first stage, $\gamma$ the \emph{stage real} and the
+$c_i$, $i\in\iota$, are the \emph{coding reals}.
+\end{definition}
+
+%======================================================================
+\chapter{Definability of the decoding}
+\label{chap:defdecode}
+%======================================================================
+
+Throughout this chapter we assume $\mathrm{Hyp}$.
+
+\begin{lemma}[Neighbours are definable]
+\label{lem:def-nbr}
+\lean{FHW.Hyp.defPred_isLeftNbr, FHW.Hyp.defPred_isRightNbr}
+\leanok
+\uses{def:nbr, def:defpred, def:hyp}
+For a finite type $\alpha$ and $i,j,k\in\alpha$, the predicates
+$x\mapsto\LN(x_i,x_j,x_k)$ and $x\mapsto\RN(x_i,x_j,x_k)$ on $\R^\alpha$
+are definable.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:dp-data, lem:dp-order, lem:dp-bool, lem:dp-forall, lem:dp-reindex}
+By definition, $\LN(x_i,x_j,x_k)$ is
+\[
+  x_j\in D\ \wedge\ x_k\preceq x_j\ \wedge\ x_k<x_i\ \wedge\
+  \forall t\,\big(t\preceq x_j\to t<x_i\to t\le x_k\big).
+\]
+The first three conjuncts are definable by Lemma~\ref{lem:dp-data} and
+Lemma~\ref{lem:dp-order}. For the last one, consider on
+$\R^{\texttt{Option}\,\alpha}$ the predicate
+$P(\snoc(x,t)):\iff(t\preceq x_j\to t<x_i\to t\le x_k)$, in which $t$ is the
+coordinate $\star$ and $x_i,x_j,x_k$ are the coordinates $i,j,k$. It is definable by Lemma~\ref{lem:dp-data},
+Lemma~\ref{lem:dp-order} and Lemma~\ref{lem:dp-bool}, so
+$\forall t\,P(\snoc(x,t))$ is definable by Lemma~\ref{lem:dp-forall}.
+Combine with Lemma~\ref{lem:dp-bool}. $\RN$ is analogous.
+\end{proof}
+
+\begin{lemma}[Left approximations are definable]
+\label{lem:def-leftapprox}
+\lean{FHW.Hyp.defPred_mem_leftApprox}
+\leanok
+\uses{def:leftapprox, def:defpred, def:hyp}
+For a finite type $\alpha$ and $i,j\in\alpha$, the predicate
+$x\mapsto x_j\in\LA(x_i)$ on $\R^\alpha$ is definable.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:def-nbr}
+It is $\LN(x_i,x_j,x_j)$; apply Lemma~\ref{lem:def-nbr} with $k=j$.
+\end{proof}
+
+\begin{lemma}[Decoding is definable]
+\label{lem:def-decodes}
+\lean{FHW.Hyp.defPred_decodes}
+\leanok
+\uses{def:decodes, def:defpred, def:hyp}
+For a finite type $\alpha$ and $i,j,k\in\alpha$, the predicate
+$x\mapsto\Dec(x_i,x_j,x_k)$ on $\R^\alpha$ is definable.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:def-nbr, lem:dp-graph, lem:dp-bool, lem:dp-exists, lem:dp-reindex}
+Since $\LN(c,e,a)$ implies $e\in D$, $\Dec(x_i,x_j,x_k)$ is equivalent to
+\[
+  \exists s\,\exists t\ \big(\LN(x_i,x_j,s)\wedge\RN(x_i,x_j,t)\wedge
+  x_j\in D\wedge x_k=g(x_i,s,t,x_j)\big).
+\]
+The matrix is a predicate on $\R^{\texttt{Option}(\texttt{Option}\,\alpha)}$
+(with $s,t$ the two new coordinates). It is definable by Lemma~\ref{lem:def-nbr}, the graph atom
+(Lemma~\ref{lem:dp-graph}, using (H5)) and Lemma~\ref{lem:dp-bool}. Two applications of
+Lemma~\ref{lem:dp-exists} finish the proof.
+\end{proof}
+
+\begin{lemma}[Coded sets are definable]
+\label{lem:def-coded}
+\lean{FHW.Hyp.def_codedSet}
+\leanok
+\uses{def:coded, def:hyp}
+For every finite type $\iota$ and all $\delta,\gamma\in\R$ and
+$c\in\R^\iota$, the set $\Y_\iota(\delta,\gamma,c)$ belongs to $\cS_\iota$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:def-leftapprox, lem:def-decodes, lem:dp-data, lem:dp-finite,
+  lem:dp-bool, lem:dp-param, lem:dp-exists, lem:dp-reindex}
+Let $\pi$ be a finite type whose elements are $\delta'$, $\gamma'$ and
+$c'_i$ for $i\in\iota$ (an inductive type with these constructors, or
+$\texttt{Option}(\texttt{Option}\,\iota)$). Consider tuples
+$\app(\snoc(x,e),q)\in\R^{\texttt{Option}\,\iota\oplus\pi}$ with
+$x\in\R^\iota$, $e\in\R$ and $q=(\delta',\gamma',c')\in\R^\pi$, and the
+predicate
+\[
+  Q:\quad e\in\LA(\gamma')\ \wedge\ \delta'\preceq e\ \wedge\
+  \forall i\in\iota,\ \Dec(c'_i,e,x_i).
+\]
+$Q$ is definable: the first conjunct by Lemma~\ref{lem:def-leftapprox},
+the second by Lemma~\ref{lem:dp-data}, each $\Dec(c'_i,e,x_i)$ by
+Lemma~\ref{lem:def-decodes}, the conjunction over $i$ by
+Lemma~\ref{lem:dp-finite}, and the whole by Lemma~\ref{lem:dp-bool}. All
+coordinates are named by reindexing (Lemma~\ref{lem:dp-reindex}).
+Substituting $q:=(\delta,\gamma,c)$ (Lemma~\ref{lem:dp-param}) gives a
+definable predicate of $\snoc(x,e)\in\R^{\texttt{Option}\,\iota}$, and
+Lemma~\ref{lem:dp-exists} gives that $x\mapsto\exists e\,Q$ is definable.
+This predicate defines $\Y_\iota(\delta,\gamma,c)$.
+\end{proof}
+
+\begin{remark}
+The proof shows more: one predicate on $\R^{\iota\oplus\pi}$ defines all
+the sets $\Y_\iota(\delta,\gamma,c)$ as the parameters vary. With
+Theorem~\ref{thm:coding}, every subset of $D^\iota$ is an instance of a single
+formula.
+\end{remark}
+
+%======================================================================
+\chapter{The construction}
+\label{chap:construction}
+%======================================================================
+
+Throughout this chapter we assume $\mathrm{Hyp}$ and fix a finite type
+$\iota$. \emph{Targets} are tuples $t\in\R^\iota$ with $t_i\in D$ for all
+$i$.
+
+\begin{definition}[States]
+\label{def:state}
+\lean{FHW.State}
+\leanok
+A \emph{state} is a tuple $s=(d,y,\alpha,\beta,\kappa,\mu)$ with
+$d,y\in\R$ and $\alpha,\beta,\kappa,\mu\in\R^\iota$. We write
+$s'=(d',y',\alpha',\beta',\kappa',\mu')$ for a second state, and
+$s_n=(d_n,y_n,\alpha_n,\beta_n,\kappa_n,\mu_n)$ for a sequence of states,
+with coordinates $\alpha_{n,i}$ and so on.
+\end{definition}
+
+\begin{definition}[Good states]
+\label{def:good}
+\lean{FHW.Hyp.Good}
+\leanok
+\uses{def:state, def:initseg, def:hyp}
+For $t\in\R^\iota$ (in the applications a target) and a state $s$,
+$\Good(t,s)$ means:
+\begin{enumerate}
+  \item[(G1)] $d\in D\cap U$, and $t_i\preceq d$ for every $i\in\iota$;
+  \item[(G2)] $d<y$, $\Ioo dy\subseteq U$, and no element of $\seg d$ lies
+        in $\Ioo dy$;
+  \item[(G3)] for every $i$: $\alpha_i\preceq d$, $\beta_i\preceq d$,
+        $\alpha_i,\beta_i\in U$, $\alpha_i<\beta_i$, and no element of
+        $\seg d$ lies in $\Ioo{\alpha_i}{\beta_i}$;
+  \item[(G4)] for every $i$: $\alpha_i\le\kappa_i<\mu_i\le\beta_i$, and
+        $g(c,\alpha_i,\beta_i,d)=t_i$ for every $c\in\Ioo{\kappa_i}{\mu_i}$.
+\end{enumerate}
+Here $\Ioo dy$ is the current interval for the stage real, and
+$\Ioo{\kappa_i}{\mu_i}$ the current interval for the $i$-th coding real.
+\end{definition}
+
+\begin{definition}[Successor states]
+\label{def:next}
+\lean{FHW.Hyp.Next}
+\leanok
+\uses{def:state, def:leftapprox}
+For states $s,s'$, $\Next(s,s')$ means:
+\begin{enumerate}
+  \item[(N1)] $d\prec d'$;
+  \item[(N2)] $d<d'$ and $y'<y$;
+  \item[(N3)] for every $c\in\Ioo{d'}{y'}$ and every $e$ with $d\prec e$ and
+        $e\prec d'$, we have $e\notin\LA(c)$;
+  \item[(N4)] for every $i$: $\kappa_i<\alpha'_i$ and $\beta'_i<\mu_i$.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[Initial state]
+\label{lem:init}
+\lean{FHW.Hyp.exists_good}
+\leanok
+\uses{def:good}
+For every target $t$ there is a state $s$ with $\Good(t,s)$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:U-interval, lem:dense-two, lem:omega-max, lem:dense-above,
+  lem:open-right, lem:gap, lem:initseg-finite, lem:consecutive,
+  lem:coding-interval, lem:omega-basic}
+\begin{enumerate}
+  \item By Lemma~\ref{lem:U-interval}(2) pick $u<v$ with
+        $\Icc uv\subseteq U$. By Lemma~\ref{lem:dense-two} pick $x<x'$ in
+        $D\cap\Ioo uv$.
+  \item By Lemma~\ref{lem:omega-max} let $b^\ast$ be a $\preceq$-greatest
+        element of the finite set $\{x,x'\}\cup\{t_i : i\in\iota\}\subseteq D$.
+  \item By Lemma~\ref{lem:dense-above} pick $d\in D\cap\Ioo uv$ with
+        $b^\ast\prec d$. Then $d\in U$, and $x,x',t_i\preceq d$ by
+        Lemma~\ref{lem:omega-basic}(2).
+  \item By Lemma~\ref{lem:open-right} pick $t^*>d$ with
+        $\Icc d{t^*}\subseteq U$. Apply Lemma~\ref{lem:gap} to the finite set
+        $\seg d$ (Lemma~\ref{lem:initseg-finite}) and $d<t^*$ to get $y$ with
+        $d<y\le t^*$ and $\seg d\cap\Ioo dy=\emptyset$. Then
+        $\Ioo dy\subseteq\Icc d{t^*}\subseteq U$.
+  \item Apply Lemma~\ref{lem:consecutive} to $F=\seg d$ and $x<x'$ (both in
+        $\seg d$) to get $\beta^*\in\seg d$ with $x<\beta^*\le x'$ and
+        $\seg d\cap\Ioo x{\beta^*}=\emptyset$. Put $\alpha_i=x$ and
+        $\beta_i=\beta^*$ for all $i$. Both lie in $\Ioo uv\subseteq U$.
+  \item For each $i$, apply Lemma~\ref{lem:coding-interval} to $a=\alpha_i$,
+        $b=\beta_i$, $d$ and $e=t_i\preceq d$ to get $\kappa_i<\mu_i$.
+\end{enumerate}
+Then (G1) holds by step 3, (G2) by step 4, (G3) by step 5 and (G4) by step 6.
+\end{proof}
+
+\begin{lemma}[Key lemma: one new left approximation]
+\label{lem:key}
+\lean{FHW.not_mem_leftApprox_of_isMin}
+\leanok
+\uses{def:leftapprox}
+Let $d,w\in\R$, and let $d'\in D\cap\Ioo dw$ satisfy $d'\preceq e$ for
+every $e\in D\cap\Ioo dw$, and let $y'\le w$. Then for every
+$c\in\Ioo{d'}{y'}$ and every $e$ with $d\prec e\prec d'$, we have
+$e\notin\LA(c)$. (This uses only that $\prec$ is an $\omega$-order on $D$.)
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:omega-basic, lem:leftapprox-not}
+We have $e\in D$ by (O1). If $e\in\Ioo dw$ then $d'\preceq e$, which
+contradicts $e\prec d'$ by Lemma~\ref{lem:omega-basic}(4). So $e\le d$ or
+$e\ge w$. Also $e\neq d$, since $d\prec e$ and $\prec$ is irreflexive
+(Lemma~\ref{lem:omega-basic}(2)).
+\begin{itemize}
+  \item If $e<d$: since $d<d'<c$ we have $e<d<c$ and $d\prec e$, so
+        $e\notin\LA(c)$ by Lemma~\ref{lem:leftapprox-not}(1).
+  \item If $e\ge w$: then $c<y'\le w\le e$, so $e\notin\LA(c)$ by
+        Lemma~\ref{lem:leftapprox-not}(2).
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Successor state]
+\label{lem:step}
+\lean{FHW.Hyp.exists_good_next}
+\leanok
+\uses{def:good, def:next}
+Let $t\in\R^\iota$, let $t'$ be a target, and let $s$ be a state with
+$\Good(t,s)$. Then there is a state $s'$ with $\Good(t',s')$ and
+$\Next(s,s')$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:U-interval, lem:dense-two, lem:omega-max, lem:gap,
+  lem:initseg-finite, lem:dense-min, lem:omega-basic, lem:consecutive,
+  lem:coding-interval, lem:key}
+Write $s=(d,y,\alpha,\beta,\kappa,\mu)$.
+\begin{enumerate}
+  \item For each $i$: $\kappa_i,\mu_i\in\Icc{\alpha_i}{\beta_i}$ by (G4),
+        and $\Icc{\alpha_i}{\beta_i}\subseteq U$ by (G3) and
+        Lemma~\ref{lem:U-interval}(1). So $\Ioo{\kappa_i}{\mu_i}\subseteq U$,
+        and Lemma~\ref{lem:dense-two} gives $x_i<x'_i$ in
+        $D\cap\Ioo{\kappa_i}{\mu_i}$.
+  \item By Lemma~\ref{lem:omega-max} let $b^\ast$ be a $\preceq$-greatest
+        element of the finite nonempty set
+        $\{d\}\cup\{t'_i,x_i,x'_i : i\in\iota\}\subseteq D$.
+  \item Apply Lemma~\ref{lem:gap} to the finite set $\seg{b^\ast}$
+        (Lemma~\ref{lem:initseg-finite}) and $d<y$ to get $w$ with
+        $d<w\le y$ and $\seg{b^\ast}\cap\Ioo dw=\emptyset$.
+  \item $\Ioo dw\subseteq\Ioo dy\subseteq U$ by (G2). By
+        Lemma~\ref{lem:dense-min} let $d'\in D\cap\Ioo dw$ be such that
+        $d'\preceq e$ for all $e\in D\cap\Ioo dw$. By step 3,
+        $d'\notin\seg{b^\ast}$, so Lemma~\ref{lem:omega-basic}(3) gives
+        $b^\ast\prec d'$.
+        Hence $d\prec d'$, $t'_i\prec d'$, $x_i\prec d'$ and $x'_i\prec d'$
+        for all $i$ (Lemma~\ref{lem:omega-basic}(2)).
+  \item Apply Lemma~\ref{lem:gap} to the finite set $\seg{d'}$ and $d'<w$ to
+        get $z$ with $d'<z\le w$ and $\seg{d'}\cap\Ioo{d'}z=\emptyset$. Put
+        $y'=(d'+z)/2$, so that $d'<y'<z\le w\le y$.
+  \item For each $i$, apply Lemma~\ref{lem:consecutive} to $F=\seg{d'}$ and
+        $x_i<x'_i$ (both in $\seg{d'}$) to get $\beta'_i\in\seg{d'}$ with
+        $x_i<\beta'_i\le x'_i$ and $\seg{d'}\cap\Ioo{x_i}{\beta'_i}=\emptyset$.
+        Put $\alpha'_i=x_i$.
+  \item For each $i$: $\alpha'_i,\beta'_i\in\Icc{x_i}{x'_i}
+        \subseteq\Ioo{\kappa_i}{\mu_i}\subseteq U$. Apply
+        Lemma~\ref{lem:coding-interval} to $a=\alpha'_i$, $b=\beta'_i$, $d'$
+        and $e=t'_i\preceq d'$ to get $\kappa'_i<\mu'_i$ with
+        $\alpha'_i\le\kappa'_i$, $\mu'_i\le\beta'_i$ and
+        $g(c,\alpha'_i,\beta'_i,d')=t'_i$ on $\Ioo{\kappa'_i}{\mu'_i}$.
+\end{enumerate}
+Let $s'=(d',y',\alpha',\beta',\kappa',\mu')$. We check $\Good(t',s')$:
+\begin{itemize}
+  \item (G1) $d'\in D$ and $d'\in\Ioo dw\subseteq U$; $t'_i\preceq d'$ by
+        step 4.
+  \item (G2) $d'<y'$. Since $d<d'$ and $y'<y$, we have
+        $\Ioo{d'}{y'}\subseteq\Ioo dy\subseteq U$. Since $y'<z$,
+        $\Ioo{d'}{y'}\subseteq\Ioo{d'}z$ contains no element of $\seg{d'}$.
+  \item (G3) by steps 4, 6 and 7 ($x_i\preceq d'$ and $\beta'_i\in\seg{d'}$).
+  \item (G4) by step 7.
+\end{itemize}
+We check $\Next(s,s')$:
+\begin{itemize}
+  \item (N1) is step 4.
+  \item (N2) $d<d'$ because $d'\in\Ioo dw$, and $y'<z\le w\le y$.
+  \item (N3) is Lemma~\ref{lem:key} applied to $d$, $w$, $d'$ and $y'$, using
+        step 4 and $y'\le w$.
+  \item (N4) $\kappa_i<x_i=\alpha'_i$ and $\beta'_i\le x'_i<\mu_i$, because
+        $x_i,x'_i\in\Ioo{\kappa_i}{\mu_i}$.
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Sequence of states]
+\label{lem:seq}
+\lean{FHW.Hyp.exists_good_seq}
+\leanok
+\uses{def:good, def:next}
+Let $(a_n)_{n\in\N}$ be a sequence of targets. Then there is a sequence of
+states $(s_n)$ with $\Good(a_n,s_n)$ and $\Next(s_n,s_{n+1})$ for all $n$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:init, lem:step}
+By recursion with choice. Define $\sigma(n)\in\{s : \Good(a_n,s)\}$ by
+taking $\sigma(0)$ from Lemma~\ref{lem:init}, and $\sigma(n+1)$ from
+Lemma~\ref{lem:step} applied to $a_n$, $a_{n+1}$ and $\sigma(n)$, choosing
+it so that $\Next(\sigma(n),\sigma(n+1))$ also holds. In Lean: \texttt{Nat.rec}
+on the subtype, with \texttt{Classical.choose}.
+\end{proof}
+
+\begin{lemma}[Limit points]
+\label{lem:limits}
+\lean{FHW.Hyp.exists_limits}
+\leanok
+\uses{def:good, def:next}
+Let $(s_n)$ be as in Lemma~\ref{lem:seq} (only the properties (G1)--(G4)
+and (N1)--(N4) of the $s_n$ are used, not $\mathrm{Hyp}$). Then there are
+$\gamma\in\R$ and
+$c\in\R^\iota$ such that for all $n$ and all $i$:
+\[
+  d_n<\gamma<y_n\qquad\text{and}\qquad\kappa_{n,i}<c_i<\mu_{n,i}.
+\]
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:nested}
+By (N2), $(d_n)$ is strictly increasing and $(y_n)$ strictly decreasing, and
+$d_n<y_n$ by (G2). Lemma~\ref{lem:nested} gives $\gamma$.
+
+Fix $i$. By (N4) and (G4) for $s_{n+1}$,
+$\kappa_{n,i}<\alpha_{n+1,i}\le\kappa_{n+1,i}$ and
+$\mu_{n+1,i}\le\beta_{n+1,i}<\mu_{n,i}$. So $(\kappa_{n,i})_n$ is strictly
+increasing, $(\mu_{n,i})_n$ strictly decreasing, and
+$\kappa_{n,i}<\mu_{n,i}$ by (G4). Lemma~\ref{lem:nested} gives $c_i$.
+\end{proof}
+
+\begin{lemma}[The stages are the left approximations]
+\label{lem:stages}
+\lean{FHW.Hyp.leftApprox_eq_range}
+\leanok
+\uses{def:good, def:next, def:leftapprox}
+Let $(s_n)$ be as in Lemma~\ref{lem:seq} and $\gamma$ as in
+Lemma~\ref{lem:limits}. Then for every $e$:
+\[
+  \big(e\in\LA(\gamma)\wedge d_0\preceq e\big)\iff\exists n,\ e=d_n.
+\]
+In Lean this is the equality of sets
+$\{e : e\in\LA(\gamma)\wedge d_0\preceq e\}=\{d_n : n\in\N\}$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:leftapprox-gap, lem:omega-mono, lem:omega-bracket}
+By (N1), $d_n\prec d_{n+1}$ for all $n$.
+
+($\Leftarrow$) $d_n\in D$ by (G1), $\gamma\in\Ioo{d_n}{y_n}$, and no element
+of $\seg{d_n}$ lies in $\Ioo{d_n}{y_n}$ by (G2). So $d_n\in\LA(\gamma)$ by
+Lemma~\ref{lem:leftapprox-gap}. Also $d_0\preceq d_n$ by
+Lemma~\ref{lem:omega-mono}(1).
+
+($\Rightarrow$) If $e=d_0$ we are done. Otherwise $d_0\prec e$, and
+Lemma~\ref{lem:omega-bracket} gives $n$ with $d_n\prec e\preceq d_{n+1}$. If
+$e\prec d_{n+1}$, then (N3) for the pair $(s_n,s_{n+1})$, applied to
+$c=\gamma\in\Ioo{d_{n+1}}{y_{n+1}}$, gives $e\notin\LA(\gamma)$, a
+contradiction. Hence $e=d_{n+1}$.
+\end{proof}
+
+\begin{lemma}[Decoding at the stages]
+\label{lem:decode-stages}
+\lean{FHW.Hyp.decodes_stage}
+\leanok
+\uses{def:good, def:decodes}
+Let $(s_n)$ be as in Lemma~\ref{lem:seq} and $c$ as in
+Lemma~\ref{lem:limits}. Then $\Dec(c_i,d_n,a_{n,i})$ for all $n$ and $i$.
+(Only the properties (G1)--(G4) of the $s_n$ are used, not $\mathrm{Hyp}$.)
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:nbr-gap}
+By (G4), $\Ioo{\kappa_{n,i}}{\mu_{n,i}}\subseteq\Ioo{\alpha_{n,i}}{\beta_{n,i}}$,
+so $\alpha_{n,i}<c_i<\beta_{n,i}$. By (G1) and (G3), $d_n\in D$,
+$\alpha_{n,i},\beta_{n,i}\preceq d_n$, and no element of $\seg{d_n}$ lies in
+$\Ioo{\alpha_{n,i}}{\beta_{n,i}}$. Lemma~\ref{lem:nbr-gap} gives
+$\LN(c_i,d_n,\alpha_{n,i})$ and $\RN(c_i,d_n,\beta_{n,i})$. Finally
+$g(c_i,\alpha_{n,i},\beta_{n,i},d_n)=a_{n,i}$ by (G4), since
+$c_i\in\Ioo{\kappa_{n,i}}{\mu_{n,i}}$.
+\end{proof}
+
+\begin{theorem}[Coding]
+\label{thm:coding}
+\lean{FHW.Hyp.exists_codedSet_eq}
+\leanok
+\uses{def:coded, def:hyp}
+Let $A\subseteq\R^\iota$ be nonempty with $A\subseteq D^\iota$. Then
+there are $\delta,\gamma\in\R$ and $c\in\R^\iota$ with
+$\Y_\iota(\delta,\gamma,c)=A$.
+\end{theorem}
+
+\begin{proof}
+\leanok
+\uses{lem:omega-countable, lem:seq, lem:limits, lem:stages,
+  lem:decode-stages, lem:decodes-unique}
+$D$ is countable (Lemma~\ref{lem:omega-countable}), so
+$\{x\in\R^\iota : \forall i,\ x_i\in D\}$ is countable
+(\texttt{Set.countable\_pi}), and so is $A$. Since $A$ is nonempty there is
+$a\colon\N\to\R^\iota$ with $A=\{a_n : n\in\N\}$
+(\texttt{Set.Countable.exists\_eq\_range}). Each $a_n$ is a target.
+
+Take $(s_n)$ from Lemma~\ref{lem:seq}, $\gamma$ and $c$ from
+Lemma~\ref{lem:limits}, and $\delta:=d_0$. For $x\in\R^\iota$:
+\begin{align*}
+  x\in\Y_\iota(d_0,\gamma,c)
+  &\iff\exists e\ \big(e\in\LA(\gamma)\wedge d_0\preceq e\wedge
+        \forall i\ \Dec(c_i,e,x_i)\big)\\
+  &\iff\exists n\ \forall i\ \Dec(c_i,d_n,x_i)\\
+  &\iff\exists n\ \forall i\ x_i=a_{n,i}\\
+  &\iff x\in A.
+\end{align*}
+The second equivalence is Lemma~\ref{lem:stages}. The third holds because
+$\Dec(c_i,d_n,a_{n,i})$ (Lemma~\ref{lem:decode-stages}) and decoding is
+functional (Lemma~\ref{lem:decodes-unique}).
+\end{proof}
+
+%======================================================================
+\chapter{Proof of Proposition 3.8}
+\label{chap:main}
+%======================================================================
+
+Throughout this chapter we assume $\mathrm{Hyp}$.
+
+\begin{theorem}[Subsets of $D^n$]
+\label{thm:subsets}
+\lean{FHW.Hyp.def_of_subset_pi}
+\leanok
+\uses{def:hyp}
+Let $\iota$ be a finite type. Every $A\subseteq\R^\iota$ with
+$A\subseteq D^\iota$ belongs to $\cS_\iota$.
+\end{theorem}
+
+\begin{proof}
+\leanok
+\uses{thm:coding, lem:def-coded}
+If $A=\emptyset$, use (S1). Otherwise Theorem~\ref{thm:coding} gives
+$\delta,\gamma,c$ with $A=\Y_\iota(\delta,\gamma,c)$, which is in
+$\cS_\iota$ by
+Lemma~\ref{lem:def-coded}.
+\end{proof}
+
+\begin{lemma}[Boxes with corners in $D$]
+\label{lem:box}
+\lean{FHW.Hyp.exists_box}
+\leanok
+\uses{def:hyp}
+Let $\iota$ be a finite type, let $W\subseteq\R^\iota$ be open with
+$W\subseteq U^\iota$, and let $x\in W$. Then there are $p,q\in D^\iota$ with
+$p_j<x_j<q_j$ for all $j$, such that every $z\in\R^\iota$ with
+$p_j<z_j<q_j$ for all $j$ lies in $W$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:open-pi}
+Lemma~\ref{lem:open-pi} gives $\varepsilon>0$ such that
+$B_\varepsilon:=\{z : \forall j,\ |z_j-x_j|<\varepsilon\}\subseteq W$.
+Fix $j$. For $\tau\in\Ioo{x_j-\varepsilon}{x_j+\varepsilon}$ the tuple
+$x[j\mapsto\tau]$ (\texttt{Function.update}) lies in
+$B_\varepsilon\subseteq W\subseteq U^n$, so $\tau\in U$. Hence
+$\Ioo{x_j-\varepsilon}{x_j}$ and $\Ioo{x_j}{x_j+\varepsilon}$ are
+nonempty open intervals contained in $U$, and (H2) gives
+$p_j\in D\cap\Ioo{x_j-\varepsilon}{x_j}$ and
+$q_j\in D\cap\Ioo{x_j}{x_j+\varepsilon}$. If $p_j<z_j<q_j$ for all $j$,
+then $|z_j-x_j|<\varepsilon$ for all $j$, so $z\in B_\varepsilon\subseteq W$.
+\end{proof}
+
+\begin{theorem}[Open subsets of $U^n$]
+\label{thm:open}
+\lean{FHW.Hyp.def_of_isOpen}
+\leanok
+\uses{def:hyp}
+Let $\iota$ be a finite type. Every open $W\subseteq\R^\iota$ with
+$W\subseteq U^\iota$ belongs to $\cS_\iota$.
+\end{theorem}
+
+\begin{proof}
+\leanok
+\uses{thm:subsets, lem:box, lem:dp-exists-tuple, lem:dp-order,
+  lem:dp-finite, lem:dp-bool, lem:dp-reindex}
+For $z\in\R^{\iota\oplus\iota}$ write $z=\app(p,q)$ with
+$p,q\in\R^\iota$. Let
+\[
+  B=\{\app(p,q)\in\R^{\iota\oplus\iota} : p,q\in D^\iota\ \text{and}\
+     \forall w\in\R^\iota\,\big((\forall j\ p_j<w_j<q_j)\to w\in W\big)\}.
+\]
+$B\subseteq D^{\iota\oplus\iota}$, so $B\in\cS_{\iota\oplus\iota}$ by
+Theorem~\ref{thm:subsets}. Let
+\[
+  W'=\{w\in\R^\iota : \exists p,q\in\R^\iota\ \big(\app(p,q)\in B\wedge
+     \forall j\in\iota\ (p_j<w_j\wedge w_j<q_j)\big)\}.
+\]
+$W'$ is definable: as a predicate of
+$\app(w,\app(p,q))\in\R^{\iota\oplus(\iota\oplus\iota)}$,
+the condition $\app(p,q)\in B$ is $B$ reindexed
+(Lemma~\ref{lem:dp-reindex}), each $p_j<w_j$ and $w_j<q_j$ is an order atom
+(Lemma~\ref{lem:dp-order}), the conjunction over $j$ is
+Lemma~\ref{lem:dp-finite}, and the existential quantifier over
+$\app(p,q)\in\R^{\iota\oplus\iota}$ is Lemma~\ref{lem:dp-exists-tuple}.
+
+$W'\subseteq W$: if $\app(p,q)\in B$ and $p_j<w_j<q_j$ for all $j$, then
+$w\in W$ by definition of $B$. $W\subseteq W'$: for $w\in W$,
+Lemma~\ref{lem:box} gives $p,q$ with $\app(p,q)\in B$ and $p_j<w_j<q_j$.
+Hence $W=W'\in\cS_n$.
+\end{proof}
+
+%======================================================================
+\chapter{Expansions of the real field: defining \texorpdfstring{$\mathbb Z$}{Z}}
+\label{chap:field}
+%======================================================================
+
+In this chapter $\cS$ also contains the graphs of addition and
+multiplication. We show that if $\cS$ has a dense $\omega$-orderable set,
+then $\mathbb Z\in\cS$ (Theorem~\ref{thm:field-Z}) and every open subset of
+every $\R^n$ is in $\cS$ (Theorem~\ref{thm:field-open}). The second statement
+is the conclusion of Theorem~E of~\cite{HT}, under a weaker hypothesis (see
+Remark~\ref{rem:HT-E}). The last section shows that a definable discrete set
+$D\subseteq\R^n$ with a definable $f\colon D\to\R$ whose image is somewhere
+dense already provides a dense $\omega$-orderable set
+(Theorem~\ref{thm:discrete-Z}).
+
+The proof follows the plan of the proof of~\cite[Theorem~E]{HT}: use the
+field operations to build a decoding function $g$ for which hypothesis (ii)
+of Proposition~3.8 holds automatically, and then apply
+Theorem~\ref{thm:main}. The integers are then obtained from a single open
+subset of $U$.
+
+%----------------------------------------------------------------------
+\section{Setting}
+%----------------------------------------------------------------------
+
+\begin{definition}[Expanding the real field]
+\label{def:field}
+\lean{FHW.DefStructure.ExpandsField}
+\leanok
+\uses{def:defstr}
+A definability structure $\cS$ \emph{expands the real field} if
+$\{x\in\R^3 : x_2=x_0+x_1\}\in\cS$ and $\{x\in\R^3 : x_2=x_0x_1\}\in\cS$.
+\end{definition}
+
+\begin{definition}[Dense $\omega$-orderable set]
+\label{def:dense-omega}
+\lean{FHW.DefStructure.IsDenseOmegaOrderable}
+\leanok
+\uses{def:defstr, def:omega}
+A set $D\subseteq\R$ is a \emph{dense $\omega$-orderable set for $\cS$} if
+\begin{enumerate}
+  \item[(D1)] $\{x\in\R^1 : x_0\in D\}\in\cS$;
+  \item[(D2)] there are $u<v$ such that $D$ is dense in $\Ioo uv$: for all
+        $a<b$ with $\Ioo ab\subseteq\Ioo uv$, $D\cap\Ioo ab\neq\emptyset$;
+  \item[(D3)] there is an $\omega$-order $\prec$ on $D$ with
+        $\{x\in\R^2 : x_0\prec x_1\}\in\cS$.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[Agreement with~\cite{FHW}]
+\label{lem:fhw-dense}
+\lean{FHW.DefStructure.isDenseOmegaOrderable_of}
+\leanok
+\uses{def:dense-omega}
+In~\cite[Definition~3.1]{FHW}, a dense $\omega$-orderable set is a definable
+subset of $\R$ that is dense in some open interval and has a definable
+ordering of order type $\omega$. Precisely: let $D\subseteq\R$ with
+$\{x\in\R^1 : x_0\in D\}\in\cS$; let $V\subseteq\R$ be open and nonempty
+(for instance a nonempty open interval), such that every nonempty open interval
+contained in $V$ meets $D$; and let $\lhd$ be a relation with
+$\{x\in\R^2 : x_0\lhd x_1\}\in\cS$ such that $(D,\lhd)$ has order type
+$\omega$. Then $D$ is a dense $\omega$-orderable set for $\cS$ in the sense
+of Definition~\ref{def:dense-omega}.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:open-right, lem:omega-of-iso, lem:dp-data, lem:dp-bool}
+(D1) is given. (D2): pick $u\in V$; by Lemma~\ref{lem:open-right} there is
+$v>u$ with $\Icc uv\subseteq V$, so every $\Ioo ab$ with $a<b$ and
+$\Ioo ab\subseteq\Ioo uv$ is a nonempty open interval contained in $V$, and
+meets $D$. (D3): let $\prec$ be the restriction of $\lhd$ to $D$. It is an
+$\omega$-order on $D$ by Lemma~\ref{lem:omega-of-iso}, and its graph
+$\{x : x_0\in D\wedge x_1\in D\wedge x_0\lhd x_1\}$ is in $\cS$ by
+Lemma~\ref{lem:dp-data} (applied to $\lhd$) and Lemma~\ref{lem:dp-bool}.
+\end{proof}
+
+%----------------------------------------------------------------------
+\section{Polynomial predicates}
+%----------------------------------------------------------------------
+
+\begin{lemma}[Graphs of polynomials]
+\label{lem:poly-graph}
+\lean{FHW.DefStructure.DefPred.eq_eval}
+\leanok
+\uses{def:field, def:defpred}
+Assume $\cS$ expands the real field, and let $\iota$ be a finite type.
+For every polynomial $p\in\R[X_i : i\in\iota]$
+(\texttt{MvPolynomial}~$\iota$~$\R$), the predicate $y=p(x)$ of
+$\snoc(x,y)\in\R^{\texttt{Option}\,\iota}$ is definable.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:dp-order, lem:dp-exists, lem:dp-reindex, lem:dp-bool}
+Induction on $p$ (\texttt{MvPolynomial.induction\_on}).
+\begin{itemize}
+  \item $p=a$ constant: $y=a$ is Lemma~\ref{lem:dp-order}.
+  \item $p=q+r$: $y=q(x)+r(x)$ iff
+        $\exists s\,\exists t\,\big(s=q(x)\wedge t=r(x)\wedge y=s+t\big)$.
+        With the new variables $s,t$, the first two conjuncts are
+        reindexings of the
+        induction hypotheses and the third is a reindexing of the graph of
+        $+$ (Lemma~\ref{lem:dp-reindex}). Combine with
+        Lemma~\ref{lem:dp-bool} and apply Lemma~\ref{lem:dp-exists} twice.
+  \item $p=q\cdot X_i$: $y=q(x)\,x_i$ iff
+        $\exists s\,\big(s=q(x)\wedge y=s\cdot x_i\big)$, handled in the same
+        way with the graph of multiplication.
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Polynomial atoms]
+\label{lem:poly}
+\lean{FHW.DefStructure.DefPred.poly_eq, FHW.DefStructure.DefPred.poly_lt,
+  FHW.DefStructure.DefPred.poly_le}
+\leanok
+\uses{def:field, def:defpred}
+Assume $\cS$ expands the real field. For polynomials $p,q$ in
+$x\in\R^\alpha$ ($\alpha$ a finite type) with real coefficients, the
+predicates $p(x)=q(x)$,
+$p(x)<q(x)$ and $p(x)\le q(x)$ are definable.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:poly-graph, lem:dp-order, lem:dp-exists, lem:dp-bool,
+  lem:dp-reindex}
+$p(x)<q(x)$ iff $\exists s\,\exists t\,(s=p(x)\wedge t=q(x)\wedge s<t)$.
+Use Lemma~\ref{lem:poly-graph} for the first two conjuncts,
+Lemma~\ref{lem:dp-order} for the third, then Lemma~\ref{lem:dp-bool} and
+Lemma~\ref{lem:dp-exists}. The other two predicates are analogous.
+\end{proof}
+
+%----------------------------------------------------------------------
+\section{Squeezing \texorpdfstring{$\R$}{R} into an interval}
+%----------------------------------------------------------------------
+
+\begin{definition}[Squeeze map]
+\label{def:theta}
+\lean{FHW.theta, FHW.squeeze}
+\leanok
+Let $\theta(y)=\tfrac12\big(1+\tfrac{y}{1+|y|}\big)$ for $y\in\R$, and for
+$a,b\in\R$ let $h_{a,b}(y)=a+(b-a)\,\theta(y)$.
+\end{definition}
+
+\begin{lemma}[Properties of the squeeze map]
+\label{lem:theta}
+\lean{FHW.theta_of_nonneg, FHW.theta_of_neg, FHW.theta_pos,
+  FHW.theta_lt_one, FHW.theta_strictMono, FHW.squeeze_mem_Ioo,
+  FHW.squeeze_strictMono}
+\leanok
+\uses{def:theta}
+\begin{enumerate}
+  \item If $y\ge0$ then $\theta(y)=1-\frac{1}{2(1+y)}$; if $y<0$ then
+        $\theta(y)=\frac{1}{2(1-y)}$.
+  \item $0<\theta(y)<1$ for all $y$, and $\theta$ is strictly increasing.
+  \item If $a<b$, then $h_{a,b}$ is strictly increasing and takes values in
+        $\Ioo ab$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\leanok
+(1) For $y\ge0$: $1+\frac{y}{1+y}=2-\frac{1}{1+y}$. For $y<0$:
+$1+\frac{y}{1-y}=\frac{1}{1-y}$.
+(2) By (1), $\theta$ is strictly increasing on $[0,\infty)$ with values in
+$[\frac12,1)$, and strictly increasing on $(-\infty,0)$ with values in
+$(0,\frac12)$. If $y<0\le y'$ then $\theta(y)<\frac12\le\theta(y')$.
+Hence $\theta$ is strictly increasing on $\R$ with values in $(0,1)$.
+(3) follows from (2) because $b-a>0$.
+\end{proof}
+
+\begin{lemma}[Inverse of the squeeze map]
+\label{lem:theta-inv}
+\lean{FHW.unsqueeze, FHW.unsqueeze_squeeze, FHW.squeeze_unsqueeze,
+  FHW.continuousOn_unsqueeze}
+\leanok
+\uses{def:theta}
+Let $a<b$. For $z\in\R$ put $s(z)=\frac{2(z-a)}{b-a}-1$ and
+$k_{a,b}(z)=\frac{s(z)}{1-|s(z)|}$. Then:
+\begin{enumerate}
+  \item $k_{a,b}(h_{a,b}(y))=y$ for all $y\in\R$;
+  \item $h_{a,b}(k_{a,b}(z))=z$ for all $z\in\Ioo ab$;
+  \item $k_{a,b}$ is continuous on $\Ioo ab$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\leanok
+(1) For $z=h_{a,b}(y)$ we get $s(z)=2\theta(y)-1=\frac{y}{1+|y|}$. Then
+$1-|s(z)|=\frac{1}{1+|y|}$, so $k_{a,b}(z)=y$.
+(2) For $z\in\Ioo ab$ we have $s:=s(z)\in(-1,1)$. Put $y=\frac{s}{1-|s|}$.
+Then $1+|y|=\frac{1}{1-|s|}$, so $\frac{y}{1+|y|}=s$, hence
+$\theta(y)=\frac{1+s}{2}=\frac{z-a}{b-a}$ and $h_{a,b}(y)=z$.
+(3) $s$ is continuous, and $1-|s(z)|>0$ on $\Ioo ab$, so the quotient is
+continuous there (\texttt{ContinuousOn.div}).
+\end{proof}
+
+\begin{lemma}[The squeeze map is definable]
+\label{lem:theta-def}
+\lean{FHW.DefStructure.DefPred.squeeze}
+\leanok
+\uses{def:theta, def:field, def:defpred}
+Assume $\cS$ expands the real field. For a finite type $\alpha$ and
+$i,j,k,l\in\alpha$, the predicate $x_l=h_{x_i,x_j}(x_k)$ on $\R^\alpha$ is
+definable.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:theta, lem:poly, lem:dp-bool}
+Write $a=x_i$, $b=x_j$, $y=x_k$, $z=x_l$. By Lemma~\ref{lem:theta}(1),
+multiplying by $2(1+y)>0$ or $2(1-y)>0$ respectively,
+\[
+  z=h_{a,b}(y)\iff
+  \big(0\le y\wedge 2(z-a)(1+y)=(b-a)(1+2y)\big)\vee
+  \big(y<0\wedge 2(z-a)(1-y)=b-a\big).
+\]
+Each atom is a polynomial (in)equality (Lemma~\ref{lem:poly}); combine with
+Lemma~\ref{lem:dp-bool}.
+\end{proof}
+
+\begin{lemma}[Images of open sets]
+\label{lem:theta-open}
+\lean{FHW.isOpen_image_squeeze_pi}
+\leanok
+\uses{def:theta}
+Let $a<b$, let $\iota$ be a finite type, and let
+$H\colon\R^\iota\to\R^\iota$ be $H(x)_j=h_{a,b}(x_j)$. For every open
+$W\subseteq\R^\iota$: $H(W)$ is open, $H(W)\subseteq\Ioo ab^\iota$, and
+$W=\{x : H(x)\in H(W)\}$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:theta, lem:theta-inv}
+$H(W)\subseteq\Ioo ab^\iota$ by Lemma~\ref{lem:theta}(3). Let
+$K(z)_j=k_{a,b}(z_j)$. By Lemma~\ref{lem:theta-inv}(1) and (2),
+\[
+  H(W)=\Ioo ab^\iota\cap\{z : K(z)\in W\}.
+\]
+Indeed, if $z=H(x)$ with $x\in W$, then $z\in\Ioo ab^\iota$ and
+$K(z)=x\in W$; conversely, if $z\in\Ioo ab^\iota$ and $K(z)\in W$, then
+$z=H(K(z))\in H(W)$.
+$\Ioo ab^\iota$ (\texttt{Set.pi univ fun \_ => Ioo a b}) is open (finite
+product, \texttt{isOpen\_set\_pi}), and $K$ is continuous on it by
+Lemma~\ref{lem:theta-inv}(3) applied coordinatewise
+(\texttt{continuousOn\_pi}). So
+$H(W)$ is open (\texttt{ContinuousOn.isOpen\_inter\_preimage}). Finally
+$H$ is injective because $K\circ H=\mathrm{id}$, which gives
+$W=\{x : H(x)\in H(W)\}$.
+\end{proof}
+
+%----------------------------------------------------------------------
+\section{The decoding function}
+%----------------------------------------------------------------------
+
+For the rest of this chapter, $\cS$ expands the real field, $D$ is a dense
+$\omega$-orderable set for $\cS$, and $u<v$ and $\prec$ are as in
+Definition~\ref{def:dense-omega}. We write $\preceq$ and $\seg d$ for this
+$\prec$. The Lean statements assume only the parts of this setting that
+they use: (D1), (D2) for $u<v$, and (D3) for $\prec$, and that $\cS$
+expands the real field where this is needed.
+
+\begin{definition}[Decoding function for the field]
+\label{def:gfield}
+\lean{FHW.gField, FHW.gFieldSet}
+\leanok
+\uses{def:theta, def:initseg}
+For $c,a,b,d\in\R$ let
+$S(c,a,b,d)=\{e\in\R : e\preceq d\ \wedge\ h_{a,b}(e)\le c\}$, a subset of
+the finite set $\seg d$. Define
+\[
+  g(c,a,b,d)=\begin{cases}
+    \max S(c,a,b,d) & \text{if } a<b \text{ and } S(c,a,b,d)\neq\emptyset,\\
+    d & \text{otherwise},
+  \end{cases}
+\]
+where $\max$ is the largest element in the order of $\R$. In Lean the
+set $S(c,a,b,d)$ is \texttt{gFieldSet}, and the largest element is taken as
+\texttt{sSup}, which is the maximum of a finite nonempty set of reals.
+\end{definition}
+
+\begin{lemma}[Specification of $g$]
+\label{lem:gfield-spec}
+\lean{FHW.gField_spec}
+\leanok
+\uses{def:gfield}
+\begin{enumerate}
+  \item If $a<b$ and $S(c,a,b,d)\neq\emptyset$, then
+        $g(c,a,b,d)\in S(c,a,b,d)$ and $e\le g(c,a,b,d)$ for every
+        $e\in S(c,a,b,d)$.
+  \item Otherwise $g(c,a,b,d)=d$.
+  \item If $d\in D$ then $g(c,a,b,d)\in D$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:initseg-finite}
+$S(c,a,b,d)\subseteq\seg d$ is finite by Lemma~\ref{lem:initseg-finite}, so
+a nonempty $S(c,a,b,d)$ contains its supremum, which is its largest
+element (\texttt{Set.Nonempty.csSup\_mem}, \texttt{le\_csSup},
+\texttt{Set.Finite.bddAbove}). This gives (1)
+and (2). For (3): in case (1), $g(c,a,b,d)\in S(c,a,b,d)\subseteq\seg d
+\subseteq D$; in case (2), $g(c,a,b,d)=d\in D$.
+\end{proof}
+
+\begin{lemma}[The graph of $g$ is definable]
+\label{lem:gfield-def}
+\lean{FHW.def_graph_gField}
+\leanok
+\uses{def:gfield, def:field, def:dense-omega}
+$\Gamma_g=\{x\in\R^5 : x_3\in D,\ x_4=g(x_0,x_1,x_2,x_3)\}\in\cS$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:gfield-spec, lem:theta-def, lem:dp-data, lem:dp-order,
+  lem:dp-bool, lem:dp-exists, lem:dp-forall, lem:dp-reindex}
+Write $(c,a,b,d,y)$ for a point of $\R^5$, and
+$\sigma(e):\iff e\preceq d\wedge\exists z\,(z=h_{a,b}(e)\wedge z\le c)$, so
+that $S(c,a,b,d)=\{e:\sigma(e)\}$. Let
+\begin{align*}
+  \Phi&:\iff a<b\ \wedge\ \exists e\ \sigma(e),\\
+  \Psi&:\iff \sigma(y)\ \wedge\ \forall e\ (\sigma(e)\to e\le y).
+\end{align*}
+\emph{Claim:} $(c,a,b,d,y)\in\Gamma_g$ iff
+$d\in D\wedge(\Phi\to\Psi)\wedge(\neg\Phi\to y=d)$.
+($\Rightarrow$) By Lemma~\ref{lem:gfield-spec}(1),(2), because $\Phi$ says
+exactly that $a<b$ and $S(c,a,b,d)\neq\emptyset$.
+($\Leftarrow$) If $\Phi$ holds, $\Psi$ says that $y$ is a largest element of
+$S(c,a,b,d)$, and so is $g(c,a,b,d)$ by Lemma~\ref{lem:gfield-spec}(1); hence
+$y=g(c,a,b,d)$. If $\Phi$ fails, $y=d=g(c,a,b,d)$ by
+Lemma~\ref{lem:gfield-spec}(2).
+
+The right-hand side is definable: $d\in D$ and $e\preceq d$ by
+Lemma~\ref{lem:dp-data}, whose hypotheses are (D1) and (D3); $z=h_{a,b}(e)$ by Lemma~\ref{lem:theta-def};
+$z\le c$, $a<b$, $e\le y$ and $y=d$ by Lemma~\ref{lem:dp-order};
+quantifiers by Lemmas~\ref{lem:dp-exists} and~\ref{lem:dp-forall};
+connectives by Lemma~\ref{lem:dp-bool}; all variables are placed by
+Lemma~\ref{lem:dp-reindex}.
+\end{proof}
+
+\begin{lemma}[$g$ satisfies hypothesis (ii)]
+\label{lem:gfield-interval}
+\lean{FHW.gField_eq_on_Ioo, FHW.interior_gField_nonempty}
+\leanok
+\uses{def:gfield}
+Let $a<b$ and $e\preceq d$. Then there are $\kappa<\mu$ with
+$\Ioo\kappa\mu\subseteq\Ioo ab$ and $g(c,a,b,d)=e$ for all
+$c\in\Ioo\kappa\mu$. Consequently
+$\{c : g(c,a,b,d)=e\}\cap\Ioo ab$ has nonempty interior.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:theta, lem:gfield-spec, lem:initseg-finite}
+Let $E=\seg d$ (finite, Lemma~\ref{lem:initseg-finite}) and
+$E^+=\{e'\in E : e<e'\}$. Put $\kappa=h_{a,b}(e)$. If $E^+\neq\emptyset$,
+let $e^+=\min E^+$ and $\mu=h_{a,b}(e^+)$; otherwise $\mu=b$. By
+Lemma~\ref{lem:theta}(3), $a<\kappa<\mu\le b$.
+
+Let $c\in\Ioo\kappa\mu$. Then $e\in S(c,a,b,d)$ since $e\preceq d$ and
+$h_{a,b}(e)=\kappa<c$. So by Lemma~\ref{lem:gfield-spec}(1),
+$g(c,a,b,d)$ is the largest element of $S(c,a,b,d)$. Let
+$e'\in S(c,a,b,d)$. If $e<e'$, then $e'\in E^+$, so $e^+\le e'$ and
+$\mu=h_{a,b}(e^+)\le h_{a,b}(e')\le c<\mu$, a contradiction. Hence $e'\le e$
+for all $e'\in S(c,a,b,d)$, and $e$ is the largest element:
+$g(c,a,b,d)=e$.
+
+Finally $\Ioo\kappa\mu$ is open, nonempty and contained in
+$\{c : g(c,a,b,d)=e\}\cap\Ioo ab$, so it is contained in the interior
+(\texttt{interior\_maximal}).
+\end{proof}
+
+\begin{lemma}[The hypotheses of Proposition 3.8 hold]
+\label{lem:field-hyp}
+\lean{FHW.hyp_gField}
+\leanok
+\uses{def:gfield, def:hyp, def:dense-omega, def:field}
+$\mathrm{Hyp}$ (Definition~\ref{def:hyp}) holds for $\cS$, $U=\Ioo uv$, $D$,
+$\prec$ and $g$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:gfield-spec, lem:gfield-interval, lem:gfield-def}
+(H0): $\Ioo uv$ is open (\texttt{isOpen\_Ioo}), order-connected, and
+nonempty since $u<v$. (H1): (D3). (H2): (D2). (H3):
+Lemma~\ref{lem:gfield-spec}(3). (H4): Lemma~\ref{lem:gfield-interval}.
+(H5): (D1), (D3) and Lemma~\ref{lem:gfield-def}.
+\end{proof}
+
+%----------------------------------------------------------------------
+\section{The integers and the open sets}
+%----------------------------------------------------------------------
+
+\begin{lemma}[A sequence with gaps]
+\label{lem:harmonic}
+\lean{FHW.harmonic_gaps}
+\leanok
+Let $u<v$ and $p_n=u+\frac{v-u}{n}$ for $n\ge1$. Let
+$P=\{p_n : n\ge2\}$ and
+\[
+  W=\Ioo{p_2}{v}\ \cup\ \bigcup_{n\ge2}\Ioo{p_{n+1}}{p_n}.
+\]
+Then $W$ is open, $W\subseteq\Ioo uv$, $P\subseteq\Ioo uv$, and
+$P=\Ioo uv\setminus W$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+The sequence $(p_n)_{n\ge1}$ is strictly decreasing with $p_1=v$ and
+$p_n>u$.
+\begin{itemize}
+  \item $W$ is a union of open intervals, hence open
+        (\texttt{isOpen\_iUnion}, \texttt{isOpen\_Ioo}).
+  \item $W\subseteq\Ioo uv$ and $P\subseteq\Ioo uv$, because
+        $u<p_n\le p_2<v$ for $n\ge2$.
+  \item $P\cap W=\emptyset$: for $m\ge2$, $p_m\le p_2$ gives
+        $p_m\notin\Ioo{p_2}v$, and $p_{n+1}<p_m<p_n$ would force $n<m<n+1$.
+  \item $\Ioo uv\setminus W\subseteq P$: let $x\in\Ioo uv\setminus W$. Since
+        $x<v$ and $x\notin\Ioo{p_2}v$, we have $x\le p_2$, so
+        $r:=\frac{v-u}{x-u}\ge2$. Let $n=\lfloor r\rfloor$ (\texttt{Nat.floor});
+        then $n\ge2$ (\texttt{Nat.le\_floor}) and $n\le r<n+1$
+        (\texttt{Nat.floor\_le}, \texttt{Nat.lt\_floor\_add\_one}). Since
+        $x=u+\frac{v-u}{r}$ and $\tau\mapsto u+\frac{v-u}{\tau}$ is strictly
+        decreasing on $(0,\infty)$, this gives $p_{n+1}<x\le p_n$. As $x\notin\Ioo{p_{n+1}}{p_n}$, we get
+        $x=p_n\in P$.
+\end{itemize}
+Together, $P=\Ioo uv\setminus W$.
+\end{proof}
+
+\begin{theorem}[The integers are definable]
+\label{thm:field-Z}
+\lean{FHW.DefStructure.def_int}
+\leanok
+\uses{def:field, def:dense-omega}
+Let $\cS$ be a definability structure that expands the real field and has a
+dense $\omega$-orderable set. Then $\{x\in\R^1 : x_0\in\mathbb Z\}\in\cS$.
+\end{theorem}
+
+\begin{proof}
+\leanok
+\uses{lem:field-hyp, thm:main, lem:harmonic, lem:poly, lem:dp-bool,
+  lem:dp-exists, lem:dp-reindex}
+Fix $D$, $u<v$ and $\prec$ as in Definition~\ref{def:dense-omega}. By
+Lemma~\ref{lem:field-hyp} and Theorem~\ref{thm:main}(2) with $n=1$, every
+open subset of $\Ioo uv$ is in $\cS$. (We identify $X\subseteq\R$ with
+$\{x\in\R^1 : x_0\in X\}$; this preserves openness, e.g.\ via
+\texttt{Homeomorph.funUnique}.)
+
+Take $P$ and $W$ from Lemma~\ref{lem:harmonic}. Then $W\in\cS$, and
+$P=\{x : u<x<v\}\setminus W\in\cS$ by Lemma~\ref{lem:poly} and
+Lemma~\ref{lem:dp-bool}. Let
+\[
+  N_2=\{x : 0<x\ \wedge\ \exists p\,\big(p\in P\wedge(p-u)\,x=v-u\big)\}.
+\]
+$N_2\in\cS$ by Lemmas~\ref{lem:poly}, \ref{lem:dp-bool},
+\ref{lem:dp-exists} and~\ref{lem:dp-reindex}. We have
+$N_2=\{n\in\N : n\ge2\}$:
+\begin{itemize}
+  \item if $n\ge2$ then $p_n\in P$ and $(p_n-u)\,n=v-u$;
+  \item if $x>0$, $p=p_n$ with $n\ge2$, and $(p_n-u)\,x=v-u$, then
+        $\frac{v-u}{n}\,x=v-u$, so $x=n$.
+\end{itemize}
+Finally
+\[
+  \mathbb Z=\{x : \exists y\,\big(y\in N_2\wedge(y=x+2\vee y=2-x)\big)\}.
+\]
+Indeed, if $x\in\mathbb Z$ and $x\ge0$ then $x+2\in N_2$, and if $x<0$ then
+$2-x\ge3$ is in $N_2$. Conversely, $x+2\in\N$ or $2-x\in\N$ implies
+$x\in\mathbb Z$. This set is in $\cS$ by Lemmas~\ref{lem:poly},
+\ref{lem:dp-bool} and~\ref{lem:dp-exists}.
+\end{proof}
+
+\begin{theorem}[Every open set is definable]
+\label{thm:field-open}
+\lean{FHW.DefStructure.def_isOpen}
+\leanok
+\uses{def:field, def:dense-omega}
+Let $\cS$ be a definability structure that expands the real field and has a
+dense $\omega$-orderable set. Then every open $W\subseteq\R^\iota$ is in
+$\cS$, for every finite type $\iota$.
+\end{theorem}
+
+\begin{proof}
+\leanok
+\uses{lem:field-hyp, thm:main, lem:theta-open, lem:theta-def,
+  lem:dp-param, lem:dp-finite, lem:dp-exists-tuple, lem:dp-bool,
+  lem:dp-reindex}
+Fix $D$, $u<v$ and $\prec$ as in Definition~\ref{def:dense-omega}, and let
+$H(x)_j=h_{u,v}(x_j)$. By Lemma~\ref{lem:theta-open}, $H(W)$ is open and
+contained in $\Ioo uv^\iota$, so $H(W)\in\cS$ by Lemma~\ref{lem:field-hyp} and
+Theorem~\ref{thm:main}(2). By Lemma~\ref{lem:theta-open} again,
+\[
+  W=\{x\in\R^\iota : \exists z\in\R^\iota\,\big(z\in H(W)\wedge
+     \forall j\in\iota\ z_j=h_{u,v}(x_j)\big)\}.
+\]
+The predicate $z_j=h_{a,b}(x_j)$ in the variables $(x,z,a,b)$ is definable
+by Lemma~\ref{lem:theta-def}. Substitute $(a,b):=(u,v)$
+(Lemma~\ref{lem:dp-param}), take the conjunction over $j$
+(Lemma~\ref{lem:dp-finite}), add $z\in H(W)$ (a reindexing of
+$H(W)\in\cS$, Lemmas~\ref{lem:dp-reindex} and~\ref{lem:dp-bool}), and
+quantify over $z$ (Lemma~\ref{lem:dp-exists-tuple}).
+\end{proof}
+
+\begin{corollary}[First-order form]
+\label{cor:field-fo}
+\lean{FHW.def_int_firstOrder, FHW.def_isOpen_firstOrder}
+\leanok
+\uses{lem:bridge, thm:field-Z, thm:field-open}
+Let $\mathcal R$ be an expansion of $(\R,<,+,\cdot)$ that defines a dense
+$\omega$-orderable set. Then $\mathcal R$ defines $\mathbb Z$, and every open
+subset of every $\R^\iota$, $\iota$ a finite type.
+\end{corollary}
+
+\begin{proof}
+\leanok
+\uses{lem:bridge, lem:fhw-dense, thm:field-Z, thm:field-open}
+The definability structure of Lemma~\ref{lem:bridge} (for the language of
+$\mathcal R$) expands the real field, since $\mathcal R$ defines $+$ and
+$\cdot$. By Lemma~\ref{lem:fhw-dense}, a dense $\omega$-orderable set in the
+sense of~\cite{FHW} is one in the sense of
+Definition~\ref{def:dense-omega}. Apply Theorems~\ref{thm:field-Z}
+and~\ref{thm:field-open}.
+\end{proof}
+
+\begin{remark}[Comparison with Theorem~E of~\cite{HT}]
+\label{rem:HT-E}
+Theorem~E of~\cite{HT} assumes that an expansion of the real field defines
+$f\colon D\to U$ with $D$ closed and discrete, $U$ an open interval and
+$f(D)$ dense in $U$, and concludes that every open subset of every $\R^n$ is
+definable. That hypothesis implies the one of
+Corollary~\ref{cor:field-fo}:
+\begin{itemize}
+  \item $f(D)$ is infinite (it is dense in $U$), so $D$ is infinite. Since
+        $D$ is closed and discrete, every bounded subset of $D$ is finite. So
+        $x\lhd y:\iff |x|<|y|\vee(|x|=|y|\wedge x<y)$ is a definable ordering
+        of $D$ of type $\omega$.
+  \item Order $f(D)$ by the $\lhd$-least preimage:
+        $x\prec y$ iff the $\lhd$-least element of $f^{-1}(x)$ is
+        $\lhd$-below the $\lhd$-least element of $f^{-1}(y)$. This is a
+        definable ordering of type $\omega$ (as in~\cite[Fact~3.2]{FHW}), and
+        $f(D)$ is dense in $U$.
+\end{itemize}
+So Corollary~\ref{cor:field-fo} contains Theorem~E of~\cite{HT}. The proof
+follows the same plan: build $g$ from the field operations, then apply the
+coding theorem. Three features of the construction here are chosen with
+formalization in mind:
+\begin{itemize}
+  \item $\theta$ maps all of $\R$ into $(0,1)$, so elements of $\seg d$
+        outside $U$ need no special treatment and $U$ is never normalized;
+  \item $g$ selects the largest $e\in\seg d$ with $h_{a,b}(e)\le c$, so the
+        open interval on which $g=e$ is explicit
+        (Lemma~\ref{lem:gfield-interval});
+  \item $\mathbb Z$ is obtained directly from one open subset of $U$
+        (Lemma~\ref{lem:harmonic}).
+\end{itemize}
+\end{remark}
+
+\begin{remark}[Converse]
+For an expansion $\mathcal R$ of the real field, defining $\mathbb Z$ and
+defining a dense $\omega$-orderable set are equivalent. If $\mathcal R$
+defines $\mathbb Z$, take $D=\mathbb Q\cap(0,1)$. Write each $q\in D$ in
+lowest terms as $q=r/s$ with $r,s\in\N$, and order $D$ by the value of the
+Cantor polynomial $\pi(r,s)=\frac{(r+s)(r+s+1)}{2}+s$. Coprimality is
+definable from $\mathbb Z$ and the field operations, and $\pi$ is injective
+on $\N^2$, so this is a definable ordering of $D$ of type $\omega$. This
+direction is not part of the blueprint.
+\end{remark}
+
+%----------------------------------------------------------------------
+\section{Discrete sets with a somewhere dense image}
+%----------------------------------------------------------------------
+
+In this section we show that the hypothesis of
+Theorem~\ref{thm:field-Z} is met whenever $\cS$ contains a discrete set
+$D\subseteq\R^\iota$ and a function on $D$ whose image is somewhere
+dense. The
+point is that every discrete set carries a definable rank function with
+finite sublevel sets (Lemma~\ref{lem:rank-finite}). This makes the image
+$f(D)$ a dense $\omega$-orderable set.
+
+Throughout, $\iota$ is a finite type (with a \texttt{Fintype} instance),
+and $\|x\|=\max_{j\in\iota}|x_j|$ is the sup norm on $\R^\iota$ (Lean's norm
+on $\iota\to\R$; it is $0$ when $\iota$ is empty). A set $E\subseteq\R$ is
+\emph{somewhere dense} if its closure has nonempty interior.
+
+\begin{definition}[Discrete set]
+\label{def:discrete}
+\lean{FHW.IsoIn, FHW.IsDiscreteSet}
+\leanok
+Let $D\subseteq\R^\iota$. For $x\in\R^\iota$ and $r\in\R$, let
+$\mathrm{Iso}_D(x,r)$
+mean: every $y\in D$ with $\|y-x\|<r$ equals $x$. The set $D$ is
+\emph{discrete} if for every $x\in D$ there is $r>0$ with
+$\mathrm{Iso}_D(x,r)$.
+\end{definition}
+
+\begin{lemma}[Agreement with Mathlib's notion]
+\label{lem:discrete-iff}
+\lean{FHW.isDiscreteSet_iff}
+\leanok
+\uses{def:discrete}
+$D\subseteq\R^\iota$ is discrete in the sense of
+Definition~\ref{def:discrete}
+iff \texttt{IsDiscrete D}, i.e.\ the subspace topology on $D$ is discrete.
+(In neither sense does $D$ need to be closed.)
+\end{lemma}
+
+\begin{proof}
+\leanok
+By \texttt{isDiscrete\_iff\_nhdsNE}, \texttt{IsDiscrete D} iff
+$\mathcal N_{\neq}(x)\sqcap\mathcal P(D)=\bot$ for every $x\in D$, i.e.\
+$\R^\iota\setminus D\in\mathcal N_{\neq}(x)$
+(\texttt{Filter.inf\_principal\_eq\_bot}).
+By \texttt{Metric.mem\_nhdsWithin\_iff} this says that there is
+$\varepsilon>0$ with $\mathrm{ball}(x,\varepsilon)\setminus\{x\}\subseteq
+\R^\iota\setminus D$, i.e.\ every $y\in D$ with
+$\mathrm{dist}(y,x)<\varepsilon$ equals $x$. On $\R^\iota$,
+$\mathrm{dist}(y,x)=\|y-x\|$ is the sup norm
+(\texttt{dist\_eq\_norm}), so this is $\mathrm{Iso}_D(x,\varepsilon)$.
+\end{proof}
+
+\begin{definition}[Isolation radius and rank]
+\label{def:rank}
+\lean{FHW.isoRadius, FHW.rankFn}
+\leanok
+\uses{def:discrete}
+For $x\in D$ let $r(x)=\sup\{r\in(0,1] : \mathrm{Iso}_D(x,r)\}$
+(\texttt{sSup}) and $\rho(x)=\|x\|+1/r(x)$.
+\end{definition}
+
+\begin{lemma}[Isolation radius]
+\label{lem:isoradius}
+\lean{FHW.isoRadius_pos, FHW.isoRadius_le_one, FHW.iso_isoRadius,
+  FHW.le_isoRadius}
+\leanok
+\uses{def:rank}
+Let $D$ be discrete and $x\in D$. Then $0<r(x)\le1$, $\mathrm{Iso}_D(x,r(x))$
+holds, and $r\le r(x)$ for every $r\in(0,1]$ with $\mathrm{Iso}_D(x,r)$. In
+particular $\|y-x\|\ge r(x)$ for every $y\in D\setminus\{x\}$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+Let $I=\{r\in(0,1] : \mathrm{Iso}_D(x,r)\}$. If $\mathrm{Iso}_D(x,r)$ and
+$r'\le r$ then $\mathrm{Iso}_D(x,r')$. Discreteness gives $r_0>0$ with
+$\mathrm{Iso}_D(x,r_0)$, so $\min(r_0,1)\in I$. Thus $I$ is nonempty and
+bounded above by $1$, and $s=\sup I$ satisfies $0<s\le1$ and $r\le s$ for all
+$r\in I$ (\texttt{le\_csSup}, \texttt{csSup\_le}).
+
+For $\mathrm{Iso}_D(x,s)$: let $y\in D$ with $\|y-x\|<s$. There is $r\in I$
+with $\|y-x\|<r$ (\texttt{exists\_lt\_of\_lt\_csSup}), so $y=x$.
+\end{proof}
+
+\begin{lemma}[Sublevel sets of the rank are finite]
+\label{lem:rank-finite}
+\lean{FHW.finite_rankFn_le}
+\leanok
+\uses{def:rank}
+Let $D$ be discrete. For every $t\in\R$ the set
+$D_t=\{x\in D : \rho(x)\le t\}$ is finite.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:isoradius}
+Assume $D_t\neq\emptyset$. For $x\in D_t$ we have $1/r(x)\ge1$ by
+Lemma~\ref{lem:isoradius}, so $t\ge1$, $\|x\|\le t$ and $r(x)\ge1/t$. Hence,
+by Lemma~\ref{lem:isoradius}, distinct $x,y\in D_t$ satisfy
+$\|x-y\|\ge r(x)\ge1/t$.
+
+Define $\varphi\colon\R^\iota\to\mathbb Z^\iota$ by
+$\varphi(x)_j=\lfloor 2t\,x_j\rfloor$ (\texttt{Int.floor}). If
+$x,y\in D_t$ and $\varphi(x)=\varphi(y)$, then $|2tx_j-2ty_j|<1$ for all $j$
+(\texttt{Int.abs\_sub\_lt\_one\_of\_floor\_eq\_floor}), so
+$\|x-y\|<\frac{1}{2t}<\frac1t$ (\texttt{pi\_norm\_lt\_iff}), and therefore
+$x=y$. So $\varphi$ is injective on $D_t$.
+
+For $x\in D_t$ we have $|x_j|\le t$, so $2tx_j\in[-2t^2,2t^2]$ and
+$\varphi(x)_j\in[-M,M]$ with $M=\lceil 2t^2\rceil+1$. Hence $\varphi(D_t)$
+lies in the finite set $\{k\in\mathbb Z^\iota : \forall j,\ -M\le k_j\le M\}$
+(\texttt{Set.Finite.pi}), and $D_t$ is finite
+(\texttt{Set.Finite.of\_finite\_image}).
+\end{proof}
+
+\begin{definition}[Ordering the image]
+\label{def:image-order}
+\lean{FHW.imageRank, FHW.imagePrec}
+\leanok
+\uses{def:rank}
+Let $f\colon\R^\iota\to\R$ and $E=f(D)=\{f(x) : x\in D\}$. For $z\in E$ let
+$\sigma(z)=\min\{\rho(x) : x\in D,\ f(x)=z\}$ (in Lean: \texttt{sInf} of
+this set; Lemma~\ref{lem:sigma} shows that the infimum is attained), and for $y,z\in\R$ let
+\[
+  y\prec_f z\ :\iff\ y\in E\ \wedge\ z\in E\ \wedge\
+  \big(\sigma(y)<\sigma(z)\ \vee\ (\sigma(y)=\sigma(z)\wedge y<z)\big).
+\]
+\end{definition}
+
+\begin{lemma}[The minimum defining $\sigma$ exists]
+\label{lem:sigma}
+\lean{FHW.imageRank_spec}
+\leanok
+\uses{def:image-order}
+Let $D$ be discrete and $z\in E$. Then there is $x\in D$ with $f(x)=z$ and
+$\rho(x)=\sigma(z)$, and $\sigma(z)\le\rho(x')$ for every $x'\in D$ with
+$f(x')=z$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:rank-finite}
+Pick $x_0\in D$ with $f(x_0)=z$. The set
+$F=\{x\in D : f(x)=z,\ \rho(x)\le\rho(x_0)\}$ is contained in
+$D_{\rho(x_0)}$, so it is finite by Lemma~\ref{lem:rank-finite}; it
+contains $x_0$. Let $x\in F$ minimize $\rho$ on $F$
+(\texttt{Set.exists\_min\_image}). Let $x'\in D$ with $f(x')=z$. If
+$\rho(x')\le\rho(x_0)$ then $x'\in F$ and $\rho(x)\le\rho(x')$; otherwise
+$\rho(x)\le\rho(x_0)<\rho(x')$. So $\rho(x)$ is the least element of
+$\{\rho(x') : x'\in D,\ f(x')=z\}$.
+\end{proof}
+
+\begin{lemma}[The image is $\omega$-ordered]
+\label{lem:image-omega}
+\lean{FHW.isOmegaOrder_imagePrec}
+\leanok
+\uses{def:image-order, def:omega}
+Let $D$ be discrete and suppose $E=f(D)$ is infinite. Then $\prec_f$ is an
+$\omega$-order on $E$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:omega-of-finite, lem:sigma, lem:rank-finite}
+We check the hypotheses of Lemma~\ref{lem:omega-of-finite}. By definition
+$\prec_f$ relates only elements of $E$. It is the lexicographic order of the
+pairs $(\sigma(z),z)$, so it is irreflexive and transitive, and for distinct
+$y,z\in E$ either $\sigma(y)\neq\sigma(z)$, or $\sigma(y)=\sigma(z)$ and
+$y<z$ or $z<y$. So it is total on $E$.
+
+For finite initial segments, let $z\in E$ and $y\prec_f z$. Then
+$\sigma(y)\le\sigma(z)$. By Lemma~\ref{lem:sigma} there is $x\in D$ with
+$f(x)=y$ and $\rho(x)=\sigma(y)\le\sigma(z)$, so $y\in f(D_{\sigma(z)})$.
+Hence $\{y : y\prec_f z\}\subseteq f(D_{\sigma(z)})$, which is finite by
+Lemma~\ref{lem:rank-finite} (\texttt{Set.Finite.image}).
+\end{proof}
+
+\begin{lemma}[Definability of the image and its order]
+\label{lem:image-def}
+\lean{FHW.def_image, FHW.def_imagePrec}
+\leanok
+\uses{def:image-order, def:field, def:defpred}
+Assume
+$\Gamma_f=\{\snoc(x,z)\in\R^{\texttt{Option}\,\iota} : x\in D,\ z=f(x)\}
+\in\cS$.
+Then $\{x\in\R^1 : x_0\in E\}\in\cS$. If moreover $\cS$ expands the real
+field, $D$ is discrete and $D\in\cS$, then
+$\{x\in\R^2 : x_0\prec_f x_1\}\in\cS$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:isoradius, lem:sigma, lem:poly, lem:dp-bool, lem:dp-exists,
+  lem:dp-forall, lem:dp-exists-tuple, lem:dp-forall-tuple, lem:dp-finite,
+  lem:dp-reindex}
+Each of the following predicates is definable by the cited lemmas, with
+variables placed by Lemma~\ref{lem:dp-reindex}.
+\begin{enumerate}
+  \item $m=\|x\|$ iff
+        $0\le m\wedge\forall j\,(x_j\le m\wedge -x_j\le m)\wedge
+        \big(m=0\vee\exists j\,(x_j=m\vee -x_j=m)\big)$
+        (Lemmas~\ref{lem:poly}, \ref{lem:dp-finite}, \ref{lem:dp-bool}).
+        Indeed, these conditions say that $m\ge|x_j|$ for all $j$, and that
+        $m=0$ or $m=|x_j|$ for some $j$.
+  \item $\|y-x\|<r$ iff $0<r\wedge\forall j\,(x_j-r<y_j\wedge y_j<x_j+r)$
+        (\texttt{pi\_norm\_lt\_iff}; same lemmas).
+  \item $\mathrm{Iso}_D(x,r)$ iff
+        $\forall y\in\R^\iota\,\big((y\in D\wedge\|y-x\|<r)\to
+        \forall j\ y_j=x_j\big)$ (Lemma~\ref{lem:dp-forall-tuple}, with
+        $y\in D$ a reindexing of $D\in\cS$).
+  \item For $x\in D$: $s=r(x)$ iff
+        $0<s\le1\wedge\mathrm{Iso}_D(x,s)\wedge
+        \forall r\,\big((0<r\le1\wedge\mathrm{Iso}_D(x,r))\to r\le s\big)$
+        (Lemma~\ref{lem:dp-forall}). Indeed, by Lemma~\ref{lem:isoradius}
+        $r(x)$ satisfies the right-hand side; conversely such an $s$ lies in
+        the set $I$ of that lemma, so $s\le r(x)$, and $r(x)\in I$, so
+        $r(x)\le s$.
+  \item For $x\in D$: $s=\rho(x)$ iff
+        $\exists m\,\exists r\,\big(m=\|x\|\wedge r=r(x)\wedge(s-m)\,r=1\big)$
+        (Lemmas~\ref{lem:poly}, \ref{lem:dp-exists}).
+  \item $z\in E$ iff $\exists x\in\R^\iota\ \snoc(x,z)\in\Gamma_f$
+        (Lemma~\ref{lem:dp-exists-tuple}).
+  \item For $z\in E$: $s=\sigma(z)$ iff
+        $\exists x\,\big(\snoc(x,z)\in\Gamma_f\wedge s=\rho(x)\big)\wedge
+        \forall x\,\big(\snoc(x,z)\in\Gamma_f\to\forall s'\,(s'=\rho(x)\to
+        s\le s')\big)$, by Lemma~\ref{lem:sigma}. Here
+        $\snoc(x,z)\in\Gamma_f$ gives $x\in D$, so item 5 applies
+        (Lemmas~\ref{lem:dp-exists-tuple}, \ref{lem:dp-forall-tuple},
+        \ref{lem:dp-forall}).
+  \item $y\prec_f z$ iff $y\in E\wedge z\in E\wedge\exists s\,\exists s'\,
+        \big(s=\sigma(y)\wedge s'=\sigma(z)\wedge
+        (s<s'\vee(s=s'\wedge y<z))\big)$.
+\end{enumerate}
+Items 6 and 8 are the two claims.
+\end{proof}
+
+\begin{lemma}[Somewhere dense sets]
+\label{lem:somewhere-dense}
+\lean{FHW.exists_dense_Ioo_of_interior_closure}
+\leanok
+Let $E\subseteq\R$ be somewhere dense. Then there are $u<v$ such that
+$E\cap\Ioo ab\neq\emptyset$ for all $a<b$ with
+$\Ioo ab\subseteq\Ioo uv$. Moreover, $E$ is infinite.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:interior}
+By Lemma~\ref{lem:interior} there are $u<v$ with
+$\Ioo uv\subseteq\overline E$. If $a<b$ and $\Ioo ab\subseteq\Ioo uv$, then
+$\Ioo ab$ is a nonempty open subset of $\overline E$, so it meets $E$
+(\texttt{closure\_inter\_open\_nonempty\_iff}). The intervals
+$\Ioo{u+\frac{v-u}{k+2}}{u+\frac{v-u}{k+1}}$, $k\in\N$, are pairwise
+disjoint, nonempty and contained in $\Ioo uv$. Choosing a point of $E$ in
+each gives an injective map $\N\to E$, so $E$ is infinite
+(\texttt{Set.infinite\_of\_injective\_forall\_mem}).
+\end{proof}
+
+\begin{theorem}[Discrete sets with somewhere dense image]
+\label{thm:discrete-Z}
+\lean{FHW.DefStructure.def_int_of_discrete}
+\leanok
+\uses{def:field, def:discrete}
+Let $\cS$ be a definability structure that expands the real field. Let
+$D\subseteq\R^\iota$ be discrete with $D\in\cS$, and let
+$f\colon\R^\iota\to\R$ satisfy
+$\Gamma_f=\{\snoc(x,z) : x\in D,\ z=f(x)\}\in\cS$. If $f(D)$ is somewhere
+dense, then $\{x\in\R^1 : x_0\in\mathbb Z\}\in\cS$, and every open subset of
+every $\R^\kappa$, $\kappa$ a finite type, is in $\cS$.
+\end{theorem}
+
+\begin{proof}
+\leanok
+\uses{def:dense-omega, lem:somewhere-dense, lem:image-omega, lem:image-def,
+  thm:field-Z, thm:field-open}
+We show that $E=f(D)$ is a dense $\omega$-orderable set for $\cS$
+(Definition~\ref{def:dense-omega}). (D1) is Lemma~\ref{lem:image-def}.
+(D2) is Lemma~\ref{lem:somewhere-dense}. For (D3), $E$ is infinite by
+Lemma~\ref{lem:somewhere-dense}, so $\prec_f$ is an $\omega$-order on $E$ by
+Lemma~\ref{lem:image-omega}, and its graph is in $\cS$ by
+Lemma~\ref{lem:image-def}. Now apply Theorems~\ref{thm:field-Z}
+and~\ref{thm:field-open}.
+\end{proof}
+
+\begin{corollary}[First-order form]
+\label{cor:discrete-fo}
+\lean{FHW.def_int_of_discrete_firstOrder}
+\leanok
+\uses{lem:bridge, thm:discrete-Z}
+Let $\mathcal R$ be an expansion of $(\R,<,+,\cdot)$ that defines a discrete
+set $D\subseteq\R^\iota$ (discrete in Mathlib's sense,
+\texttt{IsDiscrete}) and a function $f\colon D\to\R$ such that $f(D)$ is
+somewhere dense. Then $\mathcal R$ defines $\mathbb Z$, and every open subset
+of every $\R^\kappa$, $\kappa$ a finite type.
+\end{corollary}
+
+\begin{proof}
+\leanok
+\uses{lem:bridge, lem:discrete-iff, thm:discrete-Z}
+Apply Theorem~\ref{thm:discrete-Z} to the definability structure of
+Lemma~\ref{lem:bridge}, which expands the real field. Here $D$ is discrete in
+the sense of Definition~\ref{def:discrete} by Lemma~\ref{lem:discrete-iff},
+and we extend $f$ by $0$ outside $D$, which does not change $\Gamma_f$.
+\end{proof}
+
+\begin{remark}[Relation to earlier results]
+\label{rem:hieronymi}
+Hieronymi proved that $(\R,+,\cdot,f)$ defines $\mathbb Z$ whenever
+$D\subseteq\R$ is closed and discrete and $f\colon D^k\to\R$ has somewhere
+dense image~\cite{H10}. He later extended this to discrete $D\subseteq K$ for
+subfields $K$ of $\R$~\cite{H11}. For $K=\R$ this is the special case of
+Corollary~\ref{cor:discrete-fo} in which the discrete set is a cartesian power
+$D^k$ (which is discrete in $\R^k$ when $D$ is discrete in $\R$). Here the
+proof goes through dense $\omega$-orders: the rank function $\rho$ makes every
+definable discrete set definably $\omega$-orderable, so the image becomes a
+dense $\omega$-orderable set.
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{FHW}
+A.~Fornasiero, P.~Hieronymi and E.~Walsberg,
+\emph{How to avoid a compact set},
+Adv. Math. \textbf{317} (2017), 758--785. arXiv:1612.00785.
+
+\bibitem{HT}
+P.~Hieronymi and M.~Tychonievich,
+\emph{Interpreting the projective hierarchy in expansions of the real line},
+Proc. Amer. Math. Soc. \textbf{142} (2014), 3259--3267. arXiv:1203.6299.
+
+\bibitem{H10}
+P.~Hieronymi,
+\emph{Defining the set of integers in expansions of the real field by a
+closed discrete set},
+Proc. Amer. Math. Soc. \textbf{138} (2010), 2163--2168. arXiv:0906.4972.
+
+\bibitem{H11}
+P.~Hieronymi,
+\emph{Expansions of subfields of the real field by a discrete set},
+arXiv:1012.3508.
+\end{thebibliography}

@@ -1,0 +1,41 @@
+% Macros and settings shared by the pdf and the web version.
+
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Numbers and tuples
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\fin}[1]{[#1]}                 % [n] = {0,...,n-1} = Fin n
+\newcommand{\snoc}{\mathrm{snoc}}
+\newcommand{\app}{\mathrm{append}}
+
+% Intervals (Mathlib names)
+\newcommand{\Ioo}[2]{\mathrm{Ioo}(#1,#2)}
+\newcommand{\Icc}[2]{\mathrm{Icc}(#1,#2)}
+\newcommand{\Ioc}[2]{\mathrm{Ioc}(#1,#2)}
+\newcommand{\Ico}[2]{\mathrm{Ico}(#1,#2)}
+\newcommand{\interior}{\mathrm{int}}
+
+% Definability
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\DP}{\mathrm{DefPred}}
+\newcommand{\Lang}{\mathsf{L}}
+
+% The omega-order and the objects of the proof
+\newcommand{\seg}[1]{D_{\preceq #1}}
+\newcommand{\LA}{\mathcal{L}}               % left approximations
+\newcommand{\LN}{\mathrm{LN}}               % left neighbour relation
+\newcommand{\RN}{\mathrm{RN}}               % right neighbour relation
+\newcommand{\Dec}{\mathrm{Dec}}             % decoding relation
+\newcommand{\Y}{\mathrm{Y}}                 % coded set
+\newcommand{\Good}{\mathrm{Good}}
+\newcommand{\Next}{\mathrm{Next}}

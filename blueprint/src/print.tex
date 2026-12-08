@@ -1,0 +1,33 @@
+% This file makes a printable version of the blueprint.
+% Compile with xelatex or lualatex (see latexmkrc), e.g. `latexmk print.tex`.
+
+\documentclass[a4paper]{report}
+
+\usepackage{geometry}
+
+\usepackage{expl3}
+
+\usepackage{amssymb, amsthm, mathtools}
+\usepackage[unicode,colorlinks=true,linkcolor=blue,urlcolor=magenta, citecolor=blue]{hyperref}
+
+\usepackage[warnings-off={mathtools-colon,mathtools-overbracket}]{unicode-math}
+% unicode-math maps \setminus to U+29F5, which Latin Modern Math lacks: use
+% U+2216 instead, otherwise every set difference is printed as a blank.
+\AtBeginDocument{\renewcommand{\setminus}{\smallsetminus}}
+
+\emergencystretch=3em
+
+\input{macros/common}
+\input{macros/print}
+
+\title{Defining every subset of a dense $\omega$-order\\[0.5ex]
+  \large A blueprint for Proposition 3.8 of\\
+  Fornasiero--Hieronymi--Walsberg, \emph{How to avoid a compact set}}
+\author{Blueprint following Fornasiero--Hieronymi--Walsberg\\
+  and Hieronymi--Tychonievich}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\input{content}
+\end{document}
