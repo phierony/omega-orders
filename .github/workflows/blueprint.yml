@@ -35,9 +35,11 @@ jobs:
           docker-images: false
           swap-storage: false
 
-      # The API docs cover all of Mathlib and run out of memory without this.
-      - name: Add swap space
+      # The API docs cover all of Mathlib. Without this, starting subprocesses
+      # from Lake fails with "not enough memory" (ENOMEM).
+      - name: Add swap space and allow memory overcommit
         run: |
+          sudo sysctl -w vm.overcommit_memory=1
           if mountpoint -q /mnt; then SWAP=/mnt/extra.swap; else SWAP=/extra.swap; fi
           sudo fallocate -l 12G "$SWAP"
           sudo chmod 600 "$SWAP"
