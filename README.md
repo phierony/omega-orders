@@ -7,15 +7,21 @@ A Lean 4 + Mathlib formalization of
   version of Theorem A of Hieronymi–Tychonievich;
 - its consequences for **expansions of the real field**: a dense ω-orderable
   set, or a discrete set `D ⊆ ℝⁿ` with `f : D → ℝ` of somewhere dense image,
-  already gives `ℤ` and every open subset of every `ℝⁿ`.
+  already gives `ℤ` and every open subset of every `ℝⁿ`;
+- **in progress:** the **Strong Baire Category Theorem** (Theorem 4.1 of the
+  same paper): in an expansion of `(ℝ,<,+)` without a dense ω-orderable set,
+  every D_Σ set has interior or is nowhere dense. It rests on Lemmas 3.1–3.4
+  of Hieronymi–Walsberg, which the blueprint also proves.
 
 The mathematics is written out in full detail as a
 [leanblueprint](https://github.com/PatrickMassot/leanblueprint) in
 `blueprint/src/content.tex`.
 
-**Status:** complete. Every node of the blueprint is formalized and proved in
-`FHW/`. There is no `sorry`, and the main theorems use only the axioms
-`propext`, `Classical.choice` and `Quot.sound`.
+**Status:** Chapters 1–11 (Proposition 3.8 and the real-field results) are
+complete. Every node there is formalized and proved in `FHW/`, there is no
+`sorry`, and the main theorems use only the axioms `propext`,
+`Classical.choice` and `Quot.sound`. Chapters 12–15 (the Strong Baire Category
+Theorem) are written in the blueprint and not yet formalized.
 
 Links: [web site](https://phierony.github.io/omega-orders/) ·
 [blueprint](https://phierony.github.io/omega-orders/blueprint/) ·
@@ -48,6 +54,10 @@ home_page/                    project web site
 | 10 Proof of Proposition 3.8 and the main theorem      | `FHW/Main.lean`         |
 | 11.1–11.5 Real field: polynomials, squeeze map, ℤ     | `FHW/Field.lean`        |
 | 11.6 Discrete sets with somewhere dense image         | `FHW/Discrete.lean`     |
+| 12 SBCT: setting, families, D_Σ sets (planned)        | `FHW/SBCT/Setting.lean` |
+| 13 Monotone families of nowhere dense sets (planned)  | `FHW/SBCT/OneDim.lean`  |
+| 14 D_Σ sets and Baire category (planned)              | `FHW/SBCT/DSigma.lean`  |
+| 15 Proof of the SBCT (planned)                        | `FHW/SBCT/Main.lean`    |
 
 ## Building
 
