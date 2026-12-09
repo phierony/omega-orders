@@ -1,0 +1,125 @@
+% Lean module FHW.RealField.Integers -- file FHW/RealField/Integers.lean
+
+%======================================================================
+\chapter{The integers and the open sets}
+\label{chap:integers}
+%======================================================================
+
+\leanmodule{FHW.RealField.Integers}{FHW.Prop38.Main, FHW.RealField.Decoding}
+
+If $\cS$ expands the real field and has a dense $\omega$-orderable set,
+then $\mathbb Z\in\cS$ (Theorem~\ref{thm:field-Z}) and every open subset of
+every $\R^n$ is in $\cS$ (Theorem~\ref{thm:field-open}). The second statement
+is the conclusion of Theorem~E of~\cite{HT}, under a weaker hypothesis (see
+Remark~\ref{rem:HT-E}). The integers are obtained from a single open subset
+of $U$.
+
+\begin{lemma}[A sequence with gaps]
+\label{lem:harmonic}
+\lean{FHW.harmonic_gaps}
+\leanok
+Let $u<v$ and $p_n=u+\frac{v-u}{n}$ for $n\ge1$. Let
+$P=\{p_n : n\ge2\}$ and
+\[
+  W=\Ioo{p_2}{v}\ \cup\ \bigcup_{n\ge2}\Ioo{p_{n+1}}{p_n}.
+\]
+Then $W$ is open, $W\subseteq\Ioo uv$, $P\subseteq\Ioo uv$, and
+$P=\Ioo uv\setminus W$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+The sequence $(p_n)_{n\ge1}$ is strictly decreasing with $p_1=v$ and
+$p_n>u$.
+\begin{itemize}
+  \item $W$ is a union of open intervals, hence open
+        (\texttt{isOpen\_iUnion}, \texttt{isOpen\_Ioo}).
+  \item $W\subseteq\Ioo uv$ and $P\subseteq\Ioo uv$, because
+        $u<p_n\le p_2<v$ for $n\ge2$.
+  \item $P\cap W=\emptyset$: for $m\ge2$, $p_m\le p_2$ gives
+        $p_m\notin\Ioo{p_2}v$, and $p_{n+1}<p_m<p_n$ would force $n<m<n+1$.
+  \item $\Ioo uv\setminus W\subseteq P$: let $x\in\Ioo uv\setminus W$. Since
+        $x<v$ and $x\notin\Ioo{p_2}v$, we have $x\le p_2$, so
+        $r:=\frac{v-u}{x-u}\ge2$. Let $n=\lfloor r\rfloor$ (\texttt{Nat.floor});
+        then $n\ge2$ (\texttt{Nat.le\_floor}) and $n\le r<n+1$
+        (\texttt{Nat.floor\_le}, \texttt{Nat.lt\_floor\_add\_one}). Since
+        $x=u+\frac{v-u}{r}$ and $\tau\mapsto u+\frac{v-u}{\tau}$ is strictly
+        decreasing on $(0,\infty)$, this gives $p_{n+1}<x\le p_n$. As $x\notin\Ioo{p_{n+1}}{p_n}$, we get
+        $x=p_n\in P$.
+\end{itemize}
+Together, $P=\Ioo uv\setminus W$.
+\end{proof}
+
+\begin{theorem}[The integers are definable]
+\label{thm:field-Z}
+\lean{FHW.DefStructure.def_int}
+\leanok
+\uses{def:field, def:dense-omega}
+Let $\cS$ be a definability structure that expands the real field and has a
+dense $\omega$-orderable set. Then $\{x\in\R^1 : x_0\in\mathbb Z\}\in\cS$.
+\end{theorem}
+
+\begin{proof}
+\leanok
+\uses{lem:field-hyp, thm:main, lem:harmonic, lem:poly, lem:dp-bool,
+  lem:dp-exists, lem:dp-reindex}
+Fix $D$, $u<v$ and $\prec$ as in Definition~\ref{def:dense-omega}. By
+Lemma~\ref{lem:field-hyp} and Theorem~\ref{thm:main}(2) with $n=1$, every
+open subset of $\Ioo uv$ is in $\cS$. (We identify $X\subseteq\R$ with
+$\{x\in\R^1 : x_0\in X\}$; this preserves openness, e.g.\ via
+\texttt{Homeomorph.funUnique}.)
+
+Take $P$ and $W$ from Lemma~\ref{lem:harmonic}. Then $W\in\cS$, and
+$P=\{x : u<x<v\}\setminus W\in\cS$ by Lemma~\ref{lem:poly} and
+Lemma~\ref{lem:dp-bool}. Let
+\[
+  N_2=\{x : 0<x\ \wedge\ \exists p\,\big(p\in P\wedge(p-u)\,x=v-u\big)\}.
+\]
+$N_2\in\cS$ by Lemmas~\ref{lem:poly}, \ref{lem:dp-bool},
+\ref{lem:dp-exists} and~\ref{lem:dp-reindex}. We have
+$N_2=\{n\in\N : n\ge2\}$:
+\begin{itemize}
+  \item if $n\ge2$ then $p_n\in P$ and $(p_n-u)\,n=v-u$;
+  \item if $x>0$, $p=p_n$ with $n\ge2$, and $(p_n-u)\,x=v-u$, then
+        $\frac{v-u}{n}\,x=v-u$, so $x=n$.
+\end{itemize}
+Finally
+\[
+  \mathbb Z=\{x : \exists y\,\big(y\in N_2\wedge(y=x+2\vee y=2-x)\big)\}.
+\]
+Indeed, if $x\in\mathbb Z$ and $x\ge0$ then $x+2\in N_2$, and if $x<0$ then
+$2-x\ge3$ is in $N_2$. Conversely, $x+2\in\N$ or $2-x\in\N$ implies
+$x\in\mathbb Z$. This set is in $\cS$ by Lemmas~\ref{lem:poly},
+\ref{lem:dp-bool} and~\ref{lem:dp-exists}.
+\end{proof}
+
+\begin{theorem}[Every open set is definable]
+\label{thm:field-open}
+\lean{FHW.DefStructure.def_isOpen}
+\leanok
+\uses{def:field, def:dense-omega}
+Let $\cS$ be a definability structure that expands the real field and has a
+dense $\omega$-orderable set. Then every open $W\subseteq\R^\iota$ is in
+$\cS$, for every finite type $\iota$.
+\end{theorem}
+
+\begin{proof}
+\leanok
+\uses{lem:field-hyp, thm:main, lem:theta-open, lem:theta-def,
+  lem:dp-param, lem:dp-finite, lem:dp-exists-tuple, lem:dp-bool,
+  lem:dp-reindex}
+Fix $D$, $u<v$ and $\prec$ as in Definition~\ref{def:dense-omega}, and let
+$H(x)_j=h_{u,v}(x_j)$. By Lemma~\ref{lem:theta-open}, $H(W)$ is open and
+contained in $\Ioo uv^\iota$, so $H(W)\in\cS$ by Lemma~\ref{lem:field-hyp} and
+Theorem~\ref{thm:main}(2). By Lemma~\ref{lem:theta-open} again,
+\[
+  W=\{x\in\R^\iota : \exists z\in\R^\iota\,\big(z\in H(W)\wedge
+     \forall j\in\iota\ z_j=h_{u,v}(x_j)\big)\}.
+\]
+The predicate $z_j=h_{a,b}(x_j)$ in the variables $(x,z,a,b)$ is definable
+by Lemma~\ref{lem:theta-def}. Substitute $(a,b):=(u,v)$
+(Lemma~\ref{lem:dp-param}), take the conjunction over $j$
+(Lemma~\ref{lem:dp-finite}), add $z\in H(W)$ (a reindexing of
+$H(W)\in\cS$, Lemmas~\ref{lem:dp-reindex} and~\ref{lem:dp-bool}), and
+quantify over $z$ (Lemma~\ref{lem:dp-exists-tuple}).
+\end{proof}

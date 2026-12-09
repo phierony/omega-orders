@@ -1,0 +1,139 @@
+% Lean module FHW.DSigma.Basic -- file FHW/DSigma/Basic.lean
+
+%======================================================================
+\chapter{\texorpdfstring{$D_\Sigma$}{D-Sigma} sets}
+\label{chap:dsigma}
+%======================================================================
+
+\leanmodule{FHW.DSigma.Basic}{FHW.Definability.Families}
+
+Throughout, $\alpha$ and $\beta$ are finite types and $\cS$ is a
+definability structure. Boxes $Q(a,b)$, fibres $A_x$ and projections
+$\pi(A)$ are as in the conventions of the introduction.
+
+\begin{definition}[$D_\Sigma$ sets]
+\label{def:dsigma}
+\lean{FHW.DefStructure.IsDSigma}
+\uses{def:defstr}
+Let $\alpha$ be finite. A set $A\subseteq\R^\alpha$ is \emph{$D_\Sigma$} (for
+$\cS$) if there are sets $X_{r,s}\subseteq\R^\alpha$ for $r,s>0$ such that:
+\begin{enumerate}
+  \item[(Σ1)] each $X_{r,s}$ is compact;
+  \item[(Σ2)] $X_{r,s}\subseteq X_{r',s'}$ whenever $0<r\le r'$ and
+        $0<s'\le s$;
+  \item[(Σ3)] $A=\bigcup_{r,s>0}X_{r,s}$;
+  \item[(Σ4)] the family is definable:
+        $\{\app(x,(r,s))\in\R^{\alpha\oplus\fin2} : 0<r,\ 0<s,\
+        x\in X_{r,s}\}\in\cS$.
+\end{enumerate}
+We say that $(X_{r,s})$ \emph{witnesses} that $A$ is $D_\Sigma$.
+This is~\cite[Definition~1.1]{FHW}; the notion is due to
+Dolich--Miller--Steinhorn~\cite{DMS}.
+\end{definition}
+
+\begin{definition}[$D_\Sigma$ subsets of $\R$]
+\label{def:dsigma-real}
+\lean{FHW.DefStructure.IsDSigmaReal}
+\uses{def:family}
+A set $E\subseteq\R$ is \emph{$D_\Sigma$} if $E=\bigcup X$ for a definable
+monotone two-parameter family $X$ (Definition~\ref{def:family}) of compact
+sets.
+\end{definition}
+
+\begin{lemma}[$D_\Sigma$ sets are $F_\sigma$]
+\label{lem:dsigma-fsigma}
+\lean{FHW.DefStructure.IsDSigma.eq_iUnion_closed}
+\uses{def:dsigma}
+If $(X_{r,s})$ witnesses that $A\subseteq\R^\alpha$ is $D_\Sigma$, then
+$A=\bigcup_{n\in\N}X_{n+1,1/(n+1)}$, a countable union of closed sets.
+\end{lemma}
+
+\begin{proof}
+$\supseteq$ is (Σ3). If $x\in X_{r,s}$, choose $n$ with $n+1\ge r$ and
+$1/(n+1)\le s$; then $X_{r,s}\subseteq X_{n+1,1/(n+1)}$ by (Σ2). Compact sets
+are closed.
+\end{proof}
+
+\begin{lemma}[Intersection with a box]
+\label{lem:dsigma-box}
+\lean{FHW.DefStructure.IsDSigma.inter_box}
+\uses{def:dsigma, def:add}
+Assume $\cS$ expands $(\R,<,+)$. If $A\subseteq\R^\alpha$ is $D_\Sigma$ and
+$a,b\in\R^\alpha$, then $A\cap Q(a,b)$ is $D_\Sigma$.
+\end{lemma}
+
+\begin{proof}
+\uses{lem:lin, lem:dp-param, lem:dp-finite, lem:dp-bool, lem:dp-reindex}
+Let $(X_{r,s})$ witness that $A$ is $D_\Sigma$ and put
+$X'_{r,s}=X_{r,s}\cap\{z : \forall i,\ a_i+s\le z_i\wedge z_i+s\le b_i\}$.
+\begin{itemize}
+  \item (Σ1) $X'_{r,s}$ is a compact set intersected with a closed set
+        (\texttt{IsCompact.inter\_right}).
+  \item (Σ2) Both factors grow when $r$ grows and $s$ shrinks.
+  \item (Σ3) $X'_{r,s}\subseteq A\cap Q(a,b)$ because $s>0$. Conversely, if
+        $z\in A\cap Q(a,b)$ and $z\in X_{r,s}$, let $s'=\min\big(s,\
+        \min_i(z_i-a_i),\ \min_i(b_i-z_i)\big)>0$ (a finite minimum; $s'=s$
+        if $\alpha$ is empty). Then $z\in X_{r,s'}$ by (Σ2), and
+        $z\in X'_{r,s'}$.
+  \item (Σ4) The defining set of $X'$ is that of $X$ with the conjunction
+        over $i\in\alpha$ of the linear atoms $a_i+s\le z_i$ and
+        $z_i+s\le b_i$, with parameters $a_i,b_i$ (Lemmas~\ref{lem:lin},
+        \ref{lem:dp-param} and~\ref{lem:dp-finite}).
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Projection]
+\label{lem:dsigma-proj}
+\lean{FHW.DefStructure.IsDSigma.proj}
+\uses{def:dsigma}
+If $A\subseteq\R^{\texttt{Option}\,\alpha}$ is $D_\Sigma$, so is
+$\pi(A)\subseteq\R^\alpha$.
+\end{lemma}
+
+\begin{proof}
+\uses{lem:dp-exists, lem:dp-reindex}
+Use $\pi(X_{r,s})$: it is the image of $X_{r,s}$ under the continuous map
+$w\mapsto w\circ\texttt{some}$, hence compact (\texttt{IsCompact.image});
+monotonicity is inherited; $\pi(\bigcup X)=\bigcup\pi(X)$; and the defining
+set is obtained by an existential quantifier over $t$
+(Lemma~\ref{lem:dp-exists}), after reindexing the defining set of $X$ along
+the bijection $\texttt{Option}\,(\alpha\oplus\fin2)\to
+(\texttt{Option}\,\alpha)\oplus\fin2$ that sends the new variable to
+$\texttt{inl}\,\star$ (Lemma~\ref{lem:dp-reindex}).
+\end{proof}
+
+\begin{lemma}[Fibres]
+\label{lem:dsigma-fibre}
+\lean{FHW.DefStructure.IsDSigma.fibre}
+\uses{def:dsigma, def:dsigma-real}
+If $A\subseteq\R^{\texttt{Option}\,\alpha}$ is $D_\Sigma$ and $x\in\R^\alpha$,
+then $A_x\subseteq\R$ is $D_\Sigma$ (Definition~\ref{def:dsigma-real}).
+\end{lemma}
+
+\begin{proof}
+\uses{lem:dp-param, lem:dp-reindex}
+Put $Y_{r,s}=(X_{r,s})_x=\{t : \snoc(x,t)\in X_{r,s}\}$. The map
+$t\mapsto\snoc(x,t)$ is continuous, so $Y_{r,s}$ is closed. If
+$X_{r,s}\subseteq\mathrm{ball}(0,R)$ then
+$|t|\le\|\snoc(x,t)\|<R$ for $t\in Y_{r,s}$, so $Y_{r,s}$ is bounded, hence
+compact (\texttt{Metric.isCompact\_of\_isClosed\_isBounded}). Monotonicity
+and $A_x=\bigcup Y$ are inherited, and the defining set of $Y$ is that of
+$X$ with the parameters $x$ substituted (Lemma~\ref{lem:dp-param}).
+\end{proof}
+
+\begin{lemma}[Change of index type]
+\label{lem:dsigma-equiv}
+\lean{FHW.DefStructure.IsDSigma.comp_equiv}
+\uses{def:dsigma}
+Let $e\colon\alpha\simeq\beta$. If $A\subseteq\R^\beta$ is $D_\Sigma$, then
+$\{x\in\R^\alpha : x\circ e^{-1}\in A\}$ is $D_\Sigma$.
+\end{lemma}
+
+\begin{proof}
+\uses{lem:dp-reindex}
+Use $X'_{r,s}=\{x : x\circ e^{-1}\in X_{r,s}\}$, the preimage of $X_{r,s}$
+under the homeomorphism $x\mapsto x\circ e^{-1}$
+(\texttt{Homeomorph.piCongrLeft}); compactness, monotonicity and the union
+are preserved, and definability follows by reindexing along
+$e^{-1}\oplus\mathrm{id}$ (Lemma~\ref{lem:dp-reindex}).
+\end{proof}

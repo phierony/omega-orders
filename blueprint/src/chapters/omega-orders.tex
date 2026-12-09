@@ -1,0 +1,230 @@
+% Lean module FHW.Order.OmegaOrder -- file FHW/Order/OmegaOrder.lean
+
+%======================================================================
+\chapter{Facts about \texorpdfstring{$\omega$}{omega}-orders}
+\label{chap:omega}
+%======================================================================
+
+\leanmodule{FHW.Order.OmegaOrder}{Mathlib only}
+
+This chapter is pure order theory; it uses no definability.
+
+\begin{definition}[$\omega$-order]
+\label{def:omega}
+\lean{FHW.IsOmegaOrder, FHW.Preceq, FHW.IsOmegaOrder.rank}
+\leanok
+Let $D\subseteq\R$ and let $\prec$ be a binary relation on $\R$. We say that
+$\prec$ is an \emph{$\omega$-order on $D$} if
+\begin{enumerate}
+  \item[(O1)] $x\prec y$ implies $x\in D$ and $y\in D$;
+  \item[(O2)] there is a map $\nu\colon\R\to\N$ that is a bijection from $D$
+        onto $\N$ (\texttt{Set.BijOn $\nu$ D univ}) such that
+        $x\prec y\iff\nu(x)<\nu(y)$ for all $x,y\in D$.
+\end{enumerate}
+We write $x\preceq y$ for ($x\prec y$, or $x=y\in D$). Thus $x\preceq y$
+implies $x,y\in D$. Equivalently, $(D,\prec)$ is order-isomorphic to
+$(\N,<)$. In Lean, $x\preceq y$ is \texttt{Preceq D prec x y}, and a map
+$\nu$ as in (O2) is fixed by choice (\texttt{IsOmegaOrder.rank}).
+\end{definition}
+
+In the rest of this chapter $\prec$ is an $\omega$-order on $D\subseteq\R$,
+with $\nu$ as in Definition~\ref{def:omega} (in Lean \texttt{h.rank}, for
+\texttt{h : IsOmegaOrder D prec}), except in the last two lemmas, which
+construct $\omega$-orders.
+
+\begin{definition}[Initial segment]
+\label{def:initseg}
+\lean{FHW.initSeg}
+\leanok
+\uses{def:omega}
+For $d\in\R$ let $\seg d=\{e\in\R : e\preceq d\}$.
+\end{definition}
+
+\begin{lemma}[Basic properties]
+\label{lem:omega-basic}
+\lean{FHW.IsOmegaOrder.preceq_iff, FHW.IsOmegaOrder.irrefl,
+  FHW.IsOmegaOrder.trans, FHW.IsOmegaOrder.preceq_trans,
+  FHW.IsOmegaOrder.prec_of_preceq_of_prec,
+  FHW.IsOmegaOrder.lt_of_not_preceq, FHW.IsOmegaOrder.not_prec_of_preceq}
+\leanok
+\uses{def:omega}
+For all $x,y,z\in\R$:
+\begin{enumerate}
+  \item $x\preceq y\iff x\in D\wedge y\in D\wedge\nu(x)\le\nu(y)$;
+  \item $\neg(x\prec x)$; if $x\prec y$ and $y\prec z$ then $x\prec z$;
+        if $x\preceq y$ and $y\preceq z$ then $x\preceq z$;
+        if $x\preceq y$ and $y\prec z$ then $x\prec z$;
+  \item if $x,y\in D$ and $\neg(x\preceq y)$ then $y\prec x$;
+  \item if $x\preceq y$ then $\neg(y\prec x)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\leanok
+(1) If $x\prec y$ then $x,y\in D$ by (O1) and $\nu(x)<\nu(y)$ by (O2); if
+$x=y\in D$ then $\nu(x)=\nu(y)$. Conversely, if $x,y\in D$ and
+$\nu(x)\le\nu(y)$, then either $\nu(x)<\nu(y)$, so $x\prec y$, or
+$\nu(x)=\nu(y)$, so $x=y$ by injectivity of $\nu$ on $D$.
+(2)--(4) follow from (1), (O1), (O2) and the corresponding facts for $<$
+and $\le$ on $\N$.
+\end{proof}
+
+\begin{lemma}[Initial segments are finite]
+\label{lem:initseg-finite}
+\lean{FHW.IsOmegaOrder.initSeg_finite}
+\leanok
+\uses{def:initseg}
+For every $d$, the set $\seg d$ is finite.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:omega-basic}
+If $\seg d\neq\emptyset$ then $d\in D$. By Lemma~\ref{lem:omega-basic}(1),
+$\nu$ maps $\seg d$ into $\{0,\dots,\nu(d)\}$, and $\nu$ is injective on
+$D\supseteq\seg d$. So $\seg d$ is finite
+(\texttt{Set.Finite.of\_finite\_image}, \texttt{Set.finite\_le\_nat}).
+\end{proof}
+
+\begin{lemma}[Least elements]
+\label{lem:omega-min}
+\lean{FHW.IsOmegaOrder.exists_min}
+\leanok
+\uses{def:omega}
+Every nonempty $X\subseteq D$ has an element $x_0$ with $x_0\preceq x$ for
+all $x\in X$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:omega-basic}
+Let $k$ be the least element of $\nu(X)\subseteq\N$ (\texttt{Nat.find}) and
+$x_0\in X$ with $\nu(x_0)=k$. Use Lemma~\ref{lem:omega-basic}(1).
+\end{proof}
+
+\begin{lemma}[Greatest elements of finite sets]
+\label{lem:omega-max}
+\lean{FHW.IsOmegaOrder.exists_max}
+\leanok
+\uses{def:omega}
+Every finite nonempty $F\subseteq D$ has an element $b$ with $x\preceq b$ for
+all $x\in F$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:omega-basic}
+Take $b\in F$ maximizing $\nu$ on $F$ (\texttt{Set.exists\_max\_image}) and
+use Lemma~\ref{lem:omega-basic}(1).
+\end{proof}
+
+\begin{lemma}[Countability]
+\label{lem:omega-countable}
+\lean{FHW.IsOmegaOrder.countable}
+\leanok
+\uses{def:omega}
+$D$ is countable.
+\end{lemma}
+
+\begin{proof}
+\leanok
+$\nu$ is injective on $D$ with values in $\N$.
+\end{proof}
+
+\begin{lemma}[Increasing sequences]
+\label{lem:omega-mono}
+\lean{FHW.IsOmegaOrder.preceq_of_le, FHW.IsOmegaOrder.exists_preceq}
+\leanok
+\uses{def:omega}
+Let $(d_n)_{n\in\N}$ satisfy $d_n\prec d_{n+1}$ for all $n$. Then
+\begin{enumerate}
+  \item $d_k\preceq d_n$ whenever $k\le n$;
+  \item for every $e\in D$ there is $n$ with $e\preceq d_n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:omega-basic}
+All $d_n$ lie in $D$ by (O1), and $\nu(d_n)<\nu(d_{n+1})$, so
+$n\mapsto\nu(d_n)$ is strictly increasing; in particular $\nu(d_n)\ge n$.
+(1) follows from Lemma~\ref{lem:omega-basic}(1). For (2) take $n=\nu(e)$:
+then $\nu(e)\le\nu(d_n)$, so $e\preceq d_n$.
+\end{proof}
+
+\begin{lemma}[Bracketing]
+\label{lem:omega-bracket}
+\lean{FHW.IsOmegaOrder.exists_bracket}
+\leanok
+\uses{def:omega}
+Let $(d_n)$ satisfy $d_n\prec d_{n+1}$ for all $n$, and let $e$ satisfy
+$d_0\prec e$. Then there is $n$ with $d_n\prec e$ and $e\preceq d_{n+1}$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:omega-mono, lem:omega-basic}
+$e\in D$ by (O1). By Lemma~\ref{lem:omega-mono}(2) there is a least $k$
+with $e\preceq d_k$. Since $d_0\prec e$, Lemma~\ref{lem:omega-basic}(4)
+gives $\neg(e\preceq d_0)$, so $k=n+1$ for some $n$. By minimality
+$\neg(e\preceq d_n)$, so $d_n\prec e$ by Lemma~\ref{lem:omega-basic}(3).
+\end{proof}
+
+\begin{lemma}[Order type $\omega$]
+\label{lem:omega-of-iso}
+\lean{FHW.isOmegaOrder_restrict}
+\leanok
+\uses{def:omega}
+Let $D\subseteq\R$ and let $\lhd$ be a binary relation on $\R$ such that
+$(D,\lhd)$ has order type $\omega$, i.e.\ there is a map
+$\mu\colon\R\to\N$ that is a bijection from $D$ onto $\N$
+(\texttt{Set.BijOn}) with $x\lhd y\iff\mu(x)<\mu(y)$ for all $x,y\in D$.
+Then
+the restriction $x\prec y:\iff x\in D\wedge y\in D\wedge x\lhd y$ is an
+$\omega$-order on $D$, and for $x,y\in D$ we have $x\preceq y$ iff
+($x\lhd y$ or $x=y$).
+\end{lemma}
+
+\begin{proof}
+\leanok
+(O1) holds by construction. For (O2) take $\nu(x)=\mu(x)$ for $x\in D$ and
+$\nu(x)=0$ otherwise. The last claim is the definition of $\preceq$.
+\end{proof}
+
+\begin{lemma}[$\omega$-orders from finite initial segments]
+\label{lem:omega-of-finite}
+\lean{FHW.isOmegaOrder_of_finite_initSeg}
+\leanok
+\uses{def:omega}
+Let $E\subseteq\R$ be infinite and let $\prec$ be a binary relation on $\R$
+such that: $x\prec y$ implies $x,y\in E$; $\prec$ is irreflexive and
+transitive; for distinct $e,e'\in E$, $e\prec e'$ or $e'\prec e$; and for
+every $e\in E$ the set $P(e)=\{e' : e'\prec e\}$ is finite. Then $\prec$ is
+an $\omega$-order on $E$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+Let $\nu(x)=|P(x)|$ for $x\in E$ (\texttt{Set.ncard}) and $\nu(x)=0$
+otherwise.
+\begin{enumerate}
+  \item If $e\prec e'$ then $P(e)\subsetneq P(e')$: transitivity gives
+        $\subseteq$, and $e\in P(e')\setminus P(e)$ by irreflexivity. So
+        $\nu(e)<\nu(e')$ (\texttt{Set.ncard\_lt\_ncard}).
+  \item For $e,e'\in E$: $e\prec e'\iff\nu(e)<\nu(e')$. ($\Rightarrow$) is
+        item 1. ($\Leftarrow$) If $\neg(e\prec e')$, then $e=e'$ or
+        $e'\prec e$ by totality, so $\nu(e')\le\nu(e)$. In particular $\nu$ is
+        injective on $E$.
+  \item $\nu(E)$ is downward closed in $\N$: let $e\in E$ with $\nu(e)=k$.
+        The set $P(e)$ has $k$ elements and is contained in $E$ (first
+        hypothesis). By items 1 and 2, $\nu$ maps $P(e)$ injectively into
+        $\{0,\dots,k-1\}$, so $\nu(P(e))$ is a $k$-element subset of a
+        $k$-element set and equals it (\texttt{Set.InjOn.ncard\_image},
+        \texttt{Set.eq\_of\_subset\_of\_ncard\_le}).
+  \item $\nu(E)$ is infinite, since $E$ is infinite and $\nu$ is injective on
+        $E$ (\texttt{Set.infinite\_image\_iff}). So $\nu(E)$ is unbounded, and
+        a downward closed unbounded subset of $\N$ is all of $\N$.
+\end{enumerate}
+So $\nu$ is a bijection from $E$ onto $\N$ (\texttt{Set.BijOn}), and (O2)
+holds by item 2. (O1) is a hypothesis.
+\end{proof}

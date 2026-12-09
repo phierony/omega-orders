@@ -1,0 +1,177 @@
+%======================================================================
+\chapter{Introduction}
+%======================================================================
+
+This blueprint contains a complete proof of Proposition~3.8 of
+Fornasiero, Hieronymi and Walsberg~\cite{FHW}, written so that it can be
+formalized in Lean step by step. In~\cite{FHW} the proposition is the
+version of Theorem~A of Hieronymi and Tychonievich~\cite{HT} in which the
+closed discrete index set is replaced by an arbitrary definable
+$\omega$-order, and its proof is left to the reader.
+
+\paragraph{Informal statement.}
+Let $\mathcal R$ be an expansion of $(\R,<)$ that defines an open interval
+$U\subseteq\R$, a set $D\subseteq\R$ with an ordering $\prec$, and a function
+$g\colon\R^3\times D\to D$ such that
+\begin{itemize}
+  \item $(D,\prec)$ has order type $\omega$ and $D$ is dense in $U$;
+  \item for all $a<b$ in $U$ and all $e\preceq d$ in $D$, the set
+        $\{c\in\Ioo ab : g(c,a,b,d)=e\}$ has nonempty interior.
+\end{itemize}
+Then for every $n$, every subset of $D^n$ and every open subset of $U^n$ is
+definable in $\mathcal R$ (with parameters).
+
+\paragraph{Strategy.}
+\begin{enumerate}
+  \item \emph{Reduction.} An open $W\subseteq U^n$ is the union of the boxes
+        with corners in $D$ that it contains, so it is definable from a
+        subset of $D^{2n}$ (Chapter~\ref{chap:main}). It remains to define
+        arbitrary $A\subseteq D^m$.
+  \item \emph{Decoding.} For $c\in\R$ and $e\in D$ let $\lambda$ and $\rho$
+        be the neighbours of $c$ in the finite set
+        $\seg e=\{x\in D : x\preceq e\}$. The set $\LA(\gamma)$ of
+        \emph{left approximations} of a real $\gamma$ consists of the
+        $e\in D$ that are their own left neighbour of $\gamma$. For
+        parameters $\delta\in D$, $\gamma\in\R$ and $c\in\R^m$ we put
+        \[
+          \Y_m(\delta,\gamma,c)=\{(g(c_i,\lambda_i,\rho_i,e))_{i<m} :
+          e\in\LA(\gamma),\ \delta\preceq e\},
+        \]
+        where $\lambda_i,\rho_i$ are the neighbours of $c_i$ in $\seg e$.
+        This family is uniformly definable
+        (Chapters~\ref{chap:decode}--\ref{chap:defdecode}).
+  \item \emph{Construction.} Given $A=\{a_n : n\in\N\}\subseteq D^m$ we
+        build, by recursion on $n$, stages $d_0\prec d_1\prec\cdots$ and
+        nested intervals for $\gamma$ and for each $c_i$, so that the left
+        approximations of $\gamma$ above $d_0$ are exactly the $d_n$, and at
+        stage $d_n$ the real $c_i$ decodes to $a_{n,i}$
+        (Chapter~\ref{chap:construction}). Then $\Y_m(d_0,\gamma,c)=A$.
+\end{enumerate}
+
+\paragraph{Relation to~\cite{HT}.}
+In~\cite{HT} the index set is a closed discrete $D\subseteq\R_{\ge 0}$
+ordered by $<$, and real values enter through $f\colon D\to\R$ with $f(D)$
+dense in $U$. Here the index order is $\prec$ and the values are the elements
+of $D$ themselves. Comparisons of indices ($e\le d$, $D_{\le d}$) become
+$e\preceq d$ and $\seg d$; comparisons of values ($f(e)<f(d)$, $f(e)<c$)
+become comparisons in $\R$. The finite approximations $(L,R)$ of~\cite{HT}
+are the pairs $(\LA(c)\cap\seg d,\ \text{right approximations}\cap\seg d)$;
+we avoid them by working directly with nested intervals whose endpoints are
+consecutive in $\seg d$. Instead of the real $c_2$ of~\cite{HT}, which marks
+the start of each $m$-tuple, we use $m$ coding reals; the number of
+parameters is irrelevant for definability.
+
+\paragraph{Expansions of the real field.}
+Part~III applies the proposition to expansions of
+$(\R,<,+,\cdot)$: if such an expansion defines a dense $\omega$-orderable
+set, then it defines $\mathbb Z$ and every open subset of every $\R^n$
+(Corollary~\ref{cor:field-fo}). This extends Theorem~E of~\cite{HT}, whose
+proof Part~III follows: the field operations give a decoding function
+$g$ satisfying hypothesis (ii) automatically. Part~III ends with the
+case of a definable discrete $D\subseteq\R^n$ and $f\colon D\to\R$ with
+somewhere dense image (Corollary~\ref{cor:discrete-fo}), which contains
+Hieronymi's theorems~\cite{H10,H11} for $K=\R$.
+
+\paragraph{The Strong Baire Category Theorem.}
+Part~IV formalizes
+Theorem~4.1 of~\cite{FHW}: in an expansion of $(\R,<,+)$ that defines no
+dense $\omega$-orderable set, every $D_\Sigma$ set either has interior or is
+nowhere dense (Theorem~\ref{thm:sbct}, Corollary~\ref{cor:sbct-fo}). The
+one-dimensional case rests on Lemmas~3.1--3.4 of
+Hieronymi--Walsberg~\cite{HW}, which are proved in
+Chapter~\ref{chap:sbct-one}. This part imports only modules of Part~I, not
+Proposition~3.8.
+
+\paragraph{Module structure.}
+The blueprint is split into five parts. Each chapter after the introduction
+corresponds to one Lean module (one file), named at the start of the
+chapter together with the modules it imports. The imports are exactly the
+modules that contain the nodes the chapter uses, minus those already
+imported through others; so a development that needs, say, $D_\Sigma$ sets
+imports \texttt{FHW.DSigma.Basic} and gets only Part~I modules, not
+Proposition~3.8. Part~I contains the foundations, and its pure modules
+(\texttt{FHW.Order.*}, \texttt{FHW.Analysis.*}, \texttt{FHW.Topology.*})
+import no definability at all. Only \texttt{FHW.Definability.Bridge}
+and the \texttt{FirstOrder} modules, which translate the main results into
+first-order statements, import Mathlib's model theory. Parts~II and~IV depend only on Part~I, and
+Part~III only on Parts~I and~II; Part~V combines Parts~III and~IV. The script \texttt{scripts/check\_modules.py} checks
+these declarations against the \verb|\uses| dependencies, and with
+\texttt{--lean} also checks the Lean files.
+
+\begin{center}
+\begin{tabular}{ll}
+  \multicolumn{2}{l}{\emph{Part: Foundations}}\\
+  Chapter~\ref{chap:defstr} & \texttt{FHW.Definability.Structure}\\
+  Chapter~\ref{chap:bridge} & \texttt{FHW.Definability.Bridge}\\
+  Chapter~\ref{chap:omega} & \texttt{FHW.Order.OmegaOrder}\\
+  Chapter~\ref{chap:toolkit} & \texttt{FHW.Definability.Toolkit}\\
+  Chapter~\ref{chap:reals} & \texttt{FHW.Analysis.RealFacts}\\
+  Chapter~\ref{chap:gaps} & \texttt{FHW.Analysis.Gaps}\\
+  Chapter~\ref{chap:discrete-sets} & \texttt{FHW.Analysis.DiscreteSets}\\
+  Chapter~\ref{chap:dense-omega} & \texttt{FHW.Definability.DenseOmega}\\
+  Chapter~\ref{chap:additive} & \texttt{FHW.Definability.Additive}\\
+  Chapter~\ref{chap:field-def} & \texttt{FHW.Definability.Field}\\
+  Chapter~\ref{chap:families} & \texttt{FHW.Definability.Families}\\
+  Chapter~\ref{chap:dsigma} & \texttt{FHW.DSigma.Basic}\\
+  Chapter~\ref{chap:ku} & \texttt{FHW.Topology.KuratowskiUlam}\\
+  \multicolumn{2}{l}{\emph{Part: Proposition 3.8}}\\
+  Chapter~\ref{chap:prop38} & \texttt{FHW.Prop38.Hyp}\\
+  Chapter~\ref{chap:density} & \texttt{FHW.Prop38.Density}\\
+  Chapter~\ref{chap:decode} & \texttt{FHW.Prop38.Decoding}\\
+  Chapter~\ref{chap:defdecode} & \texttt{FHW.Prop38.DecodingDef}\\
+  Chapter~\ref{chap:construction} & \texttt{FHW.Prop38.Construction}\\
+  Chapter~\ref{chap:main} & \texttt{FHW.Prop38.Main}\\
+  Chapter~\ref{chap:prop38-fo} & \texttt{FHW.Prop38.FirstOrder}\\
+  \multicolumn{2}{l}{\emph{Part: Expansions of the real field}}\\
+  Chapter~\ref{chap:squeeze} & \texttt{FHW.RealField.Squeeze}\\
+  Chapter~\ref{chap:field-decoding} & \texttt{FHW.RealField.Decoding}\\
+  Chapter~\ref{chap:integers} & \texttt{FHW.RealField.Integers}\\
+  Chapter~\ref{chap:field-discrete} & \texttt{FHW.RealField.Discrete}\\
+  Chapter~\ref{chap:field-fo} & \texttt{FHW.RealField.FirstOrder}\\
+  \multicolumn{2}{l}{\emph{Part: The Strong Baire Category Theorem}}\\
+  Chapter~\ref{chap:sbct-one} & \texttt{FHW.SBCT.OneDim}\\
+  Chapter~\ref{chap:sbct-proof} & \texttt{FHW.SBCT.Main}\\
+  Chapter~\ref{chap:sbct-fo} & \texttt{FHW.SBCT.FirstOrder}\\
+  \multicolumn{2}{l}{\emph{Part: Combining the parts}}\\
+  Chapter~\ref{chap:dichotomy} & \texttt{FHW.Dichotomy}\\
+\end{tabular}
+\end{center}
+
+\paragraph{Formal setting.}
+Instead of first-order formulas we work with a \emph{definability
+structure} (Definition~\ref{def:defstr}): a family of subsets of the
+$\R^\alpha$, $\alpha$ a finite type of variables, closed under the
+operations that first-order definability is closed
+under. Lemma~\ref{lem:bridge} shows that the sets definable with parameters
+in any first-order expansion of $(\R,<)$ (Mathlib's \texttt{Set.Definable})
+form such a structure. Theorem~\ref{thm:main} is the statement for an
+arbitrary definability structure, and Corollary~\ref{cor:fo} is
+Proposition~3.8 of \cite{FHW} as stated there.
+
+\paragraph{Conventions.}
+\begin{itemize}
+  \item Variables are indexed by types. For a type $\alpha$, $\R^\alpha$ is
+        the set of functions $\alpha\to\R$, with coordinates $x_i$ for
+        $i\in\alpha$. In particular $\R^n=\R^{\fin n}$, where
+        $\fin n=\{0,\dots,n-1\}$ is \texttt{Fin n}; tuples in $\R^n$ are
+        indexed from $0$. Definability is only considered for finite
+        $\alpha$.
+  \item One new variable: \texttt{Option}~$\alpha$ is $\alpha$ together with
+        one new element $\star$ (\texttt{none}). For $x\in\R^\alpha$ and
+        $t\in\R$, $\snoc(x,t)\in\R^{\texttt{Option}\,\alpha}$ is $x$ extended
+        by the value $t$ at $\star$ (\texttt{Option.elim' t x}).
+  \item A tuple of new variables: for $x\in\R^\alpha$ and $z\in\R^\beta$,
+        $\app(x,z)\in\R^{\alpha\oplus\beta}$ has the coordinates $x_i$ at
+        $\texttt{inl}\,i$ and $z_j$ at $\texttt{inr}\,j$
+        (\texttt{Sum.elim x z}).
+  \item A relation $\prec$ on $\R$ is a binary predicate \texttt{prec} on
+        $\R$, and a function $g\colon\R^4\to\R$ is curried: $g(c,a,b,d)$ is
+        \texttt{g c a b d}.
+  \item $\Ioo ab$, $\Icc ab$, $\Ioc ab$, $\Ico ab$ are the intervals as in
+        Mathlib. In particular $\Ioo ab=\emptyset$ when $b\le a$.
+  \item For $a,b\in\R^\alpha$, $Q(a,b)=\{z\in\R^\alpha : \forall i,\ a_i<z_i<b_i\}$
+        is an open box. For $A\subseteq\R^{\texttt{Option}\,\alpha}$ and
+        $x\in\R^\alpha$, the \emph{fibre} is
+        $A_x=\{t\in\R : \snoc(x,t)\in A\}$ and the \emph{projection} is
+        $\pi(A)=\{x\in\R^\alpha : \exists t,\ \snoc(x,t)\in A\}$.
+\end{itemize}

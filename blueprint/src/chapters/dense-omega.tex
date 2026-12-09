@@ -1,0 +1,64 @@
+% Lean module FHW.Definability.DenseOmega -- file FHW/Definability/DenseOmega.lean
+
+%======================================================================
+\chapter{Dense \texorpdfstring{$\omega$}{omega}-orderable sets}
+\label{chap:dense-omega}
+%======================================================================
+
+\leanmodule{FHW.Definability.DenseOmega}{FHW.Analysis.RealFacts, FHW.Definability.Toolkit}
+
+Dense $\omega$-orderable sets appear on both sides of this blueprint: in an
+expansion of the real field their presence gives $\mathbb Z$ (Part~III), and
+in an expansion of $(\R,<,+)$ their absence gives the Strong Baire Category
+Theorem (Part~IV). This module needs neither addition nor multiplication.
+
+\begin{definition}[Dense $\omega$-orderable set]
+\label{def:dense-omega}
+\lean{FHW.DefStructure.IsDenseOmegaOrderable}
+\leanok
+\uses{def:defstr, def:omega}
+A set $D\subseteq\R$ is a \emph{dense $\omega$-orderable set for $\cS$} if
+\begin{enumerate}
+  \item[(D1)] $\{x\in\R^1 : x_0\in D\}\in\cS$;
+  \item[(D2)] there are $u<v$ such that $D$ is dense in $\Ioo uv$: for all
+        $a<b$ with $\Ioo ab\subseteq\Ioo uv$, $D\cap\Ioo ab\neq\emptyset$;
+  \item[(D3)] there is an $\omega$-order $\prec$ on $D$ with
+        $\{x\in\R^2 : x_0\prec x_1\}\in\cS$.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[Agreement with~\cite{FHW}]
+\label{lem:fhw-dense}
+\lean{FHW.DefStructure.isDenseOmegaOrderable_of}
+\leanok
+\uses{def:dense-omega}
+In~\cite[Definition~3.1]{FHW}, a dense $\omega$-orderable set is a definable
+subset of $\R$ that is dense in some open interval and has a definable
+ordering of order type $\omega$. Precisely: let $D\subseteq\R$ with
+$\{x\in\R^1 : x_0\in D\}\in\cS$; let $V\subseteq\R$ be open and nonempty
+(for instance a nonempty open interval), such that every nonempty open interval
+contained in $V$ meets $D$; and let $\lhd$ be a relation with
+$\{x\in\R^2 : x_0\lhd x_1\}\in\cS$ such that $(D,\lhd)$ has order type
+$\omega$. Then $D$ is a dense $\omega$-orderable set for $\cS$ in the sense
+of Definition~\ref{def:dense-omega}.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:open-right, lem:omega-of-iso, lem:dp-data, lem:dp-bool}
+(D1) is given. (D2): pick $u\in V$; by Lemma~\ref{lem:open-right} there is
+$v>u$ with $\Icc uv\subseteq V$, so every $\Ioo ab$ with $a<b$ and
+$\Ioo ab\subseteq\Ioo uv$ is a nonempty open interval contained in $V$, and
+meets $D$. (D3): let $\prec$ be the restriction of $\lhd$ to $D$. It is an
+$\omega$-order on $D$ by Lemma~\ref{lem:omega-of-iso}, and its graph
+$\{x : x_0\in D\wedge x_1\in D\wedge x_0\lhd x_1\}$ is in $\cS$ by
+Lemma~\ref{lem:dp-data} (applied to $\lhd$) and Lemma~\ref{lem:dp-bool}.
+\end{proof}
+
+\begin{definition}[No dense $\omega$-orderable set]
+\label{def:no-dense}
+\lean{FHW.DefStructure.NoDenseOmega}
+\uses{def:dense-omega}
+$\mathrm{NoDense}(\cS)$ means: no $D\subseteq\R$ is a dense
+$\omega$-orderable set for $\cS$ (Definition~\ref{def:dense-omega}).
+\end{definition}

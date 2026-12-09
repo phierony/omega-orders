@@ -1,0 +1,165 @@
+% Lean module FHW.Analysis.RealFacts -- file FHW/Analysis/RealFacts.lean
+
+%======================================================================
+\chapter{Elementary facts about \texorpdfstring{$\R$}{R}}
+\label{chap:reals}
+%======================================================================
+
+\leanmodule{FHW.Analysis.RealFacts}{Mathlib only}
+
+This chapter is pure real analysis. A set $E\subseteq\R$ is
+\emph{somewhere dense} if its closure has nonempty interior.
+
+\begin{lemma}[Finite gap]
+\label{lem:gap}
+\lean{FHW.exists_gap}
+\leanok
+Let $F\subseteq\R$ be finite and $d<y$. Then there is $w$ with
+$d<w\le y$ and $F\cap\Ioo dw=\emptyset$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+$G:=(F\cap\Ioo dy)\cup\{y\}$ is finite and nonempty; let $w=\min G$. Every
+element of $G$ is $>d$, so $w>d$, and $w\le y$. If $f\in F\cap\Ioo dw$, then
+$f\in F\cap\Ioo dy$ since $w\le y$, so $f\in G$ and $w\le f$, contradicting
+$f<w$.
+\end{proof}
+
+\begin{lemma}[Consecutive elements]
+\label{lem:consecutive}
+\lean{FHW.exists_consecutive}
+\leanok
+Let $F\subseteq\R$ be finite, $x\in\R$ and $x'\in F$ with $x<x'$. Then there is
+$\beta\in F$ with $x<\beta\le x'$ and $F\cap\Ioo x\beta=\emptyset$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+$F\cap\Ioc x{x'}$ is finite and contains $x'$; let $\beta$ be its minimum.
+Then $x<\beta\le x'$. If $f\in F\cap\Ioo x\beta$ then
+$f\in F\cap\Ioc x{x'}$ because $\beta\le x'$, so $\beta\le f$, a
+contradiction.
+\end{proof}
+
+\begin{lemma}[Nonempty interior]
+\label{lem:interior}
+\lean{FHW.exists_Ioo_subset_of_interior_nonempty}
+\leanok
+If $X\subseteq\R$ has nonempty interior, there are $\kappa<\mu$ with
+$\Ioo\kappa\mu\subseteq X$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+Let $c\in\interior X$. Since $\interior X$ is open there is $\varepsilon>0$
+with $\mathrm{ball}(c,\varepsilon)\subseteq\interior X\subseteq X$
+(\texttt{Metric.isOpen\_iff}), and
+$\mathrm{ball}(c,\varepsilon)=\Ioo{c-\varepsilon}{c+\varepsilon}$
+(\texttt{Real.ball\_eq\_Ioo}).
+\end{proof}
+
+\begin{lemma}[Open sets extend to the right]
+\label{lem:open-right}
+\lean{FHW.exists_Icc_subset_of_isOpen}
+\leanok
+If $V\subseteq\R$ is open and $d\in V$, there is $t>d$ with
+$\Icc dt\subseteq V$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+Since $V$ is open there is $\varepsilon>0$ with
+$\mathrm{ball}(d,\varepsilon)=\Ioo{d-\varepsilon}{d+\varepsilon}\subseteq V$
+(\texttt{Metric.isOpen\_iff}, \texttt{Real.ball\_eq\_Ioo}). Take
+$t=d+\varepsilon/2$.
+\end{proof}
+
+\begin{lemma}[Open sets in $\R^\iota$]
+\label{lem:open-pi}
+\lean{FHW.exists_forall_abs_sub_lt_subset}
+\leanok
+Let $\iota$ be a finite type. If $W\subseteq\R^\iota$ is open and
+$x\in W$, there is $\varepsilon>0$ such that every $z\in\R^\iota$ with
+$|z_j-x_j|<\varepsilon$ for all $j\in\iota$ lies in $W$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+$\R^\iota$ carries the sup metric (for a \texttt{Fintype} instance). By
+\texttt{Metric.isOpen\_iff} there is $\varepsilon>0$ with
+$\mathrm{ball}(x,\varepsilon)\subseteq W$, and by \texttt{ball\_pi}
+$\mathrm{ball}(x,\varepsilon)=\{z : \forall j,\ |z_j-x_j|<\varepsilon\}$.
+\end{proof}
+
+\begin{lemma}[Nested intervals]
+\label{lem:nested}
+\lean{FHW.exists_forall_mem_Ioo}
+\leanok
+Let $(p_n)$ be strictly increasing and $(q_n)$ strictly decreasing
+sequences of reals with $p_n<q_n$ for all $n$. Then there is $c$ with
+$p_n<c<q_n$ for all $n$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+First, $p_k<q_n$ for all $k,n$: if $k\le n$ then $p_k\le p_n<q_n$, and if
+$k>n$ then $p_k<q_k<q_n$. So $(p_k)$ is bounded above; let
+$c=\sup_k p_k$ (\texttt{ciSup}). Then $p_n<p_{n+1}\le c$
+(\texttt{le\_ciSup}), and $c\le q_{n+1}<q_n$ because every $p_k<q_{n+1}$
+(\texttt{ciSup\_le}).
+\end{proof}
+
+\begin{lemma}[Dense in an interval]
+\label{lem:dense-closure}
+\lean{FHW.Ioo_subset_closure_of_forall_Ioo}
+Let $u<v$ and $E\subseteq\R$ such that $E\cap\Ioo ab\ne\emptyset$ for all
+$a<b$ with $\Ioo ab\subseteq\Ioo uv$. Then $\Ioo uv\subseteq\overline E$; in
+particular $E$ is not nowhere dense.
+\end{lemma}
+
+\begin{proof}
+Let $x\in\Ioo uv$ and $\varepsilon>0$. The interval
+$\Ioo{\max(u,x-\varepsilon)}{\min(v,x+\varepsilon)}$ is nonempty and contained
+in $\Ioo uv$, so it contains a point of $E$, at distance less than
+$\varepsilon$ from $x$ (\texttt{Real.mem\_closure\_iff}). Hence
+$\Ioo uv\subseteq\overline E$, and
+$\Ioo uv\subseteq\mathrm{int}\,\overline E$.
+\end{proof}
+
+\begin{lemma}[Somewhere dense sets]
+\label{lem:somewhere-dense}
+\lean{FHW.exists_dense_Ioo_of_interior_closure}
+\leanok
+Let $E\subseteq\R$ be somewhere dense. Then there are $u<v$ such that
+$E\cap\Ioo ab\neq\emptyset$ for all $a<b$ with
+$\Ioo ab\subseteq\Ioo uv$. Moreover, $E$ is infinite.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:interior}
+By Lemma~\ref{lem:interior} there are $u<v$ with
+$\Ioo uv\subseteq\overline E$. If $a<b$ and $\Ioo ab\subseteq\Ioo uv$, then
+$\Ioo ab$ is a nonempty open subset of $\overline E$, so it meets $E$
+(\texttt{closure\_inter\_open\_nonempty\_iff}). The intervals
+$\Ioo{u+\frac{v-u}{k+2}}{u+\frac{v-u}{k+1}}$, $k\in\N$, are pairwise
+disjoint, nonempty and contained in $\Ioo uv$. Choosing a point of $E$ in
+each gives an injective map $\N\to E$, so $E$ is infinite
+(\texttt{Set.infinite\_of\_injective\_forall\_mem}).
+\end{proof}
+
+\begin{lemma}[A box in the closure]
+\label{lem:box-closure}
+\lean{FHW.exists_box_subset_closure}
+If $A\subseteq\R^\alpha$ is not nowhere dense, there are $a,b\in\R^\alpha$
+with $a_i<b_i$ for all $i$ and $Q(a,b)\subseteq\overline A$.
+\end{lemma}
+
+\begin{proof}
+\uses{lem:open-pi}
+Take $x\in\mathrm{int}\,\overline A$. Lemma~\ref{lem:open-pi} gives
+$\varepsilon>0$ such that the cube of radius $\varepsilon$ around $x$ lies
+in $\mathrm{int}\,\overline A$. Put $a_i=x_i-\varepsilon/2$ and
+$b_i=x_i+\varepsilon/2$.
+\end{proof}

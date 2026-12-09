@@ -1,0 +1,49 @@
+% Lean module FHW.Definability.Additive -- file FHW/Definability/Additive.lean
+
+%======================================================================
+\chapter{Expansions of the ordered additive group}
+\label{chap:additive}
+%======================================================================
+
+\leanmodule{FHW.Definability.Additive}{FHW.Definability.Toolkit}
+
+\begin{definition}[Expanding the ordered additive group]
+\label{def:add}
+\lean{FHW.DefStructure.ExpandsAdd}
+\uses{def:defstr}
+A definability structure $\cS$ \emph{expands $(\R,<,+)$} if
+$\{x\in\R^3 : x_2=x_0+x_1\}\in\cS$.
+\end{definition}
+
+\begin{lemma}[Integer linear predicates]
+\label{lem:lin}
+\lean{FHW.DefStructure.DefPred.eq_linear, FHW.DefStructure.DefPred.linear_eq,
+  FHW.DefStructure.DefPred.linear_lt, FHW.DefStructure.DefPred.linear_le}
+\uses{def:add, def:defpred}
+Assume $\cS$ expands $(\R,<,+)$. Let $\alpha$ be finite, $n\colon\alpha\to\mathbb Z$
+and $c\in\R$, and put $\ell(x)=\sum_{i\in\alpha}n_ix_i+c$. Then the predicate
+$y=\ell(x)$ of $\snoc(x,y)\in\R^{\texttt{Option}\,\alpha}$ is definable, and so
+are the predicates $\ell(x)=0$, $\ell(x)<0$ and $\ell(x)\le0$ on $\R^\alpha$.
+\end{lemma}
+
+\begin{proof}
+\uses{lem:dp-reindex, lem:dp-order, lem:dp-exists, lem:dp-bool}
+Call $f\colon\R^\alpha\to\R$ \emph{good} if the predicate $y=f(x)$ of
+$\snoc(x,y)$ is definable.
+\begin{itemize}
+  \item Constants and coordinate functions are good
+        (Lemma~\ref{lem:dp-order}).
+  \item If $f,g$ are good, so is $f+g$:
+        $y=f(x)+g(x)\iff\exists p\,\exists q\,\big(p=f(x)\wedge q=g(x)\wedge
+        y=p+q\big)$, where the last conjunct is a reindexing of the graph of
+        $+$ (Lemma~\ref{lem:dp-reindex}); use Lemmas~\ref{lem:dp-bool}
+        and~\ref{lem:dp-exists}.
+  \item If $f$ is good, so is $-f$:
+        $y=-f(x)\iff\exists p\,\exists z\,\big(p=f(x)\wedge z=0\wedge
+        z=p+y\big)$.
+\end{itemize}
+By induction on $|n_i|$, each $n_ix_i$ is good, and by induction over the
+finite set $\alpha$, so is $\ell$ (\texttt{Finset.sum\_insert}). Finally
+$\ell(x)<0\iff\exists y\,\exists z\,(y=\ell(x)\wedge z=0\wedge y<z)$, and
+similarly for $=$ and $\le$.
+\end{proof}

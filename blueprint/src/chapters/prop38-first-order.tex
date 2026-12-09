@@ -1,0 +1,53 @@
+% Lean module FHW.Prop38.FirstOrder -- file FHW/Prop38/FirstOrder.lean
+
+%======================================================================
+\chapter{Proposition 3.8: first-order form}
+\label{chap:prop38-fo}
+%======================================================================
+
+\leanmodule{FHW.Prop38.FirstOrder}{FHW.Definability.Bridge, FHW.Prop38.Main}
+
+Proposition~3.8 as stated in~\cite{FHW}, for an $\Lang$-structure on $\R$.
+Like the other \texttt{FirstOrder} modules, this one is only a translation
+through Lemma~\ref{lem:bridge}; these modules are the only ones that import
+\texttt{FHW.Definability.Bridge} and with it Mathlib's model theory.
+
+\begin{corollary}[Proposition 3.8, first-order form]
+\label{cor:fo}
+\lean{FHW.prop_3_8_firstOrder}
+\leanok
+\uses{lem:bridge, def:hyp}
+Let $\Lang$ be a first-order language and let $\R$ be an $\Lang$-structure
+in which $\{x\in\R^2 : x_0<x_1\}$ is definable with parameters. Let $U$ be a
+nonempty open interval (possibly unbounded; in Lean: open, order-connected
+and nonempty). Suppose that the following are $\Lang$-definable with
+parameters: a set $D\subseteq\R$ with a relation $\lhd$ such that
+$(D,\lhd)$ has order type $\omega$ (a map $\mu\colon\R\to\N$ that is a
+bijection from $D$ onto $\N$, with $x\lhd y\iff\mu(x)<\mu(y)$ on $D$), and a
+function $g\colon\R^3\times D\to D$ (in Lean: $g\colon\R^4\to\R$ with
+$g(c,a,b,d)\in D$ for $d\in D$, and $\Gamma_g$ definable). Suppose that $D$
+is dense in $U$ (in the form (H2)) and that for
+all $a<b$ in $U$ and all $e,d\in D$ with ($e\lhd d$ or $e=d$), the set
+$\{c : g(c,a,b,d)=e\}\cap\Ioo ab$ has nonempty interior. Then for every
+finite type $\alpha$, every subset of $D^\alpha$ and every open subset of
+$U^\alpha$ is $\Lang$-definable with parameters. (The definability of $U$
+need not be assumed: $U$ is an open subset of $U^1$, so it is definable by the
+conclusion.)
+\end{corollary}
+
+\begin{proof}
+\leanok
+\uses{lem:bridge, thm:main, lem:omega-of-iso, lem:dp-data, lem:dp-bool}
+Let $\cS$ be the definability structure of Lemma~\ref{lem:bridge}. Let
+$\prec$ be the restriction of $\lhd$ to $D$; it is an $\omega$-order on $D$
+by Lemma~\ref{lem:omega-of-iso}, and its graph
+$\{x : x_0\in D\wedge x_1\in D\wedge x_0\lhd x_1\}$ is in $\cS$ by
+Lemma~\ref{lem:dp-data} (applied to $\lhd$) and Lemma~\ref{lem:dp-bool}.
+In Lean $g$ is already a function on $\R^4$, and only its values on
+$\R^3\times D$ enter $\mathrm{Hyp}$. Now check $\mathrm{Hyp}$:
+(H0) because $U$ is a nonempty open interval; (H1) as just shown; (H2) is
+the density of $D$; (H3) because $g$ maps into $D$; (H4) is the assumption
+on $g$, since for $e,d\in D$, $e\preceq d$ iff ($e\lhd d$ or $e=d$)
+(Lemma~\ref{lem:omega-of-iso}); (H5) by definability of $D$, $\prec$ and
+$g$. Theorem~\ref{thm:main} gives the conclusion.
+\end{proof}

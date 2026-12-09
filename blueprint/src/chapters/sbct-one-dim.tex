@@ -1,0 +1,349 @@
+% Lean module FHW.SBCT.OneDim -- file FHW/SBCT/OneDim.lean
+
+%======================================================================
+\chapter{Monotone families of nowhere dense sets}
+\label{chap:sbct-one}
+%======================================================================
+
+\leanmodule{FHW.SBCT.OneDim}{FHW.Analysis.Gaps, FHW.Definability.DenseOmega, FHW.Definability.Families}
+
+\paragraph{Overview of Part IV.}
+Part~IV formalizes
+Theorem~4.1 of~\cite{FHW}, the \emph{Strong Baire Category Theorem}:
+
+\begin{quote}
+Let $\mathcal R$ be an expansion of $(\R,<,+)$ that does not define a dense
+$\omega$-orderable set, and let $A\subseteq\R^n$ be $D_\Sigma$. Then $A$
+either has interior or is nowhere dense. Moreover, if $W\subseteq\R^n$ is
+open and $A$ is dense in $W$, then the interior of $A$ is dense in $W$.
+\end{quote}
+
+The final statements are Theorems~\ref{thm:sbct} and~\ref{thm:sbct-dense}
+and Corollary~\ref{cor:sbct-fo}. The proof has three parts.
+
+\begin{enumerate}
+  \item \emph{Dimension one} (Chapter~\ref{chap:sbct-one}). A definable
+        monotone family of nowhere dense subsets of $\R$ has a nowhere dense
+        union. This is Lemma~3.4 of Hieronymi--Walsberg~\cite{HW}, quoted
+        as Fact~3.4 in~\cite{FHW}. We prove it, together with
+        Lemmas~3.1--3.3 of~\cite{HW} on which it rests, directly from the
+        hypothesis that there is no dense $\omega$-orderable set. Hieronymi
+        and Walsberg work under the hypothesis that the structure does not
+        define the monadic second order theory of one successor; in these
+        lemmas it serves to exclude dense $\omega$-orders, via their
+        Theorem~A. The one-dimensional case of the theorem
+        (Theorem~\ref{thm:sbct-one}, the part of~\cite[Corollary~3.6]{FHW}
+        that is needed) follows at once.
+  \item \emph{$D_\Sigma$ sets and Baire category}
+        (Chapters~\ref{chap:dsigma} and~\ref{chap:ku}). Closure properties of $D_\Sigma$ sets
+        (intersection with a box, projection, fibres), and the direction of
+        the Kuratowski--Ulam theorem for $F_\sigma$ sets that is used,
+        \cite[Fact~2.1]{FHW}, with an elementary proof from the Baire
+        category theorem.
+  \item \emph{Induction on the dimension} (Chapter~\ref{chap:sbct-proof}),
+        following the proof of~\cite[Theorem~4.1]{FHW}. The induction runs
+        over finite index types, adding one coordinate at a time
+        (\texttt{Finite.induction\_empty\_option}).
+\end{enumerate}
+
+The Lebesgue-measure part of~\cite[Corollary~3.6]{FHW} (Fact~3.5 there) is
+not needed, and neither is Proposition~3.8: Part~IV imports only modules of
+Part~I.
+
+\paragraph{This chapter} follows Section~3 of Hieronymi--Walsberg~\cite{HW}.
+Throughout, $\cS$ is a definability structure; each statement lists whether
+it assumes $\mathrm{NoDense}(\cS)$ or that $\cS$ expands $(\R,<,+)$. Nowhere
+dense means \texttt{IsNowhereDense}: the closure has empty interior.
+
+%----------------------------------------------------------------------
+\section{Families of finite sets}
+%----------------------------------------------------------------------
+
+\begin{definition}[The chain order of a family]
+\label{def:chain-prec}
+\lean{FHW.chainPrec}
+\uses{def:family}
+For a one-parameter family $A$ let $E=\bigcup A$ and define
+\[
+  e\prec_A e'\ :\iff\ e,e'\in E\ \wedge\
+  \Big(\exists t>0\,(e\in A_t\wedge e'\notin A_t)\ \vee\
+  \big(\forall t>0\,(e\in A_t\leftrightarrow e'\in A_t)\wedge e<e'\big)\Big).
+\]
+\end{definition}
+
+\begin{lemma}[The chain order is an $\omega$-order]
+\label{lem:chain-order}
+\lean{FHW.isOmegaOrder_chainPrec}
+\uses{def:chain-prec, def:omega}
+Let $A$ be a monotone one-parameter family of finite sets such that
+$E=\bigcup A$ is infinite. Then $\prec_A$ is an $\omega$-order on $E$.
+\end{lemma}
+
+\begin{proof}
+\uses{lem:omega-of-finite}
+For $e\in\R$ let $T(e)=\{t>0 : e\in A_t\}$.
+\begin{enumerate}
+  \item \emph{The sets $T(e)$ form a chain.} If $A$ is increasing, each $T(e)$
+        is upward closed in $(0,\infty)$; if $A$ is decreasing, downward
+        closed. Suppose $t\in T(e)\setminus T(e')$ and
+        $t'\in T(e')\setminus T(e)$. In the increasing case, $t\le t'$ gives
+        $t'\in T(e)$ and $t'\le t$ gives $t\in T(e')$, both contradictions;
+        the decreasing case is symmetric. So $T(e)\subseteq T(e')$ or
+        $T(e')\subseteq T(e)$.
+  \item \emph{Reformulation.} For $e,e'\in E$, the first disjunct of
+        Definition~\ref{def:chain-prec} says $T(e)\not\subseteq T(e')$, which
+        by item 1 means $T(e')\subsetneq T(e)$; the second says
+        $T(e)=T(e')$ and $e<e'$. So $e\prec_A e'$ iff
+        $T(e')\subsetneq T(e)$, or $T(e)=T(e')$ and $e<e'$.
+  \item \emph{Linear order.} By item 2, $\prec_A$ is the lexicographic order
+        of the pairs $(T(e),e)$, the first component ordered by strict
+        reverse inclusion. In detail: it is irreflexive, since neither
+        $T(e)\subsetneq T(e)$ nor $e<e$. It is transitive: if
+        $e\prec_A e'\prec_A e''$ and one of the two steps is strict in the
+        first component, then $T(e'')\subsetneq T(e)$, because the other
+        step gives $\subseteq$; otherwise $T(e)=T(e')=T(e'')$ and
+        $e<e'<e''$. It is total on $E$: for distinct $e,e'\in E$, item 1
+        gives $T(e)\subsetneq T(e')$, $T(e')\subsetneq T(e)$ or
+        $T(e)=T(e')$, and in the last case $e<e'$ or $e'<e$.
+  \item \emph{Finite initial segments.} Let $e\in E$ and choose
+        $t_0\in T(e)$. If $e'\prec_A e$ then $T(e)\subseteq T(e')$ by item 2,
+        so $e'\in A_{t_0}$. Thus $\{e' : e'\prec_A e\}\subseteq A_{t_0}$ is
+        finite.
+\end{enumerate}
+By definition $e\prec_A e'$ implies $e,e'\in E$. Now apply
+Lemma~\ref{lem:omega-of-finite}.
+\end{proof}
+
+\begin{lemma}[The chain order is definable]
+\label{lem:chain-def}
+\lean{FHW.DefStructure.def_iUnion_family, FHW.DefStructure.def_chainPrec}
+\uses{def:chain-prec, def:defpred}
+If $A$ is a definable one-parameter family, then
+$\{x\in\R^1 : x_0\in\bigcup A\}\in\cS$ and
+$\{x\in\R^2 : x_0\prec_A x_1\}\in\cS$.
+\end{lemma}
+
+\begin{proof}
+\uses{lem:dp-exists, lem:dp-forall, lem:dp-bool, lem:dp-order, lem:dp-reindex}
+$x\in\bigcup A\iff\exists t\,(0<t\wedge x\in A_t)$. The formula of
+Definition~\ref{def:chain-prec} uses only membership in the family, order
+atoms, connectives and quantifiers over $t$.
+\end{proof}
+
+\begin{lemma}[Families of finite sets; {\cite[Lemma~3.1]{HW}}]
+\label{lem:finite-family}
+\lean{FHW.DefStructure.isNowhereDense_iUnion_of_finite}
+\uses{def:family, def:no-dense}
+Assume $\mathrm{NoDense}(\cS)$. Let $A$ be a definable monotone
+one-parameter family of finite subsets of $\R$. Then $\bigcup A$ is nowhere
+dense.
+\end{lemma}
+
+\begin{proof}
+\uses{lem:somewhere-dense, lem:chain-order, lem:chain-def, def:dense-omega}
+Suppose $E=\bigcup A$ is not nowhere dense, i.e.\ somewhere dense. By
+Lemma~\ref{lem:somewhere-dense} there are $u<v$ such that $E$ meets every
+$\Ioo ab\subseteq\Ioo uv$ with $a<b$, and $E$ is infinite. By
+Lemma~\ref{lem:chain-order}, $\prec_A$ is an $\omega$-order on $E$, and by
+Lemma~\ref{lem:chain-def}, $E$ and $\prec_A$ are definable. So $E$ is a dense
+$\omega$-orderable set (conditions (D1)--(D3) of
+Definition~\ref{def:dense-omega}), contradicting $\mathrm{NoDense}(\cS)$.
+\end{proof}
+
+\begin{remark}
+Hieronymi and Walsberg order $E$ by a rank defined with a supremum. The
+chain order needs no supremum, and treats increasing and decreasing families
+at once.
+\end{remark}
+
+%----------------------------------------------------------------------
+\section{The dichotomy}
+%----------------------------------------------------------------------
+
+\begin{lemma}[Dichotomy; {\cite[Lemma~3.2]{HW}}]
+\label{lem:dichotomy}
+\lean{FHW.DefStructure.dichotomy}
+\uses{def:add, def:gap-lengths}
+Assume $\cS$ expands $(\R,<,+)$. Then one of the following holds.
+\begin{enumerate}
+  \item Every bounded nowhere dense $X\subseteq\R$ with
+        $\{x\in\R^1 : x_0\in X\}\in\cS$ is finite.
+  \item There is $L\subseteq(0,\infty)$ with $\{x\in\R^1 : x_0\in L\}\in\cS$
+        such that for every $\delta>0$, $L\cap[\delta,\infty)$ is finite and
+        $L\cap(0,\delta)\ne\emptyset$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\uses{lem:closure-family, lem:sep-finite, lem:gap-between, lem:lin,
+  lem:dp-exists, lem:dp-forall, lem:dp-bool}
+Suppose (1) fails: some definable bounded nowhere dense $X$ is infinite. Let
+$C=\overline X$. It is closed, bounded, infinite, nowhere dense
+($\overline{\overline X}=\overline X$) and definable
+(Lemma~\ref{lem:closure-family}). Let $L=\Lambda(C)$; it is definable by the
+formula of Definition~\ref{def:gap-lengths} (Lemma~\ref{lem:lin} for
+$a+\ell$). Let $\delta>0$.
+
+\emph{$L\cap[\delta,\infty)$ is finite.} Let
+$G=\{a\in C : \exists b\in C,\ a+\delta\le b,\ C\cap\Ioo ab=\emptyset\}$. If
+$a<a'$ are in $G$ and $b$ witnesses $a\in G$, then $a'\in C$ is not in
+$\Ioo ab$, so $a'\ge b\ge a+\delta$. Thus $G\subseteq C$ is bounded and
+$\delta$-separated, hence finite (Lemma~\ref{lem:sep-finite}). Let
+$\psi(a)=\inf(C\cap(a,\infty))-a$. If $\ell\in L$, $\ell\ge\delta$, is
+witnessed by $a$, then $a\in G$ and $a+\ell$ is the least element of
+$C\cap(a,\infty)$, so $\psi(a)=\ell$. Hence
+$L\cap[\delta,\infty)\subseteq\psi(G)$ is finite.
+
+\emph{$L\cap(0,\delta)\ne\emptyset$.} $C$ is infinite and bounded, so by
+Lemma~\ref{lem:sep-finite} it has points $x<y$ with $y-x<\delta$. As $C$ is
+nowhere dense, $\Ioo xy\not\subseteq C$; pick $z\in\Ioo xy\setminus C$.
+Lemma~\ref{lem:gap-between} gives $a,b\in C$ with $x\le a<b\le y$ and
+$C\cap\Ioo ab=\emptyset$, so $b-a\in L$ and $b-a\le y-x<\delta$.
+\end{proof}
+
+%----------------------------------------------------------------------
+\section{A definable family of finite nets}
+%----------------------------------------------------------------------
+
+\begin{lemma}[A definable family of finite nets]
+\label{lem:net-family}
+\lean{FHW.DefStructure.exists_net_family}
+\uses{def:family, def:add}
+Assume $\cS$ expands $(\R,<,+)$, and let $K$ be a definable one-parameter
+family of compact nowhere dense subsets of $\R$. Then there is a definable
+one-parameter family $B$ such that for every $t>0$: $B_t\subseteq K_t$,
+$B_t$ is finite, and every $x\in K_t$ satisfies $|x-e|<t$ for some
+$e\in B_t$.
+\end{lemma}
+
+\begin{proof}
+\uses{lem:endpoint-net, lem:endpoints-finite, lem:def-lub, lem:lin,
+  lem:dp-exists, lem:dp-forall, lem:dp-bool, lem:dp-reindex}
+For $t>0$ let $\Delta_t$ be the set of $\delta\in(0,1]$ such that every
+$x\in K_t$ is within $t$ of some element of $E_\delta(K_t)$. By
+Lemma~\ref{lem:endpoint-net} (with $\varepsilon=t$), $\Delta_t\ne\emptyset$; it
+is bounded by $1$; and it is downward closed in $(0,1]$, since
+$E_\delta(K_t)$ grows as $\delta$ decreases. Let $g(t)=\sup\Delta_t\in(0,1]$.
+Since $g(t)/2<g(t)$, some $\delta\in\Delta_t$ exceeds $g(t)/2$
+(\texttt{lt\_csSup\_iff}), so $g(t)/2\in\Delta_t$. Put
+$B_t=E_{g(t)/2}(K_t)$. Then $B_t\subseteq K_t$, $B_t$ is finite
+(Lemma~\ref{lem:endpoints-finite}; $K_t$ is bounded), and $g(t)/2\in\Delta_t$
+is the density statement.
+
+\emph{Definability.} $e\in E_h(K_t)$ is
+$e\in K_t\wedge\big(\forall y\,(y\in K_t\to\neg(e<y\wedge y<e+h))\vee
+\forall y\,(y\in K_t\to\neg(e-h<y\wedge y<e))\big)$, and $\delta\in\Delta_t$
+is $0<\delta\le1\wedge\forall x\,\big(x\in K_t\to\exists e\,(e\in
+E_\delta(K_t)\wedge x<e+t\wedge e<x+t)\big)$; both use linear atoms
+(Lemma~\ref{lem:lin}). Then
+$e\in B_t\iff\exists s\,\exists h\,\big(\mathrm{IsLUB}(\Delta_t,s)\wedge
+h+h=s\wedge e\in E_h(K_t)\big)$ (Lemma~\ref{lem:def-lub}).
+\end{proof}
+
+%----------------------------------------------------------------------
+\section{Monotone families of nowhere dense sets}
+%----------------------------------------------------------------------
+
+\begin{lemma}[Decreasing families; {\cite[Lemma~3.3]{HW}}]
+\label{lem:decreasing-nd}
+\lean{FHW.DefStructure.isNowhereDense_iUnion_of_decreasing}
+\uses{def:family, def:add, def:no-dense}
+Assume that $\cS$ expands $(\R,<,+)$ and $\mathrm{NoDense}(\cS)$. Let $A$
+be a definable decreasing one-parameter family of nowhere dense subsets of
+$\R$. Then $\bigcup A$ is nowhere dense.
+\end{lemma}
+
+\begin{proof}
+\uses{lem:somewhere-dense, lem:closure-family, lem:family-ops,
+  lem:dichotomy, lem:finite-family, lem:net-family, lem:lin, lem:dp-exists,
+  lem:dp-bool, lem:dense-closure}
+Suppose not. By Lemma~\ref{lem:somewhere-dense} there are $u<v$ such that
+$\bigcup A$ meets every $\Ioo ab\subseteq I:=\Ioo uv$ with $a<b$. Let
+$K_t=\overline{A_t\cap I}$. Each $K_t$ is compact ($\subseteq\Icc uv$) and
+nowhere dense (it is the closure of a subset of a nowhere dense set); the
+family $K$ is definable (Lemmas~\ref{lem:family-ops}(4)
+and~\ref{lem:closure-family}) and decreasing. Every $\Ioo ab\subseteq I$
+with $a<b$ meets $\bigcup A$ inside $I$, hence meets $\bigcup K$; so
+$I\subseteq\overline{\bigcup K}$ (Lemma~\ref{lem:dense-closure}), and
+$\bigcup K$ is not nowhere dense. We
+derive a contradiction in each case of Lemma~\ref{lem:dichotomy}.
+
+\emph{Case (1).} Each $K_t$ is bounded, nowhere dense and definable
+(Lemma~\ref{lem:family-ops}(1)), hence finite. By
+Lemma~\ref{lem:finite-family}, $\bigcup K$ is nowhere dense.
+
+\emph{Case (2).} Let $L$ be as in Lemma~\ref{lem:dichotomy}(2) and $B$ as in
+Lemma~\ref{lem:net-family} for $K$. Put
+$F_t=\bigcup\{B_s : s\in L,\ s\ge t\}$. Each $F_t$ is finite
+($L\cap[t,\infty)$ is finite and each $B_s$ is finite;
+\texttt{Set.Finite.biUnion}); the family $F$ is decreasing; and it is
+definable: $e\in F_t\iff\exists s\,(s\in L\wedge t\le s\wedge e\in B_s)$. By
+Lemma~\ref{lem:finite-family}, $F^*:=\bigcup F=\bigcup_{s\in L}B_s$ is nowhere
+dense. But $\bigcup K\subseteq\overline{F^*}$: let $x\in K_t$ and
+$\varepsilon>0$; pick $s\in L$ with $s<\min(t,\varepsilon)$. Then
+$K_t\subseteq K_s$ (decreasing), so some $e\in B_s\subseteq F_s\subseteq F^*$
+has $|x-e|<s<\varepsilon$. Hence $\bigcup K$ is nowhere dense.
+
+In both cases this contradicts $I\subseteq\overline{\bigcup K}$.
+\end{proof}
+
+\begin{lemma}[Increasing families; {\cite[Lemma~3.3]{HW}}]
+\label{lem:increasing-nd}
+\lean{FHW.DefStructure.isNowhereDense_iUnion_of_increasing}
+\uses{def:family, def:add, def:no-dense}
+Assume that $\cS$ expands $(\R,<,+)$ and $\mathrm{NoDense}(\cS)$. Let $A$
+be a definable increasing one-parameter family of nowhere dense subsets of
+$\R$. Then $\bigcup A$ is nowhere dense.
+\end{lemma}
+
+\begin{proof}
+\uses{lem:somewhere-dense, lem:dense-member, lem:decreasing-nd, lem:def-lub,
+  lem:lin, lem:dp-exists, lem:dp-forall, lem:dp-bool, lem:dense-closure}
+Suppose not, and take $u<v$ as in Lemma~\ref{lem:somewhere-dense}. For
+$\varepsilon>0$ let $T_\varepsilon$ be the set of $t>0$ such that every
+$x\in\Ioo uv$ is within $\varepsilon$ of $A_t$. By
+Lemma~\ref{lem:dense-member} $T_\varepsilon\ne\emptyset$; it is bounded
+below by $0$ and upward closed; and $T_\varepsilon\subseteq T_{\varepsilon'}$
+for $\varepsilon\le\varepsilon'$. Let $f(\varepsilon)=\inf T_\varepsilon\ge0$
+and $B_\varepsilon=A_{f(\varepsilon)+1}$.
+\begin{enumerate}
+  \item[(a)] $B_\varepsilon$ is $\varepsilon$-dense in $\Ioo uv$: as
+        $f(\varepsilon)<f(\varepsilon)+1$, some $t\in T_\varepsilon$ has
+        $t<f(\varepsilon)+1$ (\texttt{exists\_lt\_of\_csInf\_lt}), and
+        $A_t\subseteq A_{f(\varepsilon)+1}$.
+  \item[(b)] $B$ is decreasing: if $\varepsilon\le\varepsilon'$ then
+        $f(\varepsilon')\le f(\varepsilon)$ (\texttt{csInf\_le\_csInf}), so
+        $B_{\varepsilon'}\subseteq B_\varepsilon$.
+  \item[(c)] Each $B_\varepsilon$ is nowhere dense.
+  \item[(d)] $B$ is definable:
+        $z\in B_\varepsilon\iff\exists m\,\exists p\,\big(
+        \mathrm{IsGLB}(T_\varepsilon,m)\wedge p=m+1\wedge0<p\wedge z\in
+        A_p\big)$, where $t\in T_\varepsilon$ is
+        $0<t\wedge\forall x\,\big(u<x<v\to\exists a\,(a\in A_t\wedge
+        x<a+\varepsilon\wedge a<x+\varepsilon)\big)$ (Lemmas~\ref{lem:def-lub}
+        and~\ref{lem:lin}).
+\end{enumerate}
+By Lemma~\ref{lem:decreasing-nd}, $\bigcup B$ is nowhere dense. By (a), every
+$\Ioo ab\subseteq\Ioo uv$ with $a<b$ meets $\bigcup B$ (take
+$\varepsilon<(b-a)/2$ and the midpoint of $\Ioo ab$), so
+$\Ioo uv\subseteq\overline{\bigcup B}$ (Lemma~\ref{lem:dense-closure}), a
+contradiction.
+\end{proof}
+
+\begin{lemma}[Two-parameter families; {\cite[Lemma~3.4]{HW}}, {\cite[Fact~3.4]{FHW}}]
+\label{lem:two-param-nd}
+\lean{FHW.DefStructure.isNowhereDense_iUnion₂}
+\uses{def:family, def:add, def:no-dense}
+Assume that $\cS$ expands $(\R,<,+)$ and $\mathrm{NoDense}(\cS)$. Let $X$ be
+a definable monotone two-parameter family of nowhere dense subsets of $\R$.
+Then $\bigcup X$ is nowhere dense.
+\end{lemma}
+
+\begin{proof}
+\uses{lem:family-ops, lem:decreasing-nd, lem:increasing-nd}
+For $r>0$ let $Y_r=\bigcup_{s>0}X_{r,s}$. For fixed $r$, the family
+$s\mapsto X_{r,s}$ is definable (Lemma~\ref{lem:family-ops}(2)) and
+decreasing, so $Y_r$ is nowhere dense by Lemma~\ref{lem:decreasing-nd}. The
+family $Y$ is definable (Lemma~\ref{lem:family-ops}(3)) and increasing, so
+$\bigcup Y=\bigcup X$ is nowhere dense by Lemma~\ref{lem:increasing-nd}.
+\end{proof}

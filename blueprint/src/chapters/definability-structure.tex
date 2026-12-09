@@ -1,0 +1,36 @@
+% Lean module FHW.Definability.Structure -- file FHW/Definability/Structure.lean
+
+%======================================================================
+\chapter{Definability structures}
+\label{chap:defstr}
+%======================================================================
+
+\leanmodule{FHW.Definability.Structure}{Mathlib only}
+
+This chapter fixes the notion of definability used throughout: a family of
+subsets of the $\R^\alpha$ closed under the operations under which
+first-order definability is closed.
+
+\begin{definition}[Definability structure]
+\label{def:defstr}
+\lean{FHW.DefStructure}
+\leanok
+A \emph{definability structure} on $\R$ is a family
+$\cS=(\cS_\alpha)_\alpha$, indexed by types $\alpha$, with $\cS_\alpha$ a set
+of subsets of $\R^\alpha$, such that for all finite types $\alpha$, $\beta$:
+\begin{enumerate}
+  \item[(S1)] $\emptyset\in\cS_\alpha$; if $X,Y\in\cS_\alpha$ then
+        $X\cap Y\in\cS_\alpha$ and $\R^\alpha\setminus X\in\cS_\alpha$.
+  \item[(S2)] (Reindexing) If $\sigma\colon\alpha\to\beta$ is any map and
+        $X\in\cS_\alpha$, then
+        $\{x\in\R^\beta : x\circ\sigma\in X\}\in\cS_\beta$.
+  \item[(S3)] (Projection) If $X\in\cS_{\texttt{Option}\,\alpha}$ then
+        $\{x\in\R^\alpha : \exists t\in\R,\ \snoc(x,t)\in X\}\in\cS_\alpha$.
+  \item[(S4)] (Order) $\{x\in\R^2 : x_0<x_1\}\in\cS_{\fin 2}$.
+  \item[(S5)] (Parameters) For every $a\in\R$,
+        $\{x\in\R^1 : x_0=a\}\in\cS_{\fin 1}$.
+\end{enumerate}
+We write $X\in\cS$ for $X\in\cS_\alpha$ when $\alpha$ is clear, and call
+such $X$ \emph{definable}. In Lean, $X\in\cS_\alpha$ is \texttt{S.Def X};
+the axioms do not constrain $\cS_\alpha$ for infinite $\alpha$.
+\end{definition}

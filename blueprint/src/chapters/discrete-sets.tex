@@ -1,0 +1,176 @@
+% Lean module FHW.Analysis.DiscreteSets -- file FHW/Analysis/DiscreteSets.lean
+
+%======================================================================
+\chapter{Discrete sets and their ranks}
+\label{chap:discrete-sets}
+%======================================================================
+
+\leanmodule{FHW.Analysis.DiscreteSets}{FHW.Order.OmegaOrder}
+
+This chapter uses no definability. Throughout, $\iota$ is a finite type
+(with a \texttt{Fintype} instance), and $\|x\|=\max_{j\in\iota}|x_j|$ is the
+sup norm on $\R^\iota$ (Lean's norm on $\iota\to\R$; it is $0$ when $\iota$ is
+empty). The point is that every discrete set carries a rank function with
+finite sublevel sets (Lemma~\ref{lem:rank-finite}), which orders the image of
+any function on it in order type $\omega$ (Lemma~\ref{lem:image-omega}).
+
+\begin{definition}[Discrete set]
+\label{def:discrete}
+\lean{FHW.IsoIn, FHW.IsDiscreteSet}
+\leanok
+Let $D\subseteq\R^\iota$. For $x\in\R^\iota$ and $r\in\R$, let
+$\mathrm{Iso}_D(x,r)$
+mean: every $y\in D$ with $\|y-x\|<r$ equals $x$. The set $D$ is
+\emph{discrete} if for every $x\in D$ there is $r>0$ with
+$\mathrm{Iso}_D(x,r)$.
+\end{definition}
+
+\begin{lemma}[Agreement with Mathlib's notion]
+\label{lem:discrete-iff}
+\lean{FHW.isDiscreteSet_iff}
+\leanok
+\uses{def:discrete}
+$D\subseteq\R^\iota$ is discrete in the sense of
+Definition~\ref{def:discrete}
+iff \texttt{IsDiscrete D}, i.e.\ the subspace topology on $D$ is discrete.
+(In neither sense does $D$ need to be closed.)
+\end{lemma}
+
+\begin{proof}
+\leanok
+By \texttt{isDiscrete\_iff\_nhdsNE}, \texttt{IsDiscrete D} iff
+$\mathcal N_{\neq}(x)\sqcap\mathcal P(D)=\bot$ for every $x\in D$, i.e.\
+$\R^\iota\setminus D\in\mathcal N_{\neq}(x)$
+(\texttt{Filter.inf\_principal\_eq\_bot}).
+By \texttt{Metric.mem\_nhdsWithin\_iff} this says that there is
+$\varepsilon>0$ with $\mathrm{ball}(x,\varepsilon)\setminus\{x\}\subseteq
+\R^\iota\setminus D$, i.e.\ every $y\in D$ with
+$\mathrm{dist}(y,x)<\varepsilon$ equals $x$. On $\R^\iota$,
+$\mathrm{dist}(y,x)=\|y-x\|$ is the sup norm
+(\texttt{dist\_eq\_norm}), so this is $\mathrm{Iso}_D(x,\varepsilon)$.
+\end{proof}
+
+\begin{definition}[Isolation radius and rank]
+\label{def:rank}
+\lean{FHW.isoRadius, FHW.rankFn}
+\leanok
+\uses{def:discrete}
+For $x\in D$ let $r(x)=\sup\{r\in(0,1] : \mathrm{Iso}_D(x,r)\}$
+(\texttt{sSup}) and $\rho(x)=\|x\|+1/r(x)$.
+\end{definition}
+
+\begin{lemma}[Isolation radius]
+\label{lem:isoradius}
+\lean{FHW.isoRadius_pos, FHW.isoRadius_le_one, FHW.iso_isoRadius,
+  FHW.le_isoRadius}
+\leanok
+\uses{def:rank}
+Let $D$ be discrete and $x\in D$. Then $0<r(x)\le1$, $\mathrm{Iso}_D(x,r(x))$
+holds, and $r\le r(x)$ for every $r\in(0,1]$ with $\mathrm{Iso}_D(x,r)$. In
+particular $\|y-x\|\ge r(x)$ for every $y\in D\setminus\{x\}$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+Let $I=\{r\in(0,1] : \mathrm{Iso}_D(x,r)\}$. If $\mathrm{Iso}_D(x,r)$ and
+$r'\le r$ then $\mathrm{Iso}_D(x,r')$. Discreteness gives $r_0>0$ with
+$\mathrm{Iso}_D(x,r_0)$, so $\min(r_0,1)\in I$. Thus $I$ is nonempty and
+bounded above by $1$, and $s=\sup I$ satisfies $0<s\le1$ and $r\le s$ for all
+$r\in I$ (\texttt{le\_csSup}, \texttt{csSup\_le}).
+
+For $\mathrm{Iso}_D(x,s)$: let $y\in D$ with $\|y-x\|<s$. There is $r\in I$
+with $\|y-x\|<r$ (\texttt{exists\_lt\_of\_lt\_csSup}), so $y=x$.
+\end{proof}
+
+\begin{lemma}[Sublevel sets of the rank are finite]
+\label{lem:rank-finite}
+\lean{FHW.finite_rankFn_le}
+\leanok
+\uses{def:rank}
+Let $D$ be discrete. For every $t\in\R$ the set
+$D_t=\{x\in D : \rho(x)\le t\}$ is finite.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:isoradius}
+Assume $D_t\neq\emptyset$. For $x\in D_t$ we have $1/r(x)\ge1$ by
+Lemma~\ref{lem:isoradius}, so $t\ge1$, $\|x\|\le t$ and $r(x)\ge1/t$. Hence,
+by Lemma~\ref{lem:isoradius}, distinct $x,y\in D_t$ satisfy
+$\|x-y\|\ge r(x)\ge1/t$.
+
+Define $\varphi\colon\R^\iota\to\mathbb Z^\iota$ by
+$\varphi(x)_j=\lfloor 2t\,x_j\rfloor$ (\texttt{Int.floor}). If
+$x,y\in D_t$ and $\varphi(x)=\varphi(y)$, then $|2tx_j-2ty_j|<1$ for all $j$
+(\texttt{Int.abs\_sub\_lt\_one\_of\_floor\_eq\_floor}), so
+$\|x-y\|<\frac{1}{2t}<\frac1t$ (\texttt{pi\_norm\_lt\_iff}), and therefore
+$x=y$. So $\varphi$ is injective on $D_t$.
+
+For $x\in D_t$ we have $|x_j|\le t$, so $2tx_j\in[-2t^2,2t^2]$ and
+$\varphi(x)_j\in[-M,M]$ with $M=\lceil 2t^2\rceil+1$. Hence $\varphi(D_t)$
+lies in the finite set $\{k\in\mathbb Z^\iota : \forall j,\ -M\le k_j\le M\}$
+(\texttt{Set.Finite.pi}), and $D_t$ is finite
+(\texttt{Set.Finite.of\_finite\_image}).
+\end{proof}
+
+\begin{definition}[Ordering the image]
+\label{def:image-order}
+\lean{FHW.imageRank, FHW.imagePrec}
+\leanok
+\uses{def:rank}
+Let $f\colon\R^\iota\to\R$ and $E=f(D)=\{f(x) : x\in D\}$. For $z\in E$ let
+$\sigma(z)=\min\{\rho(x) : x\in D,\ f(x)=z\}$ (in Lean: \texttt{sInf} of
+this set; Lemma~\ref{lem:sigma} shows that the infimum is attained), and for $y,z\in\R$ let
+\[
+  y\prec_f z\ :\iff\ y\in E\ \wedge\ z\in E\ \wedge\
+  \big(\sigma(y)<\sigma(z)\ \vee\ (\sigma(y)=\sigma(z)\wedge y<z)\big).
+\]
+\end{definition}
+
+\begin{lemma}[The minimum defining $\sigma$ exists]
+\label{lem:sigma}
+\lean{FHW.imageRank_spec}
+\leanok
+\uses{def:image-order}
+Let $D$ be discrete and $z\in E$. Then there is $x\in D$ with $f(x)=z$ and
+$\rho(x)=\sigma(z)$, and $\sigma(z)\le\rho(x')$ for every $x'\in D$ with
+$f(x')=z$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:rank-finite}
+Pick $x_0\in D$ with $f(x_0)=z$. The set
+$F=\{x\in D : f(x)=z,\ \rho(x)\le\rho(x_0)\}$ is contained in
+$D_{\rho(x_0)}$, so it is finite by Lemma~\ref{lem:rank-finite}; it
+contains $x_0$. Let $x\in F$ minimize $\rho$ on $F$
+(\texttt{Set.exists\_min\_image}). Let $x'\in D$ with $f(x')=z$. If
+$\rho(x')\le\rho(x_0)$ then $x'\in F$ and $\rho(x)\le\rho(x')$; otherwise
+$\rho(x)\le\rho(x_0)<\rho(x')$. So $\rho(x)$ is the least element of
+$\{\rho(x') : x'\in D,\ f(x')=z\}$.
+\end{proof}
+
+\begin{lemma}[The image is $\omega$-ordered]
+\label{lem:image-omega}
+\lean{FHW.isOmegaOrder_imagePrec}
+\leanok
+\uses{def:image-order, def:omega}
+Let $D$ be discrete and suppose $E=f(D)$ is infinite. Then $\prec_f$ is an
+$\omega$-order on $E$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:omega-of-finite, lem:sigma, lem:rank-finite}
+We check the hypotheses of Lemma~\ref{lem:omega-of-finite}. By definition
+$\prec_f$ relates only elements of $E$. It is the lexicographic order of the
+pairs $(\sigma(z),z)$, so it is irreflexive and transitive, and for distinct
+$y,z\in E$ either $\sigma(y)\neq\sigma(z)$, or $\sigma(y)=\sigma(z)$ and
+$y<z$ or $z<y$. So it is total on $E$.
+
+For finite initial segments, let $z\in E$ and $y\prec_f z$. Then
+$\sigma(y)\le\sigma(z)$. By Lemma~\ref{lem:sigma} there is $x\in D$ with
+$f(x)=y$ and $\rho(x)=\sigma(y)\le\sigma(z)$, so $y\in f(D_{\sigma(z)})$.
+Hence $\{y : y\prec_f z\}\subseteq f(D_{\sigma(z)})$, which is finite by
+Lemma~\ref{lem:rank-finite} (\texttt{Set.Finite.image}).
+\end{proof}

@@ -1,0 +1,102 @@
+% Lean module FHW.RealField.Squeeze -- file FHW/RealField/Squeeze.lean
+
+%======================================================================
+\chapter{Squeezing \texorpdfstring{$\R$}{R} into an interval}
+\label{chap:squeeze}
+%======================================================================
+
+\leanmodule{FHW.RealField.Squeeze}{Mathlib only}
+
+This chapter is pure real analysis.
+
+\begin{definition}[Squeeze map]
+\label{def:theta}
+\lean{FHW.theta, FHW.squeeze}
+\leanok
+Let $\theta(y)=\tfrac12\big(1+\tfrac{y}{1+|y|}\big)$ for $y\in\R$, and for
+$a,b\in\R$ let $h_{a,b}(y)=a+(b-a)\,\theta(y)$.
+\end{definition}
+
+\begin{lemma}[Properties of the squeeze map]
+\label{lem:theta}
+\lean{FHW.theta_of_nonneg, FHW.theta_of_neg, FHW.theta_pos,
+  FHW.theta_lt_one, FHW.theta_strictMono, FHW.squeeze_mem_Ioo,
+  FHW.squeeze_strictMono}
+\leanok
+\uses{def:theta}
+\begin{enumerate}
+  \item If $y\ge0$ then $\theta(y)=1-\frac{1}{2(1+y)}$; if $y<0$ then
+        $\theta(y)=\frac{1}{2(1-y)}$.
+  \item $0<\theta(y)<1$ for all $y$, and $\theta$ is strictly increasing.
+  \item If $a<b$, then $h_{a,b}$ is strictly increasing and takes values in
+        $\Ioo ab$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\leanok
+(1) For $y\ge0$: $1+\frac{y}{1+y}=2-\frac{1}{1+y}$. For $y<0$:
+$1+\frac{y}{1-y}=\frac{1}{1-y}$.
+(2) By (1), $\theta$ is strictly increasing on $[0,\infty)$ with values in
+$[\frac12,1)$, and strictly increasing on $(-\infty,0)$ with values in
+$(0,\frac12)$. If $y<0\le y'$ then $\theta(y)<\frac12\le\theta(y')$.
+Hence $\theta$ is strictly increasing on $\R$ with values in $(0,1)$.
+(3) follows from (2) because $b-a>0$.
+\end{proof}
+
+\begin{lemma}[Inverse of the squeeze map]
+\label{lem:theta-inv}
+\lean{FHW.unsqueeze, FHW.unsqueeze_squeeze, FHW.squeeze_unsqueeze,
+  FHW.continuousOn_unsqueeze}
+\leanok
+\uses{def:theta}
+Let $a<b$. For $z\in\R$ put $s(z)=\frac{2(z-a)}{b-a}-1$ and
+$k_{a,b}(z)=\frac{s(z)}{1-|s(z)|}$. Then:
+\begin{enumerate}
+  \item $k_{a,b}(h_{a,b}(y))=y$ for all $y\in\R$;
+  \item $h_{a,b}(k_{a,b}(z))=z$ for all $z\in\Ioo ab$;
+  \item $k_{a,b}$ is continuous on $\Ioo ab$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\leanok
+(1) For $z=h_{a,b}(y)$ we get $s(z)=2\theta(y)-1=\frac{y}{1+|y|}$. Then
+$1-|s(z)|=\frac{1}{1+|y|}$, so $k_{a,b}(z)=y$.
+(2) For $z\in\Ioo ab$ we have $s:=s(z)\in(-1,1)$. Put $y=\frac{s}{1-|s|}$.
+Then $1+|y|=\frac{1}{1-|s|}$, so $\frac{y}{1+|y|}=s$, hence
+$\theta(y)=\frac{1+s}{2}=\frac{z-a}{b-a}$ and $h_{a,b}(y)=z$.
+(3) $s$ is continuous, and $1-|s(z)|>0$ on $\Ioo ab$, so the quotient is
+continuous there (\texttt{ContinuousOn.div}).
+\end{proof}
+
+\begin{lemma}[Images of open sets]
+\label{lem:theta-open}
+\lean{FHW.isOpen_image_squeeze_pi}
+\leanok
+\uses{def:theta}
+Let $a<b$, let $\iota$ be a finite type, and let
+$H\colon\R^\iota\to\R^\iota$ be $H(x)_j=h_{a,b}(x_j)$. For every open
+$W\subseteq\R^\iota$: $H(W)$ is open, $H(W)\subseteq\Ioo ab^\iota$, and
+$W=\{x : H(x)\in H(W)\}$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:theta, lem:theta-inv}
+$H(W)\subseteq\Ioo ab^\iota$ by Lemma~\ref{lem:theta}(3). Let
+$K(z)_j=k_{a,b}(z_j)$. By Lemma~\ref{lem:theta-inv}(1) and (2),
+\[
+  H(W)=\Ioo ab^\iota\cap\{z : K(z)\in W\}.
+\]
+Indeed, if $z=H(x)$ with $x\in W$, then $z\in\Ioo ab^\iota$ and
+$K(z)=x\in W$; conversely, if $z\in\Ioo ab^\iota$ and $K(z)\in W$, then
+$z=H(K(z))\in H(W)$.
+$\Ioo ab^\iota$ (\texttt{Set.pi univ fun \_ => Ioo a b}) is open (finite
+product, \texttt{isOpen\_set\_pi}), and $K$ is continuous on it by
+Lemma~\ref{lem:theta-inv}(3) applied coordinatewise
+(\texttt{continuousOn\_pi}). So
+$H(W)$ is open (\texttt{ContinuousOn.isOpen\_inter\_preimage}). Finally
+$H$ is injective because $K\circ H=\mathrm{id}$, which gives
+$W=\{x : H(x)\in H(W)\}$.
+\end{proof}

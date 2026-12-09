@@ -1,0 +1,80 @@
+% Lean module FHW.Topology.KuratowskiUlam -- file FHW/Topology/KuratowskiUlam.lean
+
+%======================================================================
+\chapter{Baire category and a Kuratowski--Ulam lemma}
+\label{chap:ku}
+%======================================================================
+
+\leanmodule{FHW.Topology.KuratowskiUlam}{Mathlib only}
+
+This chapter is pure topology. Throughout, $\alpha$ is a finite type, and
+fibres $A_x$ are as in the conventions of the introduction.
+
+\begin{lemma}[Closed sets with empty interior]
+\label{lem:ku-closed}
+\lean{FHW.isNowhereDense_setOf_forall_mem_Ioo}
+Let $F\subseteq\R^{\texttt{Option}\,\alpha}$ be closed with empty interior,
+and $q<q'$. Then
+$E=\{x\in\R^\alpha : \forall t\in\Ioo q{q'},\ \snoc(x,t)\in F\}$ is closed
+and nowhere dense.
+\end{lemma}
+
+\begin{proof}
+$E=\bigcap_{t\in\Ioo q{q'}}\{x : \snoc(x,t)\in F\}$ is an intersection of
+preimages of $F$ under continuous maps, hence closed. Suppose $O\subseteq E$
+is open and nonempty. Then
+$O'=\{w : w\circ\texttt{some}\in O,\ q<w_\star<q'\}$ is open and nonempty, and
+$O'\subseteq F$ because $w=\snoc(w\circ\texttt{some},w_\star)$. This
+contradicts $\mathrm{int}\,F=\emptyset$. So $E$ is closed with empty
+interior, hence nowhere dense (\texttt{IsClosed.isNowhereDense\_iff}).
+\end{proof}
+
+\begin{lemma}[Kuratowski--Ulam for $F_\sigma$ sets; {\cite[Fact~2.1]{FHW}}]
+\label{lem:ku}
+\lean{FHW.isMeagre_setOf_interior_fibre_nonempty}
+Let $A=\bigcup_{n\in\N}F_n\subseteq\R^{\texttt{Option}\,\alpha}$ with each
+$F_n$ closed, and suppose $A$ has empty interior. Then
+$M=\{x\in\R^\alpha : \mathrm{int}\,A_x\ne\emptyset\}$ is meagre
+(\texttt{IsMeagre}).
+\end{lemma}
+
+\begin{proof}
+\uses{lem:ku-closed}
+Each $F_n\subseteq A$ has empty interior. Let $x\in M$. The fibres
+$(F_n)_x$ are closed (preimages under $t\mapsto\snoc(x,t)$) and cover $A_x$.
+By the Baire category theorem in $\R$, the sets $\R\setminus\mathrm{int}A_x$
+and $(F_n)_x$ are closed and cover $\R$, so the union of their interiors is
+dense (\texttt{dense\_iUnion\_interior\_of\_closed}). It meets the nonempty
+open set $\mathrm{int}\,A_x$, which is disjoint from the interior of
+$\R\setminus\mathrm{int}\,A_x$; so some $(F_n)_x$ has nonempty interior,
+and contains $\Ioo q{q'}$ for some rationals $q<q'$. Hence
+\[
+  M\subseteq\bigcup_{n\in\N}\ \bigcup_{q<q'\in\mathbb Q}
+  \{x : \forall t\in\Ioo q{q'},\ \snoc(x,t)\in F_n\},
+\]
+a countable union of nowhere dense sets (Lemma~\ref{lem:ku-closed}). So
+$M$ is meagre. In Lean: \texttt{IsNowhereDense.isMeagre},
+\texttt{isMeagre\_iUnion}, \texttt{IsMeagre.mono}.
+\end{proof}
+
+\begin{lemma}[Baire category in an open set]
+\label{lem:baire-open}
+\lean{FHW.exists_mem_iInter_not_mem_of_isMeagre}
+Let $V\subseteq\R^\alpha$ be open and nonempty, $(O_j)_{j\in J}$ a countable
+family of open sets with $V\subseteq\overline{O_j}$ for all $j$, and
+$M\subseteq\R^\alpha$ meagre. Then some $x\in V$ lies in every $O_j$ and not
+in $M$.
+\end{lemma}
+
+\begin{proof}
+Let $G_j=O_j\cup(\R^\alpha\setminus\overline V)$. It is open, and dense: a
+nonempty open set $W$ either meets $V$, and then $W\cap V\subseteq
+\overline{O_j}$ meets $O_j$, or is disjoint from $V$, and then from
+$\overline V$, so $W\subseteq G_j$. Dense open sets and the complement of
+$M$ belong to the residual filter (\texttt{residual\_of\_dense\_open},
+\texttt{IsMeagre}), which is closed under countable intersections
+(\texttt{countable\_iInter\_mem}). So
+$(\R^\alpha\setminus M)\cap\bigcap_jG_j$ is residual, hence dense
+(\texttt{dense\_of\_mem\_residual}; $\R^\alpha$ is a Baire space), and meets
+$V$ in a point $x$. As $x\in V\subseteq\overline V$, $x\in O_j$ for all $j$.
+\end{proof}

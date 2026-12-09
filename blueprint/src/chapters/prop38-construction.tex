@@ -1,0 +1,326 @@
+% Lean module FHW.Prop38.Construction -- file FHW/Prop38/Construction.lean
+
+%======================================================================
+\chapter{The construction}
+\label{chap:construction}
+%======================================================================
+
+\leanmodule{FHW.Prop38.Construction}{FHW.Prop38.Decoding, FHW.Prop38.Density}
+
+Throughout this chapter we assume $\mathrm{Hyp}$ and fix a finite type
+$\iota$. \emph{Targets} are tuples $t\in\R^\iota$ with $t_i\in D$ for all
+$i$.
+
+\begin{definition}[States]
+\label{def:state}
+\lean{FHW.State}
+\leanok
+A \emph{state} is a tuple $s=(d,y,\alpha,\beta,\kappa,\mu)$ with
+$d,y\in\R$ and $\alpha,\beta,\kappa,\mu\in\R^\iota$. We write
+$s'=(d',y',\alpha',\beta',\kappa',\mu')$ for a second state, and
+$s_n=(d_n,y_n,\alpha_n,\beta_n,\kappa_n,\mu_n)$ for a sequence of states,
+with coordinates $\alpha_{n,i}$ and so on.
+\end{definition}
+
+\begin{definition}[Good states]
+\label{def:good}
+\lean{FHW.Hyp.Good}
+\leanok
+\uses{def:state, def:initseg, def:hyp}
+For $t\in\R^\iota$ (in the applications a target) and a state $s$,
+$\Good(t,s)$ means:
+\begin{enumerate}
+  \item[(G1)] $d\in D\cap U$, and $t_i\preceq d$ for every $i\in\iota$;
+  \item[(G2)] $d<y$, $\Ioo dy\subseteq U$, and no element of $\seg d$ lies
+        in $\Ioo dy$;
+  \item[(G3)] for every $i$: $\alpha_i\preceq d$, $\beta_i\preceq d$,
+        $\alpha_i,\beta_i\in U$, $\alpha_i<\beta_i$, and no element of
+        $\seg d$ lies in $\Ioo{\alpha_i}{\beta_i}$;
+  \item[(G4)] for every $i$: $\alpha_i\le\kappa_i<\mu_i\le\beta_i$, and
+        $g(c,\alpha_i,\beta_i,d)=t_i$ for every $c\in\Ioo{\kappa_i}{\mu_i}$.
+\end{enumerate}
+Here $\Ioo dy$ is the current interval for the stage real, and
+$\Ioo{\kappa_i}{\mu_i}$ the current interval for the $i$-th coding real.
+\end{definition}
+
+\begin{definition}[Successor states]
+\label{def:next}
+\lean{FHW.Hyp.Next}
+\leanok
+\uses{def:state, def:leftapprox}
+For states $s,s'$, $\Next(s,s')$ means:
+\begin{enumerate}
+  \item[(N1)] $d\prec d'$;
+  \item[(N2)] $d<d'$ and $y'<y$;
+  \item[(N3)] for every $c\in\Ioo{d'}{y'}$ and every $e$ with $d\prec e$ and
+        $e\prec d'$, we have $e\notin\LA(c)$;
+  \item[(N4)] for every $i$: $\kappa_i<\alpha'_i$ and $\beta'_i<\mu_i$.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[Initial state]
+\label{lem:init}
+\lean{FHW.Hyp.exists_good}
+\leanok
+\uses{def:good}
+For every target $t$ there is a state $s$ with $\Good(t,s)$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:U-interval, lem:dense-two, lem:omega-max, lem:dense-above,
+  lem:open-right, lem:gap, lem:initseg-finite, lem:consecutive,
+  lem:coding-interval, lem:omega-basic}
+\begin{enumerate}
+  \item By Lemma~\ref{lem:U-interval}(2) pick $u<v$ with
+        $\Icc uv\subseteq U$. By Lemma~\ref{lem:dense-two} pick $x<x'$ in
+        $D\cap\Ioo uv$.
+  \item By Lemma~\ref{lem:omega-max} let $b^\ast$ be a $\preceq$-greatest
+        element of the finite set $\{x,x'\}\cup\{t_i : i\in\iota\}\subseteq D$.
+  \item By Lemma~\ref{lem:dense-above} pick $d\in D\cap\Ioo uv$ with
+        $b^\ast\prec d$. Then $d\in U$, and $x,x',t_i\preceq d$ by
+        Lemma~\ref{lem:omega-basic}(2).
+  \item By Lemma~\ref{lem:open-right} pick $t^*>d$ with
+        $\Icc d{t^*}\subseteq U$. Apply Lemma~\ref{lem:gap} to the finite set
+        $\seg d$ (Lemma~\ref{lem:initseg-finite}) and $d<t^*$ to get $y$ with
+        $d<y\le t^*$ and $\seg d\cap\Ioo dy=\emptyset$. Then
+        $\Ioo dy\subseteq\Icc d{t^*}\subseteq U$.
+  \item Apply Lemma~\ref{lem:consecutive} to $F=\seg d$ and $x<x'$ (both in
+        $\seg d$) to get $\beta^*\in\seg d$ with $x<\beta^*\le x'$ and
+        $\seg d\cap\Ioo x{\beta^*}=\emptyset$. Put $\alpha_i=x$ and
+        $\beta_i=\beta^*$ for all $i$. Both lie in $\Ioo uv\subseteq U$.
+  \item For each $i$, apply Lemma~\ref{lem:coding-interval} to $a=\alpha_i$,
+        $b=\beta_i$, $d$ and $e=t_i\preceq d$ to get $\kappa_i<\mu_i$.
+\end{enumerate}
+Then (G1) holds by step 3, (G2) by step 4, (G3) by step 5 and (G4) by step 6.
+\end{proof}
+
+\begin{lemma}[Key lemma: one new left approximation]
+\label{lem:key}
+\lean{FHW.not_mem_leftApprox_of_isMin}
+\leanok
+\uses{def:leftapprox}
+Let $d,w\in\R$, and let $d'\in D\cap\Ioo dw$ satisfy $d'\preceq e$ for
+every $e\in D\cap\Ioo dw$, and let $y'\le w$. Then for every
+$c\in\Ioo{d'}{y'}$ and every $e$ with $d\prec e\prec d'$, we have
+$e\notin\LA(c)$. (This uses only that $\prec$ is an $\omega$-order on $D$.)
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:omega-basic, lem:leftapprox-not}
+We have $e\in D$ by (O1). If $e\in\Ioo dw$ then $d'\preceq e$, which
+contradicts $e\prec d'$ by Lemma~\ref{lem:omega-basic}(4). So $e\le d$ or
+$e\ge w$. Also $e\neq d$, since $d\prec e$ and $\prec$ is irreflexive
+(Lemma~\ref{lem:omega-basic}(2)).
+\begin{itemize}
+  \item If $e<d$: since $d<d'<c$ we have $e<d<c$ and $d\prec e$, so
+        $e\notin\LA(c)$ by Lemma~\ref{lem:leftapprox-not}(1).
+  \item If $e\ge w$: then $c<y'\le w\le e$, so $e\notin\LA(c)$ by
+        Lemma~\ref{lem:leftapprox-not}(2).
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Successor state]
+\label{lem:step}
+\lean{FHW.Hyp.exists_good_next}
+\leanok
+\uses{def:good, def:next}
+Let $t\in\R^\iota$, let $t'$ be a target, and let $s$ be a state with
+$\Good(t,s)$. Then there is a state $s'$ with $\Good(t',s')$ and
+$\Next(s,s')$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:U-interval, lem:dense-two, lem:omega-max, lem:gap,
+  lem:initseg-finite, lem:dense-min, lem:omega-basic, lem:consecutive,
+  lem:coding-interval, lem:key}
+Write $s=(d,y,\alpha,\beta,\kappa,\mu)$.
+\begin{enumerate}
+  \item For each $i$: $\kappa_i,\mu_i\in\Icc{\alpha_i}{\beta_i}$ by (G4),
+        and $\Icc{\alpha_i}{\beta_i}\subseteq U$ by (G3) and
+        Lemma~\ref{lem:U-interval}(1). So $\Ioo{\kappa_i}{\mu_i}\subseteq U$,
+        and Lemma~\ref{lem:dense-two} gives $x_i<x'_i$ in
+        $D\cap\Ioo{\kappa_i}{\mu_i}$.
+  \item By Lemma~\ref{lem:omega-max} let $b^\ast$ be a $\preceq$-greatest
+        element of the finite nonempty set
+        $\{d\}\cup\{t'_i,x_i,x'_i : i\in\iota\}\subseteq D$.
+  \item Apply Lemma~\ref{lem:gap} to the finite set $\seg{b^\ast}$
+        (Lemma~\ref{lem:initseg-finite}) and $d<y$ to get $w$ with
+        $d<w\le y$ and $\seg{b^\ast}\cap\Ioo dw=\emptyset$.
+  \item $\Ioo dw\subseteq\Ioo dy\subseteq U$ by (G2). By
+        Lemma~\ref{lem:dense-min} let $d'\in D\cap\Ioo dw$ be such that
+        $d'\preceq e$ for all $e\in D\cap\Ioo dw$. By step 3,
+        $d'\notin\seg{b^\ast}$, so Lemma~\ref{lem:omega-basic}(3) gives
+        $b^\ast\prec d'$.
+        Hence $d\prec d'$, $t'_i\prec d'$, $x_i\prec d'$ and $x'_i\prec d'$
+        for all $i$ (Lemma~\ref{lem:omega-basic}(2)).
+  \item Apply Lemma~\ref{lem:gap} to the finite set $\seg{d'}$ and $d'<w$ to
+        get $z$ with $d'<z\le w$ and $\seg{d'}\cap\Ioo{d'}z=\emptyset$. Put
+        $y'=(d'+z)/2$, so that $d'<y'<z\le w\le y$.
+  \item For each $i$, apply Lemma~\ref{lem:consecutive} to $F=\seg{d'}$ and
+        $x_i<x'_i$ (both in $\seg{d'}$) to get $\beta'_i\in\seg{d'}$ with
+        $x_i<\beta'_i\le x'_i$ and $\seg{d'}\cap\Ioo{x_i}{\beta'_i}=\emptyset$.
+        Put $\alpha'_i=x_i$.
+  \item For each $i$: $\alpha'_i,\beta'_i\in\Icc{x_i}{x'_i}
+        \subseteq\Ioo{\kappa_i}{\mu_i}\subseteq U$. Apply
+        Lemma~\ref{lem:coding-interval} to $a=\alpha'_i$, $b=\beta'_i$, $d'$
+        and $e=t'_i\preceq d'$ to get $\kappa'_i<\mu'_i$ with
+        $\alpha'_i\le\kappa'_i$, $\mu'_i\le\beta'_i$ and
+        $g(c,\alpha'_i,\beta'_i,d')=t'_i$ on $\Ioo{\kappa'_i}{\mu'_i}$.
+\end{enumerate}
+Let $s'=(d',y',\alpha',\beta',\kappa',\mu')$. We check $\Good(t',s')$:
+\begin{itemize}
+  \item (G1) $d'\in D$ and $d'\in\Ioo dw\subseteq U$; $t'_i\preceq d'$ by
+        step 4.
+  \item (G2) $d'<y'$. Since $d<d'$ and $y'<y$, we have
+        $\Ioo{d'}{y'}\subseteq\Ioo dy\subseteq U$. Since $y'<z$,
+        $\Ioo{d'}{y'}\subseteq\Ioo{d'}z$ contains no element of $\seg{d'}$.
+  \item (G3) by steps 4, 6 and 7 ($x_i\preceq d'$ and $\beta'_i\in\seg{d'}$).
+  \item (G4) by step 7.
+\end{itemize}
+We check $\Next(s,s')$:
+\begin{itemize}
+  \item (N1) is step 4.
+  \item (N2) $d<d'$ because $d'\in\Ioo dw$, and $y'<z\le w\le y$.
+  \item (N3) is Lemma~\ref{lem:key} applied to $d$, $w$, $d'$ and $y'$, using
+        step 4 and $y'\le w$.
+  \item (N4) $\kappa_i<x_i=\alpha'_i$ and $\beta'_i\le x'_i<\mu_i$, because
+        $x_i,x'_i\in\Ioo{\kappa_i}{\mu_i}$.
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Sequence of states]
+\label{lem:seq}
+\lean{FHW.Hyp.exists_good_seq}
+\leanok
+\uses{def:good, def:next}
+Let $(a_n)_{n\in\N}$ be a sequence of targets. Then there is a sequence of
+states $(s_n)$ with $\Good(a_n,s_n)$ and $\Next(s_n,s_{n+1})$ for all $n$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:init, lem:step}
+By recursion with choice. Define $\sigma(n)\in\{s : \Good(a_n,s)\}$ by
+taking $\sigma(0)$ from Lemma~\ref{lem:init}, and $\sigma(n+1)$ from
+Lemma~\ref{lem:step} applied to $a_n$, $a_{n+1}$ and $\sigma(n)$, choosing
+it so that $\Next(\sigma(n),\sigma(n+1))$ also holds. In Lean: \texttt{Nat.rec}
+on the subtype, with \texttt{Classical.choose}.
+\end{proof}
+
+\begin{lemma}[Limit points]
+\label{lem:limits}
+\lean{FHW.Hyp.exists_limits}
+\leanok
+\uses{def:good, def:next}
+Let $(s_n)$ be as in Lemma~\ref{lem:seq} (only the properties (G1)--(G4)
+and (N1)--(N4) of the $s_n$ are used, not $\mathrm{Hyp}$). Then there are
+$\gamma\in\R$ and
+$c\in\R^\iota$ such that for all $n$ and all $i$:
+\[
+  d_n<\gamma<y_n\qquad\text{and}\qquad\kappa_{n,i}<c_i<\mu_{n,i}.
+\]
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:nested}
+By (N2), $(d_n)$ is strictly increasing and $(y_n)$ strictly decreasing, and
+$d_n<y_n$ by (G2). Lemma~\ref{lem:nested} gives $\gamma$.
+
+Fix $i$. By (N4) and (G4) for $s_{n+1}$,
+$\kappa_{n,i}<\alpha_{n+1,i}\le\kappa_{n+1,i}$ and
+$\mu_{n+1,i}\le\beta_{n+1,i}<\mu_{n,i}$. So $(\kappa_{n,i})_n$ is strictly
+increasing, $(\mu_{n,i})_n$ strictly decreasing, and
+$\kappa_{n,i}<\mu_{n,i}$ by (G4). Lemma~\ref{lem:nested} gives $c_i$.
+\end{proof}
+
+\begin{lemma}[The stages are the left approximations]
+\label{lem:stages}
+\lean{FHW.Hyp.leftApprox_eq_range}
+\leanok
+\uses{def:good, def:next, def:leftapprox}
+Let $(s_n)$ be as in Lemma~\ref{lem:seq} and $\gamma$ as in
+Lemma~\ref{lem:limits}. Then for every $e$:
+\[
+  \big(e\in\LA(\gamma)\wedge d_0\preceq e\big)\iff\exists n,\ e=d_n.
+\]
+In Lean this is the equality of sets
+$\{e : e\in\LA(\gamma)\wedge d_0\preceq e\}=\{d_n : n\in\N\}$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:leftapprox-gap, lem:omega-mono, lem:omega-bracket}
+By (N1), $d_n\prec d_{n+1}$ for all $n$.
+
+($\Leftarrow$) $d_n\in D$ by (G1), $\gamma\in\Ioo{d_n}{y_n}$, and no element
+of $\seg{d_n}$ lies in $\Ioo{d_n}{y_n}$ by (G2). So $d_n\in\LA(\gamma)$ by
+Lemma~\ref{lem:leftapprox-gap}. Also $d_0\preceq d_n$ by
+Lemma~\ref{lem:omega-mono}(1).
+
+($\Rightarrow$) If $e=d_0$ we are done. Otherwise $d_0\prec e$, and
+Lemma~\ref{lem:omega-bracket} gives $n$ with $d_n\prec e\preceq d_{n+1}$. If
+$e\prec d_{n+1}$, then (N3) for the pair $(s_n,s_{n+1})$, applied to
+$c=\gamma\in\Ioo{d_{n+1}}{y_{n+1}}$, gives $e\notin\LA(\gamma)$, a
+contradiction. Hence $e=d_{n+1}$.
+\end{proof}
+
+\begin{lemma}[Decoding at the stages]
+\label{lem:decode-stages}
+\lean{FHW.Hyp.decodes_stage}
+\leanok
+\uses{def:good, def:decodes}
+Let $(s_n)$ be as in Lemma~\ref{lem:seq} and $c$ as in
+Lemma~\ref{lem:limits}. Then $\Dec(c_i,d_n,a_{n,i})$ for all $n$ and $i$.
+(Only the properties (G1)--(G4) of the $s_n$ are used, not $\mathrm{Hyp}$.)
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:nbr-gap}
+By (G4), $\Ioo{\kappa_{n,i}}{\mu_{n,i}}\subseteq\Ioo{\alpha_{n,i}}{\beta_{n,i}}$,
+so $\alpha_{n,i}<c_i<\beta_{n,i}$. By (G1) and (G3), $d_n\in D$,
+$\alpha_{n,i},\beta_{n,i}\preceq d_n$, and no element of $\seg{d_n}$ lies in
+$\Ioo{\alpha_{n,i}}{\beta_{n,i}}$. Lemma~\ref{lem:nbr-gap} gives
+$\LN(c_i,d_n,\alpha_{n,i})$ and $\RN(c_i,d_n,\beta_{n,i})$. Finally
+$g(c_i,\alpha_{n,i},\beta_{n,i},d_n)=a_{n,i}$ by (G4), since
+$c_i\in\Ioo{\kappa_{n,i}}{\mu_{n,i}}$.
+\end{proof}
+
+\begin{theorem}[Coding]
+\label{thm:coding}
+\lean{FHW.Hyp.exists_codedSet_eq}
+\leanok
+\uses{def:coded, def:hyp}
+Let $A\subseteq\R^\iota$ be nonempty with $A\subseteq D^\iota$. Then
+there are $\delta,\gamma\in\R$ and $c\in\R^\iota$ with
+$\Y_\iota(\delta,\gamma,c)=A$.
+\end{theorem}
+
+\begin{proof}
+\leanok
+\uses{lem:omega-countable, lem:seq, lem:limits, lem:stages,
+  lem:decode-stages, lem:decodes-unique}
+$D$ is countable (Lemma~\ref{lem:omega-countable}), so
+$\{x\in\R^\iota : \forall i,\ x_i\in D\}$ is countable
+(\texttt{Set.countable\_pi}), and so is $A$. Since $A$ is nonempty there is
+$a\colon\N\to\R^\iota$ with $A=\{a_n : n\in\N\}$
+(\texttt{Set.Countable.exists\_eq\_range}). Each $a_n$ is a target.
+
+Take $(s_n)$ from Lemma~\ref{lem:seq}, $\gamma$ and $c$ from
+Lemma~\ref{lem:limits}, and $\delta:=d_0$. For $x\in\R^\iota$:
+\begin{align*}
+  x\in\Y_\iota(d_0,\gamma,c)
+  &\iff\exists e\ \big(e\in\LA(\gamma)\wedge d_0\preceq e\wedge
+        \forall i\ \Dec(c_i,e,x_i)\big)\\
+  &\iff\exists n\ \forall i\ \Dec(c_i,d_n,x_i)\\
+  &\iff\exists n\ \forall i\ x_i=a_{n,i}\\
+  &\iff x\in A.
+\end{align*}
+The second equivalence is Lemma~\ref{lem:stages}. The third holds because
+$\Dec(c_i,d_n,a_{n,i})$ (Lemma~\ref{lem:decode-stages}) and decoding is
+functional (Lemma~\ref{lem:decodes-unique}).
+\end{proof}

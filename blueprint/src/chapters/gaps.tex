@@ -1,0 +1,124 @@
+% Lean module FHW.Analysis.Gaps -- file FHW/Analysis/Gaps.lean
+
+%======================================================================
+\chapter{Separated sets, gaps and endpoints}
+\label{chap:gaps}
+%======================================================================
+
+\leanmodule{FHW.Analysis.Gaps}{Mathlib only}
+
+Pure real analysis on subsets of $\R$, used for the one-dimensional case of
+the Strong Baire Category Theorem (Chapter~\ref{chap:sbct-one}).
+
+\begin{lemma}[Separated sets are finite]
+\label{lem:sep-finite}
+\lean{FHW.finite_of_separated}
+Let $S\subseteq\Icc mM$ and $\delta>0$ be such that $\delta\le|x-y|$ for all
+distinct $x,y\in S$. Then $S$ is finite.
+\end{lemma}
+
+\begin{proof}
+Let $\varphi(x)=\lfloor (x-m)/\delta\rfloor$ (\texttt{Nat.floor}). For
+$x\in S$, $\varphi(x)\le\lfloor(M-m)/\delta\rfloor$. If $\varphi(x)=\varphi(y)$
+then $|(x-m)/\delta-(y-m)/\delta|<1$, so $|x-y|<\delta$ and $x=y$. So
+$\varphi$ is injective on $S$ with values in a finite set, and $S$ is finite
+(\texttt{Set.Finite.of\_finite\_image}).
+\end{proof}
+
+\begin{lemma}[A gap between two points]
+\label{lem:gap-between}
+\lean{FHW.exists_gap_between}
+Let $C\subseteq\R$ be closed, $x,y\in C$ and $z\notin C$ with $x<z<y$. Let
+$a=\sup(C\cap\Icc xz)$ and $b=\inf(C\cap\Icc zy)$. Then $a,b\in C$,
+$x\le a<z<b\le y$ and $C\cap\Ioo ab=\emptyset$.
+\end{lemma}
+
+\begin{proof}
+$C\cap\Icc xz$ is compact and contains $x$, so it contains its supremum
+$a$ (by \texttt{IsCompact.sSup\_mem}). Then $x\le a\le z$, and $a\ne z$
+because $z\notin C$.
+Symmetrically $b\in C$ and $z<b\le y$. If $c\in C\cap\Ioo ab$: if $c<z$ then
+$c\in C\cap\Icc xz$ and $c\le a$; if $c>z$ then $c\ge b$; and $c\ne z$. Each
+case is a contradiction.
+\end{proof}
+
+\begin{definition}[Gap lengths]
+\label{def:gap-lengths}
+\lean{FHW.gapLengths}
+For $C\subseteq\R$ let
+$\Lambda(C)=\{\ell>0 : \exists a\in C,\ a+\ell\in C,\
+C\cap\Ioo a{a+\ell}=\emptyset\}$, the set of lengths of bounded
+complementary intervals of $C$.
+\end{definition}
+
+\begin{definition}[Endpoints]
+\label{def:endpoints}
+\lean{FHW.endpoints}
+For $K\subseteq\R$ and $\delta>0$ let $E_\delta(K)$ be the set of $e\in K$
+such that $K\cap\Ioo e{e+\delta}=\emptyset$ or
+$K\cap\Ioo{e-\delta}e=\emptyset$. If $\delta'\le\delta$ then
+$E_\delta(K)\subseteq E_{\delta'}(K)$.
+\end{definition}
+
+\begin{lemma}[Endpoint sets are finite]
+\label{lem:endpoints-finite}
+\lean{FHW.endpoints_finite}
+\uses{def:endpoints}
+If $K\subseteq\R$ is bounded and $\delta>0$, then $E_\delta(K)$ is finite.
+\end{lemma}
+
+\begin{proof}
+\uses{lem:sep-finite}
+Let $R$ be the set of $e\in K$ with $K\cap\Ioo e{e+\delta}=\emptyset$. If
+$e<e'$ are in $R$, then $e'\in K$ is not in $\Ioo e{e+\delta}$, so
+$e'\ge e+\delta$. So $R$ is bounded and $\delta$-separated, hence finite
+(Lemma~\ref{lem:sep-finite}). The same holds for the set of $e\in K$ with
+$K\cap\Ioo{e-\delta}e=\emptyset$, and $E_\delta(K)$ is their union.
+\end{proof}
+
+\begin{lemma}[Endpoints form nets]
+\label{lem:endpoint-net}
+\lean{FHW.exists_endpoints_dense}
+\uses{def:endpoints}
+Let $K\subseteq\R$ be compact and nowhere dense and $\varepsilon>0$. Then
+there is $\delta\in(0,1]$ such that every $x\in K$ satisfies
+$|x-e|<\varepsilon$ for some $e\in E_\delta(K)$.
+\end{lemma}
+
+\begin{proof}
+For each $x\in K$ we find $\delta_x>0$ and $e_x\in E_{\delta_x}(K)$ with
+$|x-e_x|<\varepsilon/2$. Since $K$ is closed and nowhere dense, it has empty
+interior, so there is $z\in\Ioo{x-\varepsilon/2}{x+\varepsilon/2}\setminus K$.
+\begin{itemize}
+  \item If $z>x$, let $a=\max(K\cap\Icc xz)$ (compact, contains $x$). Then
+        $x\le a<z$ and $K\cap\Ioo az=\emptyset$, so with $\delta_x=z-a$ we
+        have $a\in E_{\delta_x}(K)$; put $e_x=a$.
+  \item If $z<x$, let $b=\min(K\cap\Icc zx)$. Then $z<b\le x$ and
+        $K\cap\Ioo zb=\emptyset$; put $\delta_x=b-z$ and $e_x=b$.
+\end{itemize}
+In both cases $|x-e_x|\le|x-z|<\varepsilon/2$. The intervals
+$\Ioo{x-\varepsilon/2}{x+\varepsilon/2}$, $x\in K$, cover the compact set $K$;
+take a finite subcover indexed by $x_1,\dots,x_N$
+(\texttt{IsCompact.elim\_finite\_subcover}) and let
+$\delta=\min(1,\delta_{x_1},\dots,\delta_{x_N})$. Then $\delta\in(0,1]$ and
+$e_{x_i}\in E_\delta(K)$ for all $i$. Every $y\in K$ lies within
+$\varepsilon/2$ of some $x_i$, hence within $\varepsilon$ of $e_{x_i}$.
+\end{proof}
+
+\begin{lemma}[A dense member]
+\label{lem:dense-member}
+\lean{FHW.exists_dense_member}
+Let $(A_t)_{t>0}$ be subsets of $\R$ with $A_t\subseteq A_{t'}$ whenever
+$0<t\le t'$, and let $u<v$ be such that
+$\bigcup A$ meets every $\Ioo ab\subseteq\Ioo uv$ with $a<b$. Then for every
+$\varepsilon>0$ there is $t>0$ such that every $x\in\Ioo uv$ satisfies
+$|x-a|<\varepsilon$ for some $a\in A_t$.
+\end{lemma}
+
+\begin{proof}
+Choose $N\ge1$ with $h:=(v-u)/N<\varepsilon$. For $k<N$ the interval
+$I_k=\Ioo{u+kh}{u+(k+1)h}$ contains some $a_k\in A_{t_k}$. Let
+$t=\max_kt_k$; as $A$ is increasing, all $a_k\in A_t$. For $x\in\Ioo uv$ let
+$k=\lfloor(x-u)/h\rfloor<N$; then $x$ and $a_k$ lie in
+$[u+kh,u+(k+1)h]$ and $a_k$ in the open interval, so $|x-a_k|<h<\varepsilon$.
+\end{proof}

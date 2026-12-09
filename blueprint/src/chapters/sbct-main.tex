@@ -1,0 +1,171 @@
+% Lean module FHW.SBCT.Main -- file FHW/SBCT/Main.lean
+
+%======================================================================
+\chapter{Proof of the Strong Baire Category Theorem}
+\label{chap:sbct-proof}
+%======================================================================
+
+\leanmodule{FHW.SBCT.Main}{FHW.DSigma.Basic, FHW.SBCT.OneDim, FHW.Topology.KuratowskiUlam}
+
+Throughout, $\cS$ expands $(\R,<,+)$ and $\mathrm{NoDense}(\cS)$ holds. For
+a finite type $\alpha$ let $P(\alpha)$ be the statement: every $D_\Sigma$
+set $A\subseteq\R^\alpha$ has nonempty interior or is nowhere dense.
+
+\begin{theorem}[Dimension one; {\cite[Corollary~3.6]{FHW}}]
+\label{thm:sbct-one}
+\lean{FHW.DefStructure.isNowhereDense_of_isDSigmaReal,
+  FHW.DefStructure.interior_nonempty_of_isDSigmaReal}
+\uses{def:dsigma-real, def:add, def:no-dense}
+Assume that $\cS$ expands $(\R,<,+)$ and $\mathrm{NoDense}(\cS)$, and let
+$E\subseteq\R$ be $D_\Sigma$.
+\begin{enumerate}
+  \item If $E$ has empty interior, then $E$ is nowhere dense.
+  \item If $\Ioo ab\subseteq\overline E$ for some $a<b$, then $E$ has
+        nonempty interior.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\uses{lem:two-param-nd}
+(1) Let $X$ witness that $E$ is $D_\Sigma$. Each $X_{r,s}\subseteq E$ is
+compact, hence closed, with empty interior, hence nowhere dense
+(\texttt{IsClosed.isNowhereDense\_iff}). By Lemma~\ref{lem:two-param-nd},
+$E=\bigcup X$ is nowhere dense. (2) Otherwise, by (1), $E$ is nowhere dense,
+but $\Ioo ab\subseteq\mathrm{int}\,\overline E$.
+\end{proof}
+
+\begin{lemma}[No coordinates]
+\label{lem:sbct-empty}
+\lean{FHW.DefStructure.sbct_of_isEmpty}
+\uses{def:dsigma}
+If $\alpha$ is empty, then every $A\subseteq\R^\alpha$ has nonempty interior or
+is nowhere dense; in particular $P(\alpha)$ holds.
+\end{lemma}
+
+\begin{proof}
+$\R^\alpha$ has exactly one point, and every subset is open. If
+$A=\emptyset$ it is nowhere dense; otherwise $A=\R^\alpha$ is open and
+nonempty.
+\end{proof}
+
+\begin{lemma}[From the first clause to the second]
+\label{lem:sbct-dense-of}
+\lean{FHW.DefStructure.subset_closure_interior_of_sbct}
+\uses{def:dsigma, def:add}
+Let $\alpha$ be finite and assume $P(\alpha)$. If $A\subseteq\R^\alpha$ is
+$D_\Sigma$, $W\subseteq\R^\alpha$ is open and $W\subseteq\overline A$, then
+$W\subseteq\overline{\mathrm{int}\,A}$.
+\end{lemma}
+
+\begin{proof}
+\uses{lem:open-pi, lem:dsigma-box}
+Let $x\in W$ and let $N$ be an open neighbourhood of $x$. By
+Lemma~\ref{lem:open-pi} there is a box $Q=Q(a,b)\ni x$ with $a_i<b_i$ and
+$Q\subseteq W\cap N$. $A\cap Q$ is $D_\Sigma$ (Lemma~\ref{lem:dsigma-box}).
+Since $Q$ is open and $Q\subseteq\overline A$, we have
+$Q\subseteq\overline{A\cap Q}$ (\texttt{IsOpen.closure\_inter}), so
+$A\cap Q$ is not nowhere dense. By $P(\alpha)$ it has a nonempty interior,
+which is contained in $\mathrm{int}\,A\cap N$. So every neighbourhood of $x$
+meets $\mathrm{int}\,A$, i.e.\ $x\in\overline{\mathrm{int}\,A}$.
+\end{proof}
+
+\begin{lemma}[The induction step]
+\label{lem:sbct-step}
+\lean{FHW.DefStructure.sbct_option}
+\uses{def:dsigma, def:add, def:no-dense}
+Let $\alpha$ be finite. Then $P(\alpha)$ implies
+$P(\texttt{Option}\,\alpha)$.
+\end{lemma}
+
+\begin{proof}
+\uses{lem:box-closure, lem:dsigma-box, lem:dsigma-proj, lem:dsigma-fibre,
+  lem:dsigma-fsigma, lem:sbct-dense-of, thm:sbct-one, lem:ku,
+  lem:baire-open, lem:dense-closure}
+Let $A\subseteq\R^{\texttt{Option}\,\alpha}$ be $D_\Sigma$ and not nowhere
+dense. We show that $A$ has nonempty interior.
+\begin{enumerate}
+  \item \emph{A box.} By Lemma~\ref{lem:box-closure} there is a box
+        $U=Q(a,b)\subseteq\overline A$ with $a_i<b_i$. Write
+        $V=Q(a\circ\texttt{some},b\circ\texttt{some})\subseteq\R^\alpha$ and
+        $I=\Ioo{a_\star}{b_\star}$, so that $w\in U$ iff
+        $w\circ\texttt{some}\in V$ and $w_\star\in I$. Both are open and
+        nonempty. Let $A'=A\cap U$. It is $D_\Sigma$
+        (Lemma~\ref{lem:dsigma-box}) and $U\subseteq\overline{A'}$
+        (\texttt{IsOpen.closure\_inter}).
+  \item \emph{Projections over rational intervals.} Let $J$ be the countable
+        set of pairs of rationals $q<q'$ with $\Ioo q{q'}\subseteq I$. For
+        $j=(q,q')\in J$ let $U_j=\{w\in U : q<w_\star<q'\}$; it is the box
+        $Q(\snoc(a\circ\texttt{some},q),\snoc(b\circ\texttt{some},q'))$, and
+        $C_j=\pi(A\cap U_j)\subseteq V$. It is $D_\Sigma$
+        (Lemmas~\ref{lem:dsigma-box} and~\ref{lem:dsigma-proj}). Moreover
+        $V\subseteq\overline{C_j}$: if $x\in V$ and $N\ni x$ is open, then
+        $\{w : w\circ\texttt{some}\in N\cap V,\ q<w_\star<q'\}$ is a nonempty
+        open subset of $U\subseteq\overline A$, so it contains some $w\in A$,
+        and $w\circ\texttt{some}\in C_j\cap N$. By
+        Lemma~\ref{lem:sbct-dense-of} (with $P(\alpha)$),
+        $V\subseteq\overline{O_j}$ where $O_j=\mathrm{int}\,C_j$.
+  \item \emph{Good fibres.} Let $x\in V$ with $x\in O_j$ for all $j\in J$.
+        For each $j=(q,q')$, $x\in C_j$ gives $t\in\Ioo q{q'}$ with
+        $\snoc(x,t)\in A\cap U_j\subseteq A'$, i.e.\
+        $t\in A'_x\cap\Ioo q{q'}$. Every nonempty open subinterval of $I$
+        contains such an interval, so $I\subseteq\overline{A'_x}$
+        (Lemma~\ref{lem:dense-closure}). $A'_x$ is
+        $D_\Sigma$ (Lemma~\ref{lem:dsigma-fibre}), so by
+        Theorem~\ref{thm:sbct-one}(2) it has nonempty interior. Hence all
+        such $x$ lie in $M=\{x : \mathrm{int}\,A'_x\ne\emptyset\}$.
+  \item \emph{Conclusion.} Suppose $A'$ has empty interior. $A'$ is a
+        countable union of closed sets (Lemma~\ref{lem:dsigma-fsigma}), so
+        $M$ is meagre by Lemma~\ref{lem:ku}. Lemma~\ref{lem:baire-open} gives
+        $x\in V$ with $x\in O_j$ for all $j$ and $x\notin M$, contradicting
+        step 3. So $A'\subseteq A$ has nonempty interior.
+\end{enumerate}
+\end{proof}
+
+\begin{theorem}[Strong Baire Category Theorem; {\cite[Theorem~4.1]{FHW}}]
+\label{thm:sbct}
+\lean{FHW.DefStructure.sbct}
+\uses{def:dsigma, def:add, def:no-dense}
+Let $\cS$ be a definability structure that expands $(\R,<,+)$ with
+$\mathrm{NoDense}(\cS)$. Let $\alpha$ be finite and let $A\subseteq\R^\alpha$
+be $D_\Sigma$. Then $A$ has nonempty interior or is nowhere dense.
+\end{theorem}
+
+\begin{proof}
+\uses{lem:sbct-empty, lem:sbct-step, lem:dsigma-equiv}
+By induction over finite types (\texttt{Finite.induction\_empty\_option}):
+$P(\texttt{PEmpty})$ is Lemma~\ref{lem:sbct-empty}, and
+$P(\alpha)\Rightarrow P(\texttt{Option}\,\alpha)$ is
+Lemma~\ref{lem:sbct-step}. For the transport along $e\colon\alpha\simeq\beta$:
+if $A\subseteq\R^\beta$ is $D_\Sigma$, then its preimage under the
+homeomorphism $x\mapsto x\circ e^{-1}$ is $D_\Sigma$
+(Lemma~\ref{lem:dsigma-equiv}), and homeomorphisms preserve nonempty
+interior and nowhere density (\texttt{Homeomorph.image\_interior},
+\texttt{Homeomorph.image\_closure}).
+\end{proof}
+
+\begin{theorem}[Density of the interior]
+\label{thm:sbct-dense}
+\lean{FHW.DefStructure.sbct_dense}
+\uses{def:dsigma, def:add, def:no-dense}
+Under the hypotheses of Theorem~\ref{thm:sbct}, if $W\subseteq\R^\alpha$ is
+open and $W\subseteq\overline A$, then $W\subseteq\overline{\mathrm{int}\,A}$.
+\end{theorem}
+
+\begin{proof}
+\uses{lem:sbct-dense-of, thm:sbct}
+Lemma~\ref{lem:sbct-dense-of}, whose hypothesis $P(\alpha)$ is
+Theorem~\ref{thm:sbct}.
+\end{proof}
+
+\begin{remark}[Relation to the proof in~\cite{FHW}]
+The proof follows~\cite[Theorem~4.1]{FHW}, with these changes. The second
+clause is derived from the first by intersecting with boxes
+(Lemma~\ref{lem:sbct-dense-of}). Of the Kuratowski--Ulam statement
+\cite[Fact~2.1]{FHW} only the direction of Lemma~\ref{lem:ku} is used, and
+it is proved from the Baire category theorem. The closure properties of
+$D_\Sigma$ sets that the proof needs (Lemmas~\ref{lem:dsigma-box}
+to~\ref{lem:dsigma-equiv}) are proved directly. The one-dimensional case
+uses only the implication ``no interior $\Rightarrow$ nowhere dense'' of
+\cite[Corollary~3.6]{FHW}, so the Lebesgue-measure statement
+\cite[Fact~3.5]{FHW} is not needed.
+\end{remark}

@@ -1,0 +1,121 @@
+% Lean module FHW.Prop38.Main -- file FHW/Prop38/Main.lean
+
+%======================================================================
+\chapter{Proof of Proposition 3.8}
+\label{chap:main}
+%======================================================================
+
+\leanmodule{FHW.Prop38.Main}{FHW.Prop38.Construction, FHW.Prop38.DecodingDef}
+
+Throughout this chapter we assume $\mathrm{Hyp}$.
+
+\begin{theorem}[Subsets of $D^n$]
+\label{thm:subsets}
+\lean{FHW.Hyp.def_of_subset_pi}
+\leanok
+\uses{def:hyp}
+Let $\iota$ be a finite type. Every $A\subseteq\R^\iota$ with
+$A\subseteq D^\iota$ belongs to $\cS_\iota$.
+\end{theorem}
+
+\begin{proof}
+\leanok
+\uses{thm:coding, lem:def-coded}
+If $A=\emptyset$, use (S1). Otherwise Theorem~\ref{thm:coding} gives
+$\delta,\gamma,c$ with $A=\Y_\iota(\delta,\gamma,c)$, which is in
+$\cS_\iota$ by
+Lemma~\ref{lem:def-coded}.
+\end{proof}
+
+\begin{lemma}[Boxes with corners in $D$]
+\label{lem:box}
+\lean{FHW.Hyp.exists_box}
+\leanok
+\uses{def:hyp}
+Let $\iota$ be a finite type, let $W\subseteq\R^\iota$ be open with
+$W\subseteq U^\iota$, and let $x\in W$. Then there are $p,q\in D^\iota$ with
+$p_j<x_j<q_j$ for all $j$, such that every $z\in\R^\iota$ with
+$p_j<z_j<q_j$ for all $j$ lies in $W$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:open-pi}
+Lemma~\ref{lem:open-pi} gives $\varepsilon>0$ such that
+$B_\varepsilon:=\{z : \forall j,\ |z_j-x_j|<\varepsilon\}\subseteq W$.
+Fix $j$. For $\tau\in\Ioo{x_j-\varepsilon}{x_j+\varepsilon}$ the tuple
+$x[j\mapsto\tau]$ (\texttt{Function.update}) lies in
+$B_\varepsilon\subseteq W\subseteq U^n$, so $\tau\in U$. Hence
+$\Ioo{x_j-\varepsilon}{x_j}$ and $\Ioo{x_j}{x_j+\varepsilon}$ are
+nonempty open intervals contained in $U$, and (H2) gives
+$p_j\in D\cap\Ioo{x_j-\varepsilon}{x_j}$ and
+$q_j\in D\cap\Ioo{x_j}{x_j+\varepsilon}$. If $p_j<z_j<q_j$ for all $j$,
+then $|z_j-x_j|<\varepsilon$ for all $j$, so $z\in B_\varepsilon\subseteq W$.
+\end{proof}
+
+\begin{theorem}[Open subsets of $U^n$]
+\label{thm:open}
+\lean{FHW.Hyp.def_of_isOpen}
+\leanok
+\uses{def:hyp}
+Let $\iota$ be a finite type. Every open $W\subseteq\R^\iota$ with
+$W\subseteq U^\iota$ belongs to $\cS_\iota$.
+\end{theorem}
+
+\begin{proof}
+\leanok
+\uses{thm:subsets, lem:box, lem:dp-exists-tuple, lem:dp-order,
+  lem:dp-finite, lem:dp-bool, lem:dp-reindex}
+For $z\in\R^{\iota\oplus\iota}$ write $z=\app(p,q)$ with
+$p,q\in\R^\iota$. Let
+\[
+  B=\{\app(p,q)\in\R^{\iota\oplus\iota} : p,q\in D^\iota\ \text{and}\
+     \forall w\in\R^\iota\,\big((\forall j\ p_j<w_j<q_j)\to w\in W\big)\}.
+\]
+$B\subseteq D^{\iota\oplus\iota}$, so $B\in\cS_{\iota\oplus\iota}$ by
+Theorem~\ref{thm:subsets}. Let
+\[
+  W'=\{w\in\R^\iota : \exists p,q\in\R^\iota\ \big(\app(p,q)\in B\wedge
+     \forall j\in\iota\ (p_j<w_j\wedge w_j<q_j)\big)\}.
+\]
+$W'$ is definable: as a predicate of
+$\app(w,\app(p,q))\in\R^{\iota\oplus(\iota\oplus\iota)}$,
+the condition $\app(p,q)\in B$ is $B$ reindexed
+(Lemma~\ref{lem:dp-reindex}), each $p_j<w_j$ and $w_j<q_j$ is an order atom
+(Lemma~\ref{lem:dp-order}), the conjunction over $j$ is
+Lemma~\ref{lem:dp-finite}, and the existential quantifier over
+$\app(p,q)\in\R^{\iota\oplus\iota}$ is Lemma~\ref{lem:dp-exists-tuple}.
+
+$W'\subseteq W$: if $\app(p,q)\in B$ and $p_j<w_j<q_j$ for all $j$, then
+$w\in W$ by definition of $B$. $W\subseteq W'$: for $w\in W$,
+Lemma~\ref{lem:box} gives $p,q$ with $\app(p,q)\in B$ and $p_j<w_j<q_j$.
+Hence $W=W'\in\cS_n$.
+\end{proof}
+
+\begin{theorem}[Proposition 3.8 of \cite{FHW}]
+\label{thm:main}
+\lean{FHW.prop_3_8}
+\leanok
+\uses{def:hyp}
+Assume $\mathrm{Hyp}$. Then for every finite type $\alpha$ (for instance
+$\alpha=\fin n$ with $n\in\N$):
+\begin{enumerate}
+  \item every $A\subseteq\R^\alpha$ with $A\subseteq D^\alpha$ belongs to
+        $\cS$;
+  \item every open $W\subseteq\R^\alpha$ with $W\subseteq U^\alpha$ belongs
+        to $\cS$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\leanok
+\uses{thm:subsets, thm:open}
+Part (1) is Theorem~\ref{thm:subsets} and part (2) is
+Theorem~\ref{thm:open}.
+\end{proof}
+
+\begin{remark}
+The interval $U$ must be nonempty, as required in (H0): for $U=\emptyset$
+the density condition and hypothesis (ii) are vacuous, so they carry no
+information about $D$.
+\end{remark}

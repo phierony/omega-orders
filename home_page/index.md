@@ -20,7 +20,12 @@ This project formalizes in Lean 4 and Mathlib:
   $\mathbb R^n$.
 * in progress: the Strong Baire Category Theorem (Theorem 4.1 of the same
   paper), with Lemmas 3.1–3.4 of Hieronymi and Walsberg on monotone families
-  of nowhere dense sets.
+  of nowhere dense sets, and the resulting dichotomy for expansions of the
+  real field: either $\mathbb Z$ is definable, or every $D_\Sigma$ set has
+  interior or is nowhere dense.
+
+The project is split into small modules, one per blueprint chapter, so that
+later work can import only the parts it needs.
 
 Useful links:
 

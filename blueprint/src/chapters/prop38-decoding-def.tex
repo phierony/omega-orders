@@ -1,0 +1,117 @@
+% Lean module FHW.Prop38.DecodingDef -- file FHW/Prop38/DecodingDef.lean
+
+%======================================================================
+\chapter{Definability of the decoding}
+\label{chap:defdecode}
+%======================================================================
+
+\leanmodule{FHW.Prop38.DecodingDef}{FHW.Definability.Toolkit, FHW.Prop38.Decoding, FHW.Prop38.Hyp}
+
+Throughout this chapter we assume $\mathrm{Hyp}$.
+
+\begin{lemma}[Neighbours are definable]
+\label{lem:def-nbr}
+\lean{FHW.Hyp.defPred_isLeftNbr, FHW.Hyp.defPred_isRightNbr}
+\leanok
+\uses{def:nbr, def:defpred, def:hyp}
+For a finite type $\alpha$ and $i,j,k\in\alpha$, the predicates
+$x\mapsto\LN(x_i,x_j,x_k)$ and $x\mapsto\RN(x_i,x_j,x_k)$ on $\R^\alpha$
+are definable.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:dp-data, lem:dp-order, lem:dp-bool, lem:dp-forall, lem:dp-reindex}
+By definition, $\LN(x_i,x_j,x_k)$ is
+\[
+  x_j\in D\ \wedge\ x_k\preceq x_j\ \wedge\ x_k<x_i\ \wedge\
+  \forall t\,\big(t\preceq x_j\to t<x_i\to t\le x_k\big).
+\]
+The first three conjuncts are definable by Lemma~\ref{lem:dp-data} and
+Lemma~\ref{lem:dp-order}. For the last one, consider on
+$\R^{\texttt{Option}\,\alpha}$ the predicate
+$P(\snoc(x,t)):\iff(t\preceq x_j\to t<x_i\to t\le x_k)$, in which $t$ is the
+coordinate $\star$ and $x_i,x_j,x_k$ are the coordinates $i,j,k$. It is definable by Lemma~\ref{lem:dp-data},
+Lemma~\ref{lem:dp-order} and Lemma~\ref{lem:dp-bool}, so
+$\forall t\,P(\snoc(x,t))$ is definable by Lemma~\ref{lem:dp-forall}.
+Combine with Lemma~\ref{lem:dp-bool}. $\RN$ is analogous.
+\end{proof}
+
+\begin{lemma}[Left approximations are definable]
+\label{lem:def-leftapprox}
+\lean{FHW.Hyp.defPred_mem_leftApprox}
+\leanok
+\uses{def:leftapprox, def:defpred, def:hyp}
+For a finite type $\alpha$ and $i,j\in\alpha$, the predicate
+$x\mapsto x_j\in\LA(x_i)$ on $\R^\alpha$ is definable.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:def-nbr}
+It is $\LN(x_i,x_j,x_j)$; apply Lemma~\ref{lem:def-nbr} with $k=j$.
+\end{proof}
+
+\begin{lemma}[Decoding is definable]
+\label{lem:def-decodes}
+\lean{FHW.Hyp.defPred_decodes}
+\leanok
+\uses{def:decodes, def:defpred, def:hyp}
+For a finite type $\alpha$ and $i,j,k\in\alpha$, the predicate
+$x\mapsto\Dec(x_i,x_j,x_k)$ on $\R^\alpha$ is definable.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:def-nbr, lem:dp-graph, lem:dp-bool, lem:dp-exists, lem:dp-reindex}
+Since $\LN(c,e,a)$ implies $e\in D$, $\Dec(x_i,x_j,x_k)$ is equivalent to
+\[
+  \exists s\,\exists t\ \big(\LN(x_i,x_j,s)\wedge\RN(x_i,x_j,t)\wedge
+  x_j\in D\wedge x_k=g(x_i,s,t,x_j)\big).
+\]
+The matrix is a predicate on $\R^{\texttt{Option}(\texttt{Option}\,\alpha)}$
+(with $s,t$ the two new coordinates). It is definable by Lemma~\ref{lem:def-nbr}, the graph atom
+(Lemma~\ref{lem:dp-graph}, using (H5)) and Lemma~\ref{lem:dp-bool}. Two applications of
+Lemma~\ref{lem:dp-exists} finish the proof.
+\end{proof}
+
+\begin{lemma}[Coded sets are definable]
+\label{lem:def-coded}
+\lean{FHW.Hyp.def_codedSet}
+\leanok
+\uses{def:coded, def:hyp}
+For every finite type $\iota$ and all $\delta,\gamma\in\R$ and
+$c\in\R^\iota$, the set $\Y_\iota(\delta,\gamma,c)$ belongs to $\cS_\iota$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:def-leftapprox, lem:def-decodes, lem:dp-data, lem:dp-finite,
+  lem:dp-bool, lem:dp-param, lem:dp-exists, lem:dp-reindex}
+Let $\pi$ be a finite type whose elements are $\delta'$, $\gamma'$ and
+$c'_i$ for $i\in\iota$ (an inductive type with these constructors, or
+$\texttt{Option}(\texttt{Option}\,\iota)$). Consider tuples
+$\app(\snoc(x,e),q)\in\R^{\texttt{Option}\,\iota\oplus\pi}$ with
+$x\in\R^\iota$, $e\in\R$ and $q=(\delta',\gamma',c')\in\R^\pi$, and the
+predicate
+\[
+  Q:\quad e\in\LA(\gamma')\ \wedge\ \delta'\preceq e\ \wedge\
+  \forall i\in\iota,\ \Dec(c'_i,e,x_i).
+\]
+$Q$ is definable: the first conjunct by Lemma~\ref{lem:def-leftapprox},
+the second by Lemma~\ref{lem:dp-data}, each $\Dec(c'_i,e,x_i)$ by
+Lemma~\ref{lem:def-decodes}, the conjunction over $i$ by
+Lemma~\ref{lem:dp-finite}, and the whole by Lemma~\ref{lem:dp-bool}. All
+coordinates are named by reindexing (Lemma~\ref{lem:dp-reindex}).
+Substituting $q:=(\delta,\gamma,c)$ (Lemma~\ref{lem:dp-param}) gives a
+definable predicate of $\snoc(x,e)\in\R^{\texttt{Option}\,\iota}$, and
+Lemma~\ref{lem:dp-exists} gives that $x\mapsto\exists e\,Q$ is definable.
+This predicate defines $\Y_\iota(\delta,\gamma,c)$.
+\end{proof}
+
+\begin{remark}
+The proof shows more: one predicate on $\R^{\iota\oplus\pi}$ defines all
+the sets $\Y_\iota(\delta,\gamma,c)$ as the parameters vary. With
+Theorem~\ref{thm:coding}, every subset of $D^\iota$ is an instance of a single
+formula.
+\end{remark}

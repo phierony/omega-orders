@@ -1,0 +1,40 @@
+% Lean module FHW.Definability.Bridge -- file FHW/Definability/Bridge.lean
+
+%======================================================================
+\chapter{First-order definability}
+\label{chap:bridge}
+%======================================================================
+
+\leanmodule{FHW.Definability.Bridge}{FHW.Definability.Structure}
+
+The sets definable with parameters in a first-order expansion of $(\R,<)$
+form a definability structure. Only the first-order corollaries import
+this module, which is the only one that needs Mathlib's model theory.
+
+\begin{lemma}[First-order definability is a definability structure]
+\label{lem:bridge}
+\lean{FHW.DefStructure.ofLanguage}
+\leanok
+\uses{def:defstr}
+Let $\Lang$ be a first-order language and let $\R$ be an
+$\Lang$-structure in which $\{x\in\R^2 : x_0<x_1\}$ is definable with
+parameters. Let $\cS_\alpha$ be the set of $X\subseteq\R^\alpha$ that are
+$\Lang$-definable with parameters from $\R$
+(\texttt{Set.Definable Set.univ L X}). Then $(\cS_\alpha)_\alpha$ is a
+definability structure.
+\end{lemma}
+
+\begin{proof}
+\leanok
+(S1): \texttt{Set.definable\_empty}, \texttt{Set.Definable.inter},
+\texttt{Set.Definable.compl}.
+(S2): \texttt{Set.Definable.preimage\_comp} applied to $\sigma$.
+(S3): the set in (S3) is the image of $X$ under
+$y\mapsto y\circ\texttt{some}$, because $\snoc(x,t)\circ\texttt{some}=x$ and
+$y=\snoc(y\circ\texttt{some},\ y_\star)$ for every
+$y\in\R^{\texttt{Option}\,\alpha}$. Apply
+\texttt{Set.Definable.image\_comp}, whose finiteness hypotheses hold for
+$\alpha$ and $\texttt{Option}\,\alpha$.
+(S4): hypothesis.
+(S5): \texttt{Set.Definable.singleton\_of\_mem} with $A=\R$.
+\end{proof}

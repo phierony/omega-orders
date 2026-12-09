@@ -1,0 +1,112 @@
+% Lean module FHW.Prop38.Density -- file FHW/Prop38/Density.lean
+
+%======================================================================
+\chapter{Consequences of density}
+\label{chap:density}
+%======================================================================
+
+\leanmodule{FHW.Prop38.Density}{FHW.Analysis.RealFacts, FHW.Prop38.Hyp}
+
+Throughout this chapter we assume $\mathrm{Hyp}$
+(Definition~\ref{def:hyp}).
+
+\begin{lemma}[Intervals in $U$]
+\label{lem:U-interval}
+\lean{FHW.Hyp.Icc_subset_U, FHW.Hyp.exists_Icc_subset_U}
+\leanok
+\uses{def:hyp}
+\begin{enumerate}
+  \item If $p,q\in U$ then $\Icc pq\subseteq U$.
+  \item There are $u<v$ with $\Icc uv\subseteq U$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:open-right}
+(1) is order-connectedness (\texttt{Set.OrdConnected.out}). (2): pick
+$u\in U$ by (H0) and apply Lemma~\ref{lem:open-right}.
+\end{proof}
+
+\begin{lemma}[Avoiding a finite set]
+\label{lem:dense-avoid}
+\lean{FHW.Hyp.exists_mem_D_Ioo_not_mem}
+\leanok
+\uses{def:hyp}
+Let $a<b$ with $\Ioo ab\subseteq U$ and let $F\subseteq\R$ be finite. Then
+there is $x\in D\cap\Ioo ab$ with $x\notin F$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:gap}
+By Lemma~\ref{lem:gap} there is $w$ with $a<w\le b$ and
+$F\cap\Ioo aw=\emptyset$. Then $\Ioo aw\subseteq\Ioo ab\subseteq U$, so (H2)
+gives $x\in D\cap\Ioo aw$.
+\end{proof}
+
+\begin{lemma}[Points far up in the order]
+\label{lem:dense-above}
+\lean{FHW.Hyp.exists_mem_D_Ioo_prec}
+\leanok
+\uses{def:hyp}
+Let $a<b$ with $\Ioo ab\subseteq U$ and let $e\in D$. Then there is
+$x\in D\cap\Ioo ab$ with $e\prec x$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:dense-avoid, lem:initseg-finite, lem:omega-basic}
+Apply Lemma~\ref{lem:dense-avoid} with $F=\seg e$, which is finite by
+Lemma~\ref{lem:initseg-finite}. The resulting $x\in D$ satisfies
+$\neg(x\preceq e)$, so $e\prec x$ by Lemma~\ref{lem:omega-basic}(3).
+\end{proof}
+
+\begin{lemma}[Two points]
+\label{lem:dense-two}
+\lean{FHW.Hyp.exists_two_mem_D_Ioo}
+\leanok
+\uses{def:hyp}
+Let $a<b$ with $\Ioo ab\subseteq U$. Then there are $x<x'$ in
+$D\cap\Ioo ab$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+By (H2) pick $x\in D\cap\Ioo ab$. Then $x<b$ and
+$\Ioo xb\subseteq\Ioo ab\subseteq U$, so (H2) gives $x'\in D\cap\Ioo xb$.
+\end{proof}
+
+\begin{lemma}[First point in an interval]
+\label{lem:dense-min}
+\lean{FHW.Hyp.exists_min_mem_D_Ioo}
+\leanok
+\uses{def:hyp}
+Let $a<b$ with $\Ioo ab\subseteq U$. Then there is $d'\in D\cap\Ioo ab$
+such that $d'\preceq e$ for every $e\in D\cap\Ioo ab$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:omega-min}
+$D\cap\Ioo ab$ is nonempty by (H2); apply Lemma~\ref{lem:omega-min}.
+\end{proof}
+
+\begin{lemma}[Coding intervals]
+\label{lem:coding-interval}
+\lean{FHW.Hyp.exists_coding_interval}
+\leanok
+\uses{def:hyp}
+Let $a,b\in U$ with $a<b$, and let $e\preceq d$. Then there are $\kappa<\mu$
+with $a\le\kappa$, $\mu\le b$ and $g(c,a,b,d)=e$ for all
+$c\in\Ioo\kappa\mu$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:interior}
+By (H4) the set $X=\{c : g(c,a,b,d)=e\}\cap\Ioo ab$ has nonempty interior.
+Lemma~\ref{lem:interior} gives $\kappa<\mu$ with $\Ioo\kappa\mu\subseteq X$.
+Since $\Ioo\kappa\mu\subseteq\Ioo ab$ and $\kappa<\mu$, we get $a\le\kappa$
+and $\mu\le b$ (\texttt{Set.Ioo\_subset\_Ioo\_iff}).
+\end{proof}

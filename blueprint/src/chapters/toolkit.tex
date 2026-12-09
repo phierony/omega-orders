@@ -1,0 +1,320 @@
+% Lean module FHW.Definability.Toolkit -- file FHW/Definability/Toolkit.lean
+
+%======================================================================
+\chapter{Definability toolkit}
+\label{chap:toolkit}
+%======================================================================
+
+\leanmodule{FHW.Definability.Toolkit}{FHW.Definability.Structure, FHW.Order.OmegaOrder}
+
+Throughout this chapter $\cS$ is a definability structure, and
+$\alpha$, $\beta$, $\iota$ are finite types.
+
+\begin{definition}[Definable predicate]
+\label{def:defpred}
+\lean{FHW.DefStructure.DefPred}
+\leanok
+\uses{def:defstr}
+A predicate $P$ on $\R^\alpha$ is \emph{definable}, written $\DP(P)$, if
+$\{x\in\R^\alpha : P(x)\}\in\cS_\alpha$.
+\end{definition}
+
+\begin{lemma}[Boolean combinations]
+\label{lem:dp-bool}
+\lean{FHW.DefStructure.DefPred.true, FHW.DefStructure.DefPred.false,
+  FHW.DefStructure.DefPred.and, FHW.DefStructure.DefPred.not,
+  FHW.DefStructure.DefPred.or, FHW.DefStructure.DefPred.imp,
+  FHW.DefStructure.DefPred.iff}
+\leanok
+\uses{def:defpred}
+If $P,Q$ are definable predicates on $\R^\alpha$, then so are $\top$, $\bot$,
+$P\wedge Q$, $\neg P$, $P\vee Q$, $P\to Q$ and $P\leftrightarrow Q$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+By (S1), $\emptyset$ and $\R^\alpha=\R^\alpha\setminus\emptyset$ are in
+$\cS_\alpha$, and $\cS_\alpha$ is closed under $\cap$ and complement. Then
+$X\cup Y=\R^\alpha\setminus((\R^\alpha\setminus X)\cap(\R^\alpha\setminus Y))$,
+$P\to Q$ is $\neg P\vee Q$, and $P\leftrightarrow Q$ is
+$(P\to Q)\wedge(Q\to P)$.
+\end{proof}
+
+\begin{lemma}[Reindexing]
+\label{lem:dp-reindex}
+\lean{FHW.DefStructure.DefPred.reindex}
+\leanok
+\uses{def:defpred}
+If $P$ is a definable predicate on $\R^\alpha$ and
+$\sigma\colon\alpha\to\beta$, then $x\mapsto P(x\circ\sigma)$ is a definable
+predicate on $\R^\beta$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+This is (S2).
+\end{proof}
+
+\begin{lemma}[Existential quantifier]
+\label{lem:dp-exists}
+\lean{FHW.DefStructure.DefPred.exists_option}
+\leanok
+\uses{def:defpred}
+If $P$ is a definable predicate on $\R^{\texttt{Option}\,\alpha}$, then
+$x\mapsto\exists t\in\R,\ P(\snoc(x,t))$ is a definable predicate on
+$\R^\alpha$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+This is (S3).
+\end{proof}
+
+\begin{lemma}[Universal quantifier]
+\label{lem:dp-forall}
+\lean{FHW.DefStructure.DefPred.forall_option}
+\leanok
+\uses{def:defpred}
+If $P$ is a definable predicate on $\R^{\texttt{Option}\,\alpha}$, then
+$x\mapsto\forall t\in\R,\ P(\snoc(x,t))$ is a definable predicate on
+$\R^\alpha$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:dp-bool, lem:dp-exists}
+$\forall t\,P(\snoc(x,t))$ is equivalent to
+$\neg\exists t\,\neg P(\snoc(x,t))$. Apply Lemma~\ref{lem:dp-bool},
+Lemma~\ref{lem:dp-exists} and Lemma~\ref{lem:dp-bool} again.
+\end{proof}
+
+\begin{lemma}[Quantifying over a tuple]
+\label{lem:dp-exists-tuple}
+\lean{FHW.DefStructure.DefPred.exists_sum}
+\leanok
+\uses{def:defpred}
+If $P$ is a definable predicate on $\R^{\alpha\oplus\beta}$, then
+$x\mapsto\exists z\in\R^\beta,\ P(\app(x,z))$ is a definable predicate on
+$\R^\alpha$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:dp-exists, lem:dp-reindex}
+Induction on the finite type $\beta$
+(\texttt{Finite.induction\_empty\_option}), for all $\alpha$ and $P$ at
+once. There are three cases.
+\begin{itemize}
+  \item Equivalences: let $e\colon\beta\simeq\beta'$ and assume the claim
+        for $\beta$. For a definable predicate $P$ on
+        $\R^{\alpha\oplus\beta'}$, the predicate
+        $P''(w)=P(w\circ(\mathrm{id}\oplus e^{-1}))$ on
+        $\R^{\alpha\oplus\beta}$ is a reindexing of $P$
+        (Lemma~\ref{lem:dp-reindex}), and
+        $\exists z\in\R^\beta\,P''(\app(x,z))\iff
+        \exists z'\in\R^{\beta'}\,P(\app(x,z'))$ via $z'=z\circ e^{-1}$.
+  \item $\beta$ empty: $\R^\beta$ has exactly one element $z$, and
+        $\app(x,z)=x\circ\tau$ for the map
+        $\tau\colon\alpha\oplus\beta\to\alpha$ with
+        $\tau(\texttt{inl}\,i)=i$. So the predicate is $P$ reindexed along
+        $\tau$ (Lemma~\ref{lem:dp-reindex}).
+  \item $\beta=\texttt{Option}\,\beta'$: write $z\in\R^\beta$ as
+        $\snoc(z',t)$ with $z'\in\R^{\beta'}$. Let
+        $\rho\colon\alpha\oplus\texttt{Option}\,\beta'\to
+        \texttt{Option}(\alpha\oplus\beta')$ send $\texttt{inl}\,i$ to
+        $\texttt{some}(\texttt{inl}\,i)$, $\texttt{inr}(\texttt{some}\,j)$ to
+        $\texttt{some}(\texttt{inr}\,j)$ and $\texttt{inr}\,\star$ to
+        $\star$. Then $\app(x,\snoc(z',t))=\snoc(\app(x,z'),t)\circ\rho$, so
+        \[
+          \exists z\in\R^\beta\,P(\app(x,z))\iff
+          \exists z'\in\R^{\beta'}\ \exists t\in\R\
+          P'(\snoc(\app(x,z'),t)),
+        \]
+        where $P'(y)=P(y\circ\rho)$ is a reindexing of $P$. The inner
+        $\exists t$ is Lemma~\ref{lem:dp-exists}, the outer the induction
+        hypothesis.
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Universal quantifier over a tuple]
+\label{lem:dp-forall-tuple}
+\lean{FHW.DefStructure.DefPred.forall_sum}
+\leanok
+\uses{def:defpred}
+If $P$ is a definable predicate on $\R^{\alpha\oplus\beta}$, then
+$x\mapsto\forall z\in\R^\beta,\ P(\app(x,z))$ is a definable predicate on
+$\R^\alpha$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:dp-exists-tuple, lem:dp-bool}
+$\forall z\,P(\app(x,z))$ is equivalent to
+$\neg\exists z\,\neg P(\app(x,z))$; use Lemma~\ref{lem:dp-bool} and
+Lemma~\ref{lem:dp-exists-tuple}.
+\end{proof}
+
+\begin{lemma}[Finite conjunctions and disjunctions]
+\label{lem:dp-finite}
+\lean{FHW.DefStructure.DefPred.forall_finite,
+  FHW.DefStructure.DefPred.exists_finite}
+\leanok
+\uses{def:defpred}
+If $P_i$ is a definable predicate on $\R^\alpha$ for each $i$ in the finite
+type $\iota$, then so are $x\mapsto\forall i\in\iota,\ P_i(x)$ and
+$x\mapsto\exists i\in\iota,\ P_i(x)$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:dp-bool}
+Induction on the finite type $\iota$
+(\texttt{Finite.induction\_empty\_option}) using Lemma~\ref{lem:dp-bool}:
+the empty conjunction is $\top$, the empty disjunction is $\bot$,
+$\texttt{Option}\,\iota$ splits as $\iota$ together with the index $\star$,
+and the claim is invariant under equivalences $\iota\simeq\iota'$.
+\end{proof}
+
+\begin{lemma}[Order atoms]
+\label{lem:dp-order}
+\lean{FHW.DefStructure.DefPred.lt, FHW.DefStructure.DefPred.le,
+  FHW.DefStructure.DefPred.eq, FHW.DefStructure.DefPred.eq_const}
+\leanok
+\uses{def:defpred}
+For $i,j\in\alpha$ and $a\in\R$, the predicates $x_i<x_j$, $x_i\le x_j$,
+$x_i=x_j$ and $x_i=a$ on $\R^\alpha$ are definable.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:dp-reindex, lem:dp-bool}
+$x_i<x_j$ is the predicate of (S4) reindexed along $(0\mapsto i,1\mapsto j)$
+(Lemma~\ref{lem:dp-reindex}). $x_i\le x_j$ is $\neg(x_j<x_i)$.
+$x_i=x_j$ is $x_i\le x_j\wedge x_j\le x_i$. $x_i=a$ is the predicate of
+(S5) reindexed along $(0\mapsto i)$.
+\end{proof}
+
+\begin{lemma}[Substituting parameters]
+\label{lem:dp-param}
+\lean{FHW.DefStructure.DefPred.subst_sum}
+\leanok
+\uses{def:defpred}
+If $P$ is a definable predicate on $\R^{\alpha\oplus\beta}$ and
+$a\in\R^\beta$, then $x\mapsto P(\app(x,a))$ is a definable predicate on
+$\R^\alpha$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:dp-exists-tuple, lem:dp-order, lem:dp-finite, lem:dp-reindex,
+  lem:dp-bool}
+$P(\app(x,a))$ is equivalent to
+$\exists z\in\R^\beta\,\big[(\forall j\in\beta,\ z_j=a_j)\wedge
+P(\app(x,z))\big]$. The predicate in brackets, viewed as a predicate of
+$\app(x,z)\in\R^{\alpha\oplus\beta}$, is definable: each $z_j=a_j$ is an
+instance of Lemma~\ref{lem:dp-order} (at coordinate $\texttt{inr}\,j$), the
+conjunction over $j$
+is Lemma~\ref{lem:dp-finite}, and $\wedge$ is Lemma~\ref{lem:dp-bool}.
+Conclude with Lemma~\ref{lem:dp-exists-tuple}.
+\end{proof}
+
+\begin{lemma}[Suprema and infima]
+\label{lem:def-lub}
+\lean{FHW.DefStructure.DefPred.isLUB, FHW.DefStructure.DefPred.isGLB}
+\uses{def:defpred}
+Let $P$ be a definable predicate on $\R^{\texttt{Option}\,\alpha}$ and write
+$S_x=\{t\in\R : P(\snoc(x,t))\}$ for $x\in\R^\alpha$. Then the predicates
+$\mathrm{IsLUB}(S_x,s)$ and $\mathrm{IsGLB}(S_x,s)$ of
+$\snoc(x,s)\in\R^{\texttt{Option}\,\alpha}$ are definable. In particular, if
+$S_x$ is nonempty and bounded above, then $s=\sup S_x$ iff
+$\mathrm{IsLUB}(S_x,s)$ (\texttt{isLUB\_csSup}, \texttt{IsLUB.unique}), and
+similarly for $\inf$.
+\end{lemma}
+
+\begin{proof}
+\uses{lem:dp-forall, lem:dp-order, lem:dp-bool, lem:dp-reindex}
+$\mathrm{IsLUB}(S_x,s)$ says
+$\forall t\,(P(\snoc(x,t))\to t\le s)\wedge
+\forall s'\,\big(\forall t\,(P(\snoc(x,t))\to t\le s')\to s\le s'\big)$.
+Each part is built from a reindexing of $P$ and order atoms with
+Lemmas~\ref{lem:dp-bool} and~\ref{lem:dp-forall}. $\mathrm{IsGLB}$ is
+symmetric.
+\end{proof}
+
+\begin{lemma}[Atoms from $D$ and $\prec$]
+\label{lem:dp-data}
+\lean{FHW.DefStructure.DefPred.mem, FHW.DefStructure.DefPred.prec,
+  FHW.DefStructure.DefPred.preceq}
+\leanok
+\uses{def:defpred, def:omega}
+Let $D\subseteq\R$ and let $\prec$ be a binary relation on $\R$ with
+$\{x\in\R^1 : x_0\in D\}\in\cS$ and $\{x\in\R^2 : x_0\prec x_1\}\in\cS$. For
+$i,j\in\alpha$ the predicates $x_i\in D$, $x_i\prec x_j$ and
+$x_i\preceq x_j$ on $\R^\alpha$ are definable.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:dp-reindex, lem:dp-order, lem:dp-bool}
+The first two are the given sets reindexed along $(0\mapsto i)$ and
+$(0\mapsto i,1\mapsto j)$ (Lemma~\ref{lem:dp-reindex}). For the third,
+$x_i\preceq x_j\iff x_i\prec x_j\vee(x_i=x_j\wedge x_j\in D)$; use
+Lemma~\ref{lem:dp-order} and Lemma~\ref{lem:dp-bool}.
+\end{proof}
+
+\begin{lemma}[Graph atom]
+\label{lem:dp-graph}
+\lean{FHW.DefStructure.DefPred.graph}
+\leanok
+\uses{def:defpred}
+Let $D\subseteq\R$ and $g\colon\R^4\to\R$ with
+$\Gamma_g=\{x\in\R^5 : x_3\in D,\ x_4=g(x_0,x_1,x_2,x_3)\}\in\cS$. For
+$i,j,k,l,p\in\alpha$ the predicate
+$x_p\in D\wedge x_l=g(x_i,x_j,x_k,x_p)$ on $\R^\alpha$ is definable.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:dp-reindex}
+Reindex $\Gamma_g$ along
+$(0\mapsto i,1\mapsto j,2\mapsto k,3\mapsto p,4\mapsto l)$
+(Lemma~\ref{lem:dp-reindex}).
+\end{proof}
+
+\begin{remark}
+Lemmas~\ref{lem:dp-data} and~\ref{lem:dp-graph} deliberately assume only
+the definability of $D$, $\prec$ and $\Gamma_g$, not $\mathrm{Hyp}$. Under
+$\mathrm{Hyp}$ their hypotheses hold by (H5). In
+Chapter~\ref{chap:field-decoding}, Lemma~\ref{lem:dp-data} is used (via (D1) and
+(D3)) to prove that $\Gamma_g$ is definable, which is one of the
+conditions of $\mathrm{Hyp}$; so it must not depend on $\mathrm{Hyp}$.
+\end{remark}
+
+\begin{remark}[Implementation note]
+Most of the work in formalizing the definability lemmas
+(Lemmas~\ref{lem:def-nbr}--\ref{lem:def-coded}, \ref{lem:theta-def},
+\ref{lem:gfield-def} and~\ref{lem:image-def}) is bookkeeping of variables:
+each predicate must be written as a reindexing of predicates on smaller
+tuple spaces. Two ways to keep this manageable:
+\begin{enumerate}
+  \item State the axioms for arbitrary finite index types, i.e.\ families
+        $\cS_\alpha$ of subsets of $\alpha\to\R$ for every finite type
+        $\alpha$, with reindexing along any map $\alpha\to\beta$ and
+        projection along $\alpha\to\alpha\oplus\texttt{Unit}$. Then each
+        variable can be named by a constructor of an inductive type, and no
+        arithmetic on \texttt{Fin} indices is needed. Mathlib's
+        \texttt{Set.Definable} is already stated for arbitrary index types,
+        so Lemma~\ref{lem:bridge} carries over unchanged.
+  \item Alternatively, prove once that every first-order formula built from
+        the atoms of Lemmas~\ref{lem:dp-order}, \ref{lem:dp-data},
+        \ref{lem:dp-graph} (and, for expansions of the real field, the
+        graphs of $+$ and $\cdot$) defines a set in $\cS$, for instance via Mathlib's
+        \texttt{FirstOrder.Language.BoundedFormula} for a language with one
+        symbol per atom. Each concrete definability lemma then amounts to
+        writing down a formula and checking its semantics.
+\end{enumerate}
+The mathematical content of the concrete lemmas is the same either way.
+This blueprint follows the first option: definability structures are
+indexed by finite types (Definition~\ref{def:defstr}), one new variable is
+added with \texttt{Option}, and a tuple of new variables with $\oplus$.
+\end{remark}

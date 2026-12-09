@@ -1,0 +1,43 @@
+% Lean module FHW.Prop38.Hyp -- file FHW/Prop38/Hyp.lean
+
+%======================================================================
+\chapter{Proposition 3.8: hypotheses}
+\label{chap:prop38}
+%======================================================================
+
+\leanmodule{FHW.Prop38.Hyp}{FHW.Definability.Structure, FHW.Order.OmegaOrder}
+
+This chapter contains the hypotheses $\mathrm{Hyp}$ of Proposition~3.8 of~\cite{FHW}
+(see the informal statement in the introduction). The theorem itself,
+Theorem~\ref{thm:main}, and its first-order form, Corollary~\ref{cor:fo}, are
+proved in Chapter~\ref{chap:main}.
+
+\begin{definition}[Hypotheses of Proposition 3.8]
+\label{def:hyp}
+\lean{FHW.Hyp}
+\leanok
+\uses{def:defstr, def:omega}
+Let $\cS$ be a definability structure, $U,D\subseteq\R$, $\prec$ a binary
+relation on $\R$ and $g\colon\R^4\to\R$. We write $\mathrm{Hyp}$ for the
+conjunction of:
+\begin{enumerate}
+  \item[(H0)] $U$ is open, order-connected (\texttt{Set.OrdConnected U}) and
+        nonempty;
+  \item[(H1)] $\prec$ is an $\omega$-order on $D$;
+  \item[(H2)] ($D$ is dense in $U$) for all $a<b$ with $\Ioo ab\subseteq U$,
+        $\Ioo ab\cap D\neq\emptyset$;
+  \item[(H3)] $g(c,a,b,d)\in D$ whenever $d\in D$;
+  \item[(H4)] for all $a,b\in U$ with $a<b$ and all $d,e$ with $e\preceq d$,
+        the set $\{c : g(c,a,b,d)=e\}\cap\Ioo ab$ has nonempty interior;
+  \item[(H5)] $\{x\in\R^1 : x_0\in D\}\in\cS$,
+        $\{x\in\R^2 : x_0\prec x_1\}\in\cS$ and
+        $\Gamma_g:=\{x\in\R^5 : x_3\in D,\ x_4=g(x_0,x_1,x_2,x_3)\}\in\cS$.
+\end{enumerate}
+\end{definition}
+
+\begin{remark}
+Only the restriction of $g$ to $\R^3\times D$ matters, matching
+$g\colon\R^3\times D\to D$ in~\cite{FHW}. Hypothesis (H3) is included to
+match~\cite{FHW} but is never used. Definability of $U$ is not assumed:
+none of the definitions below mention $U$.
+\end{remark}

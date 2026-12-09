@@ -1,0 +1,163 @@
+% Lean module FHW.Prop38.Decoding -- file FHW/Prop38/Decoding.lean
+
+%======================================================================
+\chapter{Neighbours, left approximations and decoding}
+\label{chap:decode}
+%======================================================================
+
+\leanmodule{FHW.Prop38.Decoding}{FHW.Order.OmegaOrder}
+
+Throughout this chapter $\prec$ is an $\omega$-order on $D$ and
+$g\colon\R^4\to\R$. None of the lemmas of this chapter uses that $\prec$ is
+an $\omega$-order, so their Lean statements hold for an arbitrary relation
+$\prec$ on $\R$.
+
+\begin{definition}[Neighbours]
+\label{def:nbr}
+\lean{FHW.IsLeftNbr, FHW.IsRightNbr}
+\leanok
+\uses{def:initseg}
+For $c,e,x\in\R$ define
+\begin{align*}
+  \LN(c,e,x)&:\iff e\in D\ \wedge\ x\preceq e\ \wedge\ x<c\ \wedge\
+     \forall y\,(y\preceq e\to y<c\to y\le x),\\
+  \RN(c,e,x)&:\iff e\in D\ \wedge\ x\preceq e\ \wedge\ c<x\ \wedge\
+     \forall y\,(y\preceq e\to c<y\to x\le y).
+\end{align*}
+So $\LN(c,e,x)$ says that $x$ is the largest element of $\seg e$ below $c$,
+and $\RN(c,e,x)$ that $x$ is the smallest element of $\seg e$ above $c$.
+\end{definition}
+
+\begin{lemma}[Neighbours are unique]
+\label{lem:nbr-unique}
+\lean{FHW.IsLeftNbr.unique, FHW.IsRightNbr.unique}
+\leanok
+\uses{def:nbr}
+If $\LN(c,e,x)$ and $\LN(c,e,x')$ then $x=x'$. If $\RN(c,e,x)$ and
+$\RN(c,e,x')$ then $x=x'$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+For $\LN$: $x'\preceq e$ and $x'<c$, so $x'\le x$; symmetrically
+$x\le x'$. $\RN$ is analogous.
+\end{proof}
+
+\begin{lemma}[Neighbours from a gap]
+\label{lem:nbr-gap}
+\lean{FHW.isLeftNbr_of_gap, FHW.isRightNbr_of_gap}
+\leanok
+\uses{def:nbr}
+Let $d\in D$ and $\alpha<c<\beta$, and suppose no $y\preceq d$ lies in
+$\Ioo\alpha\beta$. If $\alpha\preceq d$ then $\LN(c,d,\alpha)$, and if
+$\beta\preceq d$ then $\RN(c,d,\beta)$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+For $\LN(c,d,\alpha)$ it remains to check: if $y\preceq d$ and $y<c$ then
+$y\le\alpha$. Otherwise $\alpha<y<c<\beta$, so $y\in\Ioo\alpha\beta$, which
+is excluded. $\RN(c,d,\beta)$ is symmetric.
+\end{proof}
+
+\begin{definition}[Left approximations]
+\label{def:leftapprox}
+\lean{FHW.leftApprox}
+\leanok
+\uses{def:nbr}
+For $c\in\R$ let $\LA(c)=\{e\in\R : \LN(c,e,e)\}$.
+\end{definition}
+
+\begin{lemma}[Characterization of left approximations]
+\label{lem:leftapprox-iff}
+\lean{FHW.mem_leftApprox_iff}
+\leanok
+\uses{def:leftapprox}
+$e\in\LA(c)$ if and only if $e\in D$, $e<c$, and there is no $y$ with
+$y\prec e$ and $e<y<c$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+($\Rightarrow$) $e\in D$ and $e<c$ are part of $\LN(c,e,e)$. If $y\prec e$
+and $e<y<c$, then $y\preceq e$ and $y<c$, so $y\le e$, a contradiction.
+($\Leftarrow$) $e\preceq e$ because $e\in D$. Let $y\preceq e$ with $y<c$.
+If $y=e$ then $y\le e$. Otherwise $y\prec e$, so by assumption
+$\neg(e<y<c)$; since $y<c$ this gives $y\le e$.
+\end{proof}
+
+\begin{lemma}[Left approximation from a gap]
+\label{lem:leftapprox-gap}
+\lean{FHW.mem_leftApprox_of_gap}
+\leanok
+\uses{def:leftapprox}
+Let $d\in D$, $c\in\Ioo dy$, and suppose no element of $\seg d$ lies in
+$\Ioo dy$. Then $d\in\LA(c)$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:leftapprox-iff}
+We use Lemma~\ref{lem:leftapprox-iff}. We have $d\in D$ and $d<c$. If
+$y'\prec d$ and $d<y'<c$, then $y'\in\seg d$ and $y'\in\Ioo dy$ because
+$c<y$, which is excluded.
+\end{proof}
+
+\begin{lemma}[Non-approximations]
+\label{lem:leftapprox-not}
+\lean{FHW.not_mem_leftApprox_of_lt, FHW.not_mem_leftApprox_of_le}
+\leanok
+\uses{def:leftapprox}
+\begin{enumerate}
+  \item If $d\prec e$ and $e<d<c$, then $e\notin\LA(c)$.
+  \item If $c\le e$, then $e\notin\LA(c)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:leftapprox-iff}
+(1) $y:=d$ satisfies $y\prec e$ and $e<y<c$; apply
+Lemma~\ref{lem:leftapprox-iff}. (2) Elements of $\LA(c)$ are $<c$.
+\end{proof}
+
+\begin{definition}[Decoding]
+\label{def:decodes}
+\lean{FHW.Decodes}
+\leanok
+\uses{def:nbr}
+For $c,e,z\in\R$ let
+\[
+  \Dec(c,e,z):\iff\exists a\,\exists b\ \big(\LN(c,e,a)\wedge\RN(c,e,b)
+  \wedge z=g(c,a,b,e)\big).
+\]
+\end{definition}
+
+\begin{lemma}[Decoding is functional]
+\label{lem:decodes-unique}
+\lean{FHW.Decodes.unique}
+\leanok
+\uses{def:decodes}
+If $\Dec(c,e,z)$ and $\Dec(c,e,z')$ then $z=z'$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:nbr-unique}
+By Lemma~\ref{lem:nbr-unique} the witnesses $a$ and $b$ are the same in both,
+so $z=g(c,a,b,e)=z'$.
+\end{proof}
+
+\begin{definition}[Coded set]
+\label{def:coded}
+\lean{FHW.codedSet}
+\leanok
+\uses{def:decodes, def:leftapprox}
+For a type $\iota$, $\delta,\gamma\in\R$ and $c\in\R^\iota$ let
+\[
+  \Y_\iota(\delta,\gamma,c)=\{x\in\R^\iota : \exists e\ \big(e\in\LA(\gamma)
+  \wedge\delta\preceq e\wedge\forall i\in\iota,\ \Dec(c_i,e,x_i)\big)\}.
+\]
+Here $\delta$ is the first stage, $\gamma$ the \emph{stage real} and the
+$c_i$, $i\in\iota$, are the \emph{coding reals}.
+\end{definition}

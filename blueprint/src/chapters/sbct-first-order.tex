@@ -1,0 +1,39 @@
+% Lean module FHW.SBCT.FirstOrder -- file FHW/SBCT/FirstOrder.lean
+
+%======================================================================
+\chapter{The Strong Baire Category Theorem: first-order form}
+\label{chap:sbct-fo}
+%======================================================================
+
+\leanmodule{FHW.SBCT.FirstOrder}{FHW.Definability.Bridge, FHW.SBCT.Main}
+
+Theorems~\ref{thm:sbct} and~\ref{thm:sbct-dense} for a first-order expansion
+of $(\R,<,+)$. Like the other \texttt{FirstOrder} modules, this one is only a translation
+through Lemma~\ref{lem:bridge}; these modules are the only ones that import
+\texttt{FHW.Definability.Bridge} and with it Mathlib's model theory.
+
+\begin{corollary}[First-order form]
+\label{cor:sbct-fo}
+\lean{FHW.sbct_firstOrder}
+\uses{lem:bridge, thm:sbct, thm:sbct-dense}
+Let $\mathcal R$ be an expansion of $(\R,<,+)$ that defines no set
+$D\subseteq\R$ that is dense in a nonempty open set and carries a definable
+relation $\lhd$ such that $(D,\lhd)$ has order type $\omega$. Let
+$A\subseteq\R^\alpha$, $\alpha$ finite, be the union of an
+$\mathcal R$-definable family $(X_{r,s})_{r,s>0}$ of compact sets with
+$X_{r,s}\subseteq X_{r',s'}$ whenever $r\le r'$ and $s\ge s'$. Then $A$ has
+interior or is nowhere dense, and if $W$ is open and $A$ is dense in $W$,
+then $\mathrm{int}\,A$ is dense in $W$.
+\end{corollary}
+
+\begin{proof}
+\uses{lem:bridge, thm:sbct, thm:sbct-dense}
+Let $\cS$ be the definability structure of Lemma~\ref{lem:bridge}; it
+expands $(\R,<,+)$, and $A$ is $D_\Sigma$ for $\cS$. If $D$ were a dense
+$\omega$-orderable set for $\cS$, then $D$ would be definable and dense in
+some $\Ioo uv$, $u<v$, with a definable $\omega$-order $\prec$, and by (O2)
+$(D,\prec)$ would have order type $\omega$; this is excluded. So
+$\mathrm{NoDense}(\cS)$ holds. Apply Theorems~\ref{thm:sbct}
+and~\ref{thm:sbct-dense} (for open $W$, "$A$ is dense in $W$" means
+$W\subseteq\overline A$).
+\end{proof}

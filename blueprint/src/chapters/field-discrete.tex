@@ -1,0 +1,98 @@
+% Lean module FHW.RealField.Discrete -- file FHW/RealField/Discrete.lean
+
+%======================================================================
+\chapter{Discrete sets with a somewhere dense image}
+\label{chap:field-discrete}
+%======================================================================
+
+\leanmodule{FHW.RealField.Discrete}{FHW.Analysis.DiscreteSets, FHW.RealField.Integers}
+
+The hypothesis of Theorem~\ref{thm:field-Z} is met whenever $\cS$ contains a
+discrete set $D\subseteq\R^\iota$ and a function on $D$ whose image is
+somewhere dense: by Chapter~\ref{chap:discrete-sets} the image is then a dense
+$\omega$-orderable set, and here we check that it is definable.
+
+\begin{lemma}[Definability of the image and its order]
+\label{lem:image-def}
+\lean{FHW.def_image, FHW.def_imagePrec}
+\leanok
+\uses{def:image-order, def:field, def:defpred}
+Assume
+$\Gamma_f=\{\snoc(x,z)\in\R^{\texttt{Option}\,\iota} : x\in D,\ z=f(x)\}
+\in\cS$.
+Then $\{x\in\R^1 : x_0\in E\}\in\cS$. If moreover $\cS$ expands the real
+field, $D$ is discrete and $D\in\cS$, then
+$\{x\in\R^2 : x_0\prec_f x_1\}\in\cS$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:isoradius, lem:sigma, lem:poly, lem:dp-bool, lem:dp-exists,
+  lem:dp-forall, lem:dp-exists-tuple, lem:dp-forall-tuple, lem:dp-finite,
+  lem:dp-reindex}
+Each of the following predicates is definable by the cited lemmas, with
+variables placed by Lemma~\ref{lem:dp-reindex}.
+\begin{enumerate}
+  \item $m=\|x\|$ iff
+        $0\le m\wedge\forall j\,(x_j\le m\wedge -x_j\le m)\wedge
+        \big(m=0\vee\exists j\,(x_j=m\vee -x_j=m)\big)$
+        (Lemmas~\ref{lem:poly}, \ref{lem:dp-finite}, \ref{lem:dp-bool}).
+        Indeed, these conditions say that $m\ge|x_j|$ for all $j$, and that
+        $m=0$ or $m=|x_j|$ for some $j$.
+  \item $\|y-x\|<r$ iff $0<r\wedge\forall j\,(x_j-r<y_j\wedge y_j<x_j+r)$
+        (\texttt{pi\_norm\_lt\_iff}; same lemmas).
+  \item $\mathrm{Iso}_D(x,r)$ iff
+        $\forall y\in\R^\iota\,\big((y\in D\wedge\|y-x\|<r)\to
+        \forall j\ y_j=x_j\big)$ (Lemma~\ref{lem:dp-forall-tuple}, with
+        $y\in D$ a reindexing of $D\in\cS$).
+  \item For $x\in D$: $s=r(x)$ iff
+        $0<s\le1\wedge\mathrm{Iso}_D(x,s)\wedge
+        \forall r\,\big((0<r\le1\wedge\mathrm{Iso}_D(x,r))\to r\le s\big)$
+        (Lemma~\ref{lem:dp-forall}). Indeed, by Lemma~\ref{lem:isoradius}
+        $r(x)$ satisfies the right-hand side; conversely such an $s$ lies in
+        the set $I$ of that lemma, so $s\le r(x)$, and $r(x)\in I$, so
+        $r(x)\le s$.
+  \item For $x\in D$: $s=\rho(x)$ iff
+        $\exists m\,\exists r\,\big(m=\|x\|\wedge r=r(x)\wedge(s-m)\,r=1\big)$
+        (Lemmas~\ref{lem:poly}, \ref{lem:dp-exists}).
+  \item $z\in E$ iff $\exists x\in\R^\iota\ \snoc(x,z)\in\Gamma_f$
+        (Lemma~\ref{lem:dp-exists-tuple}).
+  \item For $z\in E$: $s=\sigma(z)$ iff
+        $\exists x\,\big(\snoc(x,z)\in\Gamma_f\wedge s=\rho(x)\big)\wedge
+        \forall x\,\big(\snoc(x,z)\in\Gamma_f\to\forall s'\,(s'=\rho(x)\to
+        s\le s')\big)$, by Lemma~\ref{lem:sigma}. Here
+        $\snoc(x,z)\in\Gamma_f$ gives $x\in D$, so item 5 applies
+        (Lemmas~\ref{lem:dp-exists-tuple}, \ref{lem:dp-forall-tuple},
+        \ref{lem:dp-forall}).
+  \item $y\prec_f z$ iff $y\in E\wedge z\in E\wedge\exists s\,\exists s'\,
+        \big(s=\sigma(y)\wedge s'=\sigma(z)\wedge
+        (s<s'\vee(s=s'\wedge y<z))\big)$.
+\end{enumerate}
+Items 6 and 8 are the two claims.
+\end{proof}
+
+\begin{theorem}[Discrete sets with somewhere dense image]
+\label{thm:discrete-Z}
+\lean{FHW.DefStructure.def_int_of_discrete}
+\leanok
+\uses{def:field, def:discrete}
+Let $\cS$ be a definability structure that expands the real field. Let
+$D\subseteq\R^\iota$ be discrete with $D\in\cS$, and let
+$f\colon\R^\iota\to\R$ satisfy
+$\Gamma_f=\{\snoc(x,z) : x\in D,\ z=f(x)\}\in\cS$. If $f(D)$ is somewhere
+dense, then $\{x\in\R^1 : x_0\in\mathbb Z\}\in\cS$, and every open subset of
+every $\R^\kappa$, $\kappa$ a finite type, is in $\cS$.
+\end{theorem}
+
+\begin{proof}
+\leanok
+\uses{def:dense-omega, lem:somewhere-dense, lem:image-omega, lem:image-def,
+  thm:field-Z, thm:field-open}
+We show that $E=f(D)$ is a dense $\omega$-orderable set for $\cS$
+(Definition~\ref{def:dense-omega}). (D1) is Lemma~\ref{lem:image-def}.
+(D2) is Lemma~\ref{lem:somewhere-dense}. For (D3), $E$ is infinite by
+Lemma~\ref{lem:somewhere-dense}, so $\prec_f$ is an $\omega$-order on $E$ by
+Lemma~\ref{lem:image-omega}, and its graph is in $\cS$ by
+Lemma~\ref{lem:image-def}. Now apply Theorems~\ref{thm:field-Z}
+and~\ref{thm:field-open}.
+\end{proof}

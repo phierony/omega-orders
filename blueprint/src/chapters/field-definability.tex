@@ -1,0 +1,81 @@
+% Lean module FHW.Definability.Field -- file FHW/Definability/Field.lean
+
+%======================================================================
+\chapter{Expansions of the real field}
+\label{chap:field-def}
+%======================================================================
+
+\leanmodule{FHW.Definability.Field}{FHW.Definability.Additive}
+
+\begin{definition}[Expanding the real field]
+\label{def:field}
+\lean{FHW.DefStructure.ExpandsField}
+\leanok
+\uses{def:defstr}
+A definability structure $\cS$ \emph{expands the real field} if
+$\{x\in\R^3 : x_2=x_0+x_1\}\in\cS$ and $\{x\in\R^3 : x_2=x_0x_1\}\in\cS$.
+\end{definition}
+
+\begin{lemma}[The real field expands the additive group]
+\label{lem:field-add}
+\lean{FHW.DefStructure.ExpandsField.expandsAdd}
+\uses{def:field, def:add}
+If $\cS$ expands the real field, then $\cS$ expands $(\R,<,+)$. So the results
+stated for expansions of $(\R,<,+)$ apply to expansions of the real field.
+\end{lemma}
+
+\begin{proof}
+This is the first condition of Definition~\ref{def:field}.
+\end{proof}
+
+\begin{lemma}[Graphs of polynomials]
+\label{lem:poly-graph}
+\lean{FHW.DefStructure.DefPred.eq_eval}
+\leanok
+\uses{def:field, def:defpred}
+Assume $\cS$ expands the real field, and let $\iota$ be a finite type.
+For every polynomial $p\in\R[X_i : i\in\iota]$
+(\texttt{MvPolynomial}~$\iota$~$\R$), the predicate $y=p(x)$ of
+$\snoc(x,y)\in\R^{\texttt{Option}\,\iota}$ is definable.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:dp-order, lem:dp-exists, lem:dp-reindex, lem:dp-bool}
+Induction on $p$ (\texttt{MvPolynomial.induction\_on}).
+\begin{itemize}
+  \item $p=a$ constant: $y=a$ is Lemma~\ref{lem:dp-order}.
+  \item $p=q+r$: $y=q(x)+r(x)$ iff
+        $\exists s\,\exists t\,\big(s=q(x)\wedge t=r(x)\wedge y=s+t\big)$.
+        With the new variables $s,t$, the first two conjuncts are
+        reindexings of the
+        induction hypotheses and the third is a reindexing of the graph of
+        $+$ (Lemma~\ref{lem:dp-reindex}). Combine with
+        Lemma~\ref{lem:dp-bool} and apply Lemma~\ref{lem:dp-exists} twice.
+  \item $p=q\cdot X_i$: $y=q(x)\,x_i$ iff
+        $\exists s\,\big(s=q(x)\wedge y=s\cdot x_i\big)$, handled in the same
+        way with the graph of multiplication.
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Polynomial atoms]
+\label{lem:poly}
+\lean{FHW.DefStructure.DefPred.poly_eq, FHW.DefStructure.DefPred.poly_lt,
+  FHW.DefStructure.DefPred.poly_le}
+\leanok
+\uses{def:field, def:defpred}
+Assume $\cS$ expands the real field. For polynomials $p,q$ in
+$x\in\R^\alpha$ ($\alpha$ a finite type) with real coefficients, the
+predicates $p(x)=q(x)$,
+$p(x)<q(x)$ and $p(x)\le q(x)$ are definable.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:poly-graph, lem:dp-order, lem:dp-exists, lem:dp-bool,
+  lem:dp-reindex}
+$p(x)<q(x)$ iff $\exists s\,\exists t\,(s=p(x)\wedge t=q(x)\wedge s<t)$.
+Use Lemma~\ref{lem:poly-graph} for the first two conjuncts,
+Lemma~\ref{lem:dp-order} for the third, then Lemma~\ref{lem:dp-bool} and
+Lemma~\ref{lem:dp-exists}. The other two predicates are analogous.
+\end{proof}

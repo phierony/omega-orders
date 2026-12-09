@@ -1,0 +1,176 @@
+% Lean module FHW.RealField.Decoding -- file FHW/RealField/Decoding.lean
+
+%======================================================================
+\chapter{Decoding with the field operations}
+\label{chap:field-decoding}
+%======================================================================
+
+\leanmodule{FHW.RealField.Decoding}{FHW.Definability.DenseOmega, FHW.Definability.Field, FHW.Prop38.Hyp, FHW.RealField.Squeeze}
+
+We show that if $\cS$ expands the real field and has a dense
+$\omega$-orderable set, then the hypotheses of Proposition~3.8 hold
+(Lemma~\ref{lem:field-hyp}). The proof follows the plan of the proof
+of~\cite[Theorem~E]{HT}: use the field operations to build a decoding
+function $g$ for which hypothesis (ii) of Proposition~3.8 holds
+automatically.
+
+From Definition~\ref{def:gfield} on, $\cS$ expands the real field, $D$ is a dense
+$\omega$-orderable set for $\cS$, and $u<v$ and $\prec$ are as in
+Definition~\ref{def:dense-omega}. We write $\preceq$ and $\seg d$ for this
+$\prec$. The Lean statements assume only the parts of this setting that
+they use: (D1), (D2) for $u<v$, and (D3) for $\prec$, and that $\cS$
+expands the real field where this is needed.
+
+\begin{lemma}[The squeeze map is definable]
+\label{lem:theta-def}
+\lean{FHW.DefStructure.DefPred.squeeze}
+\leanok
+\uses{def:theta, def:field, def:defpred}
+Assume $\cS$ expands the real field. For a finite type $\alpha$ and
+$i,j,k,l\in\alpha$, the predicate $x_l=h_{x_i,x_j}(x_k)$ on $\R^\alpha$ is
+definable.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:theta, lem:poly, lem:dp-bool}
+Write $a=x_i$, $b=x_j$, $y=x_k$, $z=x_l$. By Lemma~\ref{lem:theta}(1),
+multiplying by $2(1+y)>0$ or $2(1-y)>0$ respectively,
+\[
+  z=h_{a,b}(y)\iff
+  \big(0\le y\wedge 2(z-a)(1+y)=(b-a)(1+2y)\big)\vee
+  \big(y<0\wedge 2(z-a)(1-y)=b-a\big).
+\]
+Each atom is a polynomial (in)equality (Lemma~\ref{lem:poly}); combine with
+Lemma~\ref{lem:dp-bool}.
+\end{proof}
+
+\begin{definition}[Decoding function for the field]
+\label{def:gfield}
+\lean{FHW.gField, FHW.gFieldSet}
+\leanok
+\uses{def:theta, def:initseg}
+For $c,a,b,d\in\R$ let
+$S(c,a,b,d)=\{e\in\R : e\preceq d\ \wedge\ h_{a,b}(e)\le c\}$, a subset of
+the finite set $\seg d$. Define
+\[
+  g(c,a,b,d)=\begin{cases}
+    \max S(c,a,b,d) & \text{if } a<b \text{ and } S(c,a,b,d)\neq\emptyset,\\
+    d & \text{otherwise},
+  \end{cases}
+\]
+where $\max$ is the largest element in the order of $\R$. In Lean the
+set $S(c,a,b,d)$ is \texttt{gFieldSet}, and the largest element is taken as
+\texttt{sSup}, which is the maximum of a finite nonempty set of reals.
+\end{definition}
+
+\begin{lemma}[Specification of $g$]
+\label{lem:gfield-spec}
+\lean{FHW.gField_spec}
+\leanok
+\uses{def:gfield}
+\begin{enumerate}
+  \item If $a<b$ and $S(c,a,b,d)\neq\emptyset$, then
+        $g(c,a,b,d)\in S(c,a,b,d)$ and $e\le g(c,a,b,d)$ for every
+        $e\in S(c,a,b,d)$.
+  \item Otherwise $g(c,a,b,d)=d$.
+  \item If $d\in D$ then $g(c,a,b,d)\in D$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:initseg-finite}
+$S(c,a,b,d)\subseteq\seg d$ is finite by Lemma~\ref{lem:initseg-finite}, so
+a nonempty $S(c,a,b,d)$ contains its supremum, which is its largest
+element (\texttt{Set.Nonempty.csSup\_mem}, \texttt{le\_csSup},
+\texttt{Set.Finite.bddAbove}). This gives (1)
+and (2). For (3): in case (1), $g(c,a,b,d)\in S(c,a,b,d)\subseteq\seg d
+\subseteq D$; in case (2), $g(c,a,b,d)=d\in D$.
+\end{proof}
+
+\begin{lemma}[The graph of $g$ is definable]
+\label{lem:gfield-def}
+\lean{FHW.def_graph_gField}
+\leanok
+\uses{def:gfield, def:field, def:dense-omega}
+$\Gamma_g=\{x\in\R^5 : x_3\in D,\ x_4=g(x_0,x_1,x_2,x_3)\}\in\cS$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:gfield-spec, lem:theta-def, lem:dp-data, lem:dp-order,
+  lem:dp-bool, lem:dp-exists, lem:dp-forall, lem:dp-reindex}
+Write $(c,a,b,d,y)$ for a point of $\R^5$, and
+$\sigma(e):\iff e\preceq d\wedge\exists z\,(z=h_{a,b}(e)\wedge z\le c)$, so
+that $S(c,a,b,d)=\{e:\sigma(e)\}$. Let
+\begin{align*}
+  \Phi&:\iff a<b\ \wedge\ \exists e\ \sigma(e),\\
+  \Psi&:\iff \sigma(y)\ \wedge\ \forall e\ (\sigma(e)\to e\le y).
+\end{align*}
+\emph{Claim:} $(c,a,b,d,y)\in\Gamma_g$ iff
+$d\in D\wedge(\Phi\to\Psi)\wedge(\neg\Phi\to y=d)$.
+($\Rightarrow$) By Lemma~\ref{lem:gfield-spec}(1),(2), because $\Phi$ says
+exactly that $a<b$ and $S(c,a,b,d)\neq\emptyset$.
+($\Leftarrow$) If $\Phi$ holds, $\Psi$ says that $y$ is a largest element of
+$S(c,a,b,d)$, and so is $g(c,a,b,d)$ by Lemma~\ref{lem:gfield-spec}(1); hence
+$y=g(c,a,b,d)$. If $\Phi$ fails, $y=d=g(c,a,b,d)$ by
+Lemma~\ref{lem:gfield-spec}(2).
+
+The right-hand side is definable: $d\in D$ and $e\preceq d$ by
+Lemma~\ref{lem:dp-data}, whose hypotheses are (D1) and (D3); $z=h_{a,b}(e)$ by Lemma~\ref{lem:theta-def};
+$z\le c$, $a<b$, $e\le y$ and $y=d$ by Lemma~\ref{lem:dp-order};
+quantifiers by Lemmas~\ref{lem:dp-exists} and~\ref{lem:dp-forall};
+connectives by Lemma~\ref{lem:dp-bool}; all variables are placed by
+Lemma~\ref{lem:dp-reindex}.
+\end{proof}
+
+\begin{lemma}[$g$ satisfies hypothesis (ii)]
+\label{lem:gfield-interval}
+\lean{FHW.gField_eq_on_Ioo, FHW.interior_gField_nonempty}
+\leanok
+\uses{def:gfield}
+Let $a<b$ and $e\preceq d$. Then there are $\kappa<\mu$ with
+$\Ioo\kappa\mu\subseteq\Ioo ab$ and $g(c,a,b,d)=e$ for all
+$c\in\Ioo\kappa\mu$. Consequently
+$\{c : g(c,a,b,d)=e\}\cap\Ioo ab$ has nonempty interior.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:theta, lem:gfield-spec, lem:initseg-finite}
+Let $E=\seg d$ (finite, Lemma~\ref{lem:initseg-finite}) and
+$E^+=\{e'\in E : e<e'\}$. Put $\kappa=h_{a,b}(e)$. If $E^+\neq\emptyset$,
+let $e^+=\min E^+$ and $\mu=h_{a,b}(e^+)$; otherwise $\mu=b$. By
+Lemma~\ref{lem:theta}(3), $a<\kappa<\mu\le b$.
+
+Let $c\in\Ioo\kappa\mu$. Then $e\in S(c,a,b,d)$ since $e\preceq d$ and
+$h_{a,b}(e)=\kappa<c$. So by Lemma~\ref{lem:gfield-spec}(1),
+$g(c,a,b,d)$ is the largest element of $S(c,a,b,d)$. Let
+$e'\in S(c,a,b,d)$. If $e<e'$, then $e'\in E^+$, so $e^+\le e'$ and
+$\mu=h_{a,b}(e^+)\le h_{a,b}(e')\le c<\mu$, a contradiction. Hence $e'\le e$
+for all $e'\in S(c,a,b,d)$, and $e$ is the largest element:
+$g(c,a,b,d)=e$.
+
+Finally $\Ioo\kappa\mu$ is open, nonempty and contained in
+$\{c : g(c,a,b,d)=e\}\cap\Ioo ab$, so it is contained in the interior
+(\texttt{interior\_maximal}).
+\end{proof}
+
+\begin{lemma}[The hypotheses of Proposition 3.8 hold]
+\label{lem:field-hyp}
+\lean{FHW.hyp_gField}
+\leanok
+\uses{def:gfield, def:hyp, def:dense-omega, def:field}
+$\mathrm{Hyp}$ (Definition~\ref{def:hyp}) holds for $\cS$, $U=\Ioo uv$, $D$,
+$\prec$ and $g$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{lem:gfield-spec, lem:gfield-interval, lem:gfield-def}
+(H0): $\Ioo uv$ is open (\texttt{isOpen\_Ioo}), order-connected, and
+nonempty since $u<v$. (H1): (D3). (H2): (D2). (H3):
+Lemma~\ref{lem:gfield-spec}(3). (H4): Lemma~\ref{lem:gfield-interval}.
+(H5): (D1), (D3) and Lemma~\ref{lem:gfield-def}.
+\end{proof}

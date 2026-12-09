@@ -1,0 +1,112 @@
+% Lean module FHW.RealField.FirstOrder -- file FHW/RealField/FirstOrder.lean
+
+%======================================================================
+\chapter{Expansions of the real field: first-order forms}
+\label{chap:field-fo}
+%======================================================================
+
+\leanmodule{FHW.RealField.FirstOrder}{FHW.Definability.Bridge, FHW.RealField.Discrete}
+
+The results of Chapters~\ref{chap:integers} and~\ref{chap:field-discrete} for
+first-order expansions of the real field. Like the other \texttt{FirstOrder} modules, this one is only a translation
+through Lemma~\ref{lem:bridge}; these modules are the only ones that import
+\texttt{FHW.Definability.Bridge} and with it Mathlib's model theory.
+
+\begin{corollary}[First-order form]
+\label{cor:field-fo}
+\lean{FHW.def_int_firstOrder, FHW.def_isOpen_firstOrder}
+\leanok
+\uses{lem:bridge, thm:field-Z, thm:field-open}
+Let $\mathcal R$ be an expansion of $(\R,<,+,\cdot)$ that defines a dense
+$\omega$-orderable set. Then $\mathcal R$ defines $\mathbb Z$, and every open
+subset of every $\R^\iota$, $\iota$ a finite type.
+\end{corollary}
+
+\begin{proof}
+\leanok
+\uses{lem:bridge, lem:fhw-dense, thm:field-Z, thm:field-open}
+The definability structure of Lemma~\ref{lem:bridge} (for the language of
+$\mathcal R$) expands the real field, since $\mathcal R$ defines $+$ and
+$\cdot$. By Lemma~\ref{lem:fhw-dense}, a dense $\omega$-orderable set in the
+sense of~\cite{FHW} is one in the sense of
+Definition~\ref{def:dense-omega}. Apply Theorems~\ref{thm:field-Z}
+and~\ref{thm:field-open}.
+\end{proof}
+
+\begin{remark}[Comparison with Theorem~E of~\cite{HT}]
+\label{rem:HT-E}
+Theorem~E of~\cite{HT} assumes that an expansion of the real field defines
+$f\colon D\to U$ with $D$ closed and discrete, $U$ an open interval and
+$f(D)$ dense in $U$, and concludes that every open subset of every $\R^n$ is
+definable. That hypothesis implies the one of
+Corollary~\ref{cor:field-fo}:
+\begin{itemize}
+  \item $f(D)$ is infinite (it is dense in $U$), so $D$ is infinite. Since
+        $D$ is closed and discrete, every bounded subset of $D$ is finite. So
+        $x\lhd y:\iff |x|<|y|\vee(|x|=|y|\wedge x<y)$ is a definable ordering
+        of $D$ of type $\omega$.
+  \item Order $f(D)$ by the $\lhd$-least preimage:
+        $x\prec y$ iff the $\lhd$-least element of $f^{-1}(x)$ is
+        $\lhd$-below the $\lhd$-least element of $f^{-1}(y)$. This is a
+        definable ordering of type $\omega$ (as in~\cite[Fact~3.2]{FHW}), and
+        $f(D)$ is dense in $U$.
+\end{itemize}
+So Corollary~\ref{cor:field-fo} contains Theorem~E of~\cite{HT}. The proof
+follows the same plan: build $g$ from the field operations, then apply the
+coding theorem. Three features of the construction here are chosen with
+formalization in mind:
+\begin{itemize}
+  \item $\theta$ maps all of $\R$ into $(0,1)$, so elements of $\seg d$
+        outside $U$ need no special treatment and $U$ is never normalized;
+  \item $g$ selects the largest $e\in\seg d$ with $h_{a,b}(e)\le c$, so the
+        open interval on which $g=e$ is explicit
+        (Lemma~\ref{lem:gfield-interval});
+  \item $\mathbb Z$ is obtained directly from one open subset of $U$
+        (Lemma~\ref{lem:harmonic}).
+\end{itemize}
+\end{remark}
+
+\begin{remark}[Converse]
+For an expansion $\mathcal R$ of the real field, defining $\mathbb Z$ and
+defining a dense $\omega$-orderable set are equivalent. If $\mathcal R$
+defines $\mathbb Z$, take $D=\mathbb Q\cap(0,1)$. Write each $q\in D$ in
+lowest terms as $q=r/s$ with $r,s\in\N$, and order $D$ by the value of the
+Cantor polynomial $\pi(r,s)=\frac{(r+s)(r+s+1)}{2}+s$. Coprimality is
+definable from $\mathbb Z$ and the field operations, and $\pi$ is injective
+on $\N^2$, so this is a definable ordering of $D$ of type $\omega$. This
+direction is not part of the blueprint.
+\end{remark}
+
+\begin{corollary}[First-order form]
+\label{cor:discrete-fo}
+\lean{FHW.def_int_of_discrete_firstOrder}
+\leanok
+\uses{lem:bridge, thm:discrete-Z}
+Let $\mathcal R$ be an expansion of $(\R,<,+,\cdot)$ that defines a discrete
+set $D\subseteq\R^\iota$ (discrete in Mathlib's sense,
+\texttt{IsDiscrete}) and a function $f\colon D\to\R$ such that $f(D)$ is
+somewhere dense. Then $\mathcal R$ defines $\mathbb Z$, and every open subset
+of every $\R^\kappa$, $\kappa$ a finite type.
+\end{corollary}
+
+\begin{proof}
+\leanok
+\uses{lem:bridge, lem:discrete-iff, thm:discrete-Z}
+Apply Theorem~\ref{thm:discrete-Z} to the definability structure of
+Lemma~\ref{lem:bridge}, which expands the real field. Here $D$ is discrete in
+the sense of Definition~\ref{def:discrete} by Lemma~\ref{lem:discrete-iff},
+and we extend $f$ by $0$ outside $D$, which does not change $\Gamma_f$.
+\end{proof}
+
+\begin{remark}[Relation to earlier results]
+\label{rem:hieronymi}
+Hieronymi proved that $(\R,+,\cdot,f)$ defines $\mathbb Z$ whenever
+$D\subseteq\R$ is closed and discrete and $f\colon D^k\to\R$ has somewhere
+dense image~\cite{H10}. He later extended this to discrete $D\subseteq K$ for
+subfields $K$ of $\R$~\cite{H11}. For $K=\R$ this is the special case of
+Corollary~\ref{cor:discrete-fo} in which the discrete set is a cartesian power
+$D^k$ (which is discrete in $\R^k$ when $D$ is discrete in $\R$). Here the
+proof goes through dense $\omega$-orders: the rank function $\rho$ makes every
+definable discrete set definably $\omega$-orderable, so the image becomes a
+dense $\omega$-orderable set.
+\end{remark}

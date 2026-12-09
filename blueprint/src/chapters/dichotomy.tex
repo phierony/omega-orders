@@ -1,0 +1,33 @@
+% Lean module FHW.Dichotomy -- file FHW/Dichotomy.lean
+
+%======================================================================
+\chapter{A dichotomy for expansions of the real field}
+\label{chap:dichotomy}
+%======================================================================
+
+\leanmodule{FHW.Dichotomy}{FHW.RealField.Integers, FHW.SBCT.Main}
+
+This module is the only one that imports both Part~III and Part~IV. It
+shows the intended pattern for future work: a result that needs several parts
+goes into a new module importing exactly those parts, so that nothing else
+depends on both.
+
+\begin{corollary}[Dichotomy for expansions of the real field]
+\label{cor:field-dichotomy}
+\lean{FHW.DefStructure.field_dichotomy}
+\uses{def:field, def:dsigma}
+Let $\cS$ be a definability structure that expands the real field. Then
+$\{x\in\R^1 : x_0\in\mathbb Z\}\in\cS$, or for every finite $\alpha$ every
+$D_\Sigma$ set $A\subseteq\R^\alpha$ has nonempty interior or is nowhere dense.
+\end{corollary}
+
+\begin{proof}
+\uses{def:no-dense, thm:field-Z, lem:field-add, thm:sbct}
+Distinguish two cases (\texttt{by\_cases} on $\mathrm{NoDense}(\cS)$). If
+$\mathrm{NoDense}(\cS)$ fails, then by Definition~\ref{def:no-dense} some
+$D\subseteq\R$ is a dense $\omega$-orderable set for $\cS$, and
+Theorem~\ref{thm:field-Z} gives the first alternative. If
+$\mathrm{NoDense}(\cS)$ holds, then $\cS$ expands $(\R,<,+)$ by
+Lemma~\ref{lem:field-add}, and Theorem~\ref{thm:sbct} gives the second
+alternative.
+\end{proof}
