@@ -1,13 +1,6 @@
 import Mathlib
 import FHW.Density
 
-/-!
-# Neighbours, left approximations and decoding (Chapter 7 of the blueprint)
-
-The blueprint assumes in this chapter that `≺` is an ω-order on `D`. None of the lemmas below
-uses this, so their Lean statements hold for an arbitrary relation `prec`.
--/
-
 namespace FHW
 
 open Set

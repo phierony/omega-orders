@@ -2,6 +2,7 @@ import FHW.Bridge
 import FHW.Construction
 import FHW.Decoding
 import FHW.DecodingDef
+import FHW.Definability.Structure
 import FHW.Density
 import FHW.Discrete
 import FHW.Field

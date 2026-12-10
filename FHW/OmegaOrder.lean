@@ -1,13 +1,6 @@
 import Mathlib
 import FHW.Toolkit
 
-/-!
-# Facts about ω-orders (Chapter 4 of the blueprint)
-
-Throughout, `prec` (written `≺`) is a relation on `ℝ` and `D ⊆ ℝ`; most results assume that
-`≺` is an ω-order on `D`, with `h.rank` the map `ν` of (O2).
--/
-
 namespace FHW
 
 open Set

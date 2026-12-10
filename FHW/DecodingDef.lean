@@ -1,12 +1,6 @@
 import Mathlib
 import FHW.Decoding
 
-/-!
-# Definability of the decoding (Chapter 8 of the blueprint)
-
-Throughout, `h : Hyp S U D prec g`.
--/
-
 namespace FHW
 
 open Set

@@ -1,13 +1,6 @@
 import Mathlib
 import FHW.Construction
 
-/-!
-# Proof of Proposition 3.8 (Chapter 10 of the blueprint)
-
-Theorems `thm:subsets` and `thm:open`, and the main results stated in Chapter 2:
-`thm:main` (`FHW.prop_3_8`) and `cor:fo` (`FHW.prop_3_8_firstOrder`).
--/
-
 namespace FHW
 
 open Set

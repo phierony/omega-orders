@@ -1,12 +1,6 @@
 import Mathlib
 import FHW.Field
 
-/-!
-# Discrete sets with a somewhere dense image (Chapter 11, Section 11.6)
-
-Throughout, `ι` is a finite type and `‖x‖ = max_j |x j|` is the sup norm on `ℝ^ι`.
--/
-
 namespace FHW
 
 open Set
@@ -410,6 +404,12 @@ theorem def_imagePrec {S : DefStructure} (hS : S.ExpandsField) (hD : IsDiscreteS
   · intro h
     exact ⟨_, _, ⟨hy, rfl⟩, ⟨hz, rfl⟩, h⟩
 
+end FHW
+
+namespace FHW
+
+open Set
+
 /-- Lemma `lem:somewhere-dense`. -/
 theorem exists_dense_Ioo_of_interior_closure {E : Set ℝ} (hE : (interior (closure E)).Nonempty) :
     ∃ u v : ℝ, u < v ∧ (∀ a b : ℝ, a < b → Ioo a b ⊆ Ioo u v → (E ∩ Ioo a b).Nonempty) ∧
@@ -420,6 +420,9 @@ theorem exists_dense_Ioo_of_interior_closure {E : Set ℝ} (hE : (interior (clos
     exact (closure_inter_open_nonempty_iff isOpen_Ioo).1 ⟨_, hsub (hab' hmid), hmid⟩
   · rw [hfin.isClosed.closure_eq] at hsub
     exact (Set.Ioo_infinite huv) (hfin.subset hsub)
+
+variable {ι : Type} [Fintype ι]
+variable {D : Set (ι → ℝ)} {x : ι → ℝ}
 
 /-- Theorem `thm:discrete-Z`: a definable discrete `D ⊆ ℝ^ι` with a definable `f` whose image
 is somewhere dense yields `ℤ` and every open subset of every `ℝ^κ`, `κ` finite. -/

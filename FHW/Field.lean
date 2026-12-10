@@ -1,10 +1,6 @@
 import Mathlib
 import FHW.Main
 
-/-!
-# Expansions of the real field: defining `ℤ` (Chapter 11, Sections 11.1–11.5)
--/
-
 namespace FHW
 
 open Set

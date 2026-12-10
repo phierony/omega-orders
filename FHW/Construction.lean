@@ -1,13 +1,6 @@
 import Mathlib
 import FHW.DecodingDef
 
-/-!
-# The construction (Chapter 9 of the blueprint)
-
-Throughout, `h : Hyp S U D prec g`, and `ι` is a finite type indexing the coordinates. A
-*target* is a tuple `t : ι → ℝ` with `t i ∈ D` for all `i`.
--/
-
 namespace FHW
 
 open Set

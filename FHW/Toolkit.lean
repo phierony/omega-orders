@@ -1,14 +1,6 @@
 import Mathlib
 import FHW.Bridge
 
-/-!
-# Definability toolkit (Chapter 3 of the blueprint)
-
-Definable predicates (`FHW.DefStructure.DefPred`) and the closure properties used to prove that
-concrete predicates are definable. Variables are indexed by arbitrary finite types: `Option α`
-adds one variable `none` to `α`, and `α ⊕ β` adds a tuple of variables indexed by `β`.
--/
-
 namespace FHW
 
 namespace DefStructure

@@ -1,10 +1,6 @@
 import Mathlib
 import FHW.Setting
 
-/-!
-# First-order definability is a definability structure (Lemma `lem:bridge`)
--/
-
 namespace FHW
 
 open Set

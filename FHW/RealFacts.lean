@@ -1,10 +1,6 @@
 import Mathlib
 import FHW.OmegaOrder
 
-/-!
-# Elementary facts about `ℝ` (Chapter 5 of the blueprint)
--/
-
 namespace FHW
 
 open Set

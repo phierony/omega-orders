@@ -1,12 +1,6 @@
 import Mathlib
 import FHW.RealFacts
 
-/-!
-# Consequences of density (Chapter 6 of the blueprint)
-
-Throughout, `h : Hyp S U D prec g`.
--/
-
 namespace FHW
 
 open Set
