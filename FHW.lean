@@ -16,6 +16,7 @@ import FHW.Field
 import FHW.Main
 import FHW.OmegaOrder
 import FHW.Order.OmegaOrder
+import FHW.Prop38.Construction
 import FHW.Prop38.Decoding
 import FHW.Prop38.DecodingDef
 import FHW.Prop38.Density
