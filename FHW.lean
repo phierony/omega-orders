@@ -24,5 +24,6 @@ import FHW.Prop38.FirstOrder
 import FHW.Prop38.Hyp
 import FHW.Prop38.Main
 import FHW.RealFacts
+import FHW.RealField.Squeeze
 import FHW.Setting
 import FHW.Toolkit
