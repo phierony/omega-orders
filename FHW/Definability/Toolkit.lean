@@ -230,16 +230,41 @@ protected theorem graph {D : Set ℝ} {g : ℝ → ℝ → ℝ → ℝ → ℝ}
 
 /-! ### Lemma `lem:def-lub`: suprema and infima -/
 
+omit [Finite α] in
+/-- Reindexing `snoc(y, t)` along `Option.map some` gives `snoc(y ∘ some, t)`. -/
+private theorem elim'_comp_map_some (t : ℝ) (y : Option α → ℝ) :
+    Option.elim' t y ∘ Option.map some = Option.elim' t (y ∘ some) := by
+  funext i
+  cases i <;> rfl
+
 /-- Lemma `lem:def-lub`, suprema: for a definable predicate `P` on `ℝ^(Option α)`, the predicate
 `IsLUB S_x s` of `snoc(x, s)` is definable, where `S_x = {t | P (snoc(x, t))}`. -/
 protected theorem isLUB {P : (Option α → ℝ) → Prop} (hP : S.DefPred P) :
     S.DefPred fun y : Option α → ℝ ↦ IsLUB {t | P (Option.elim' t (y ∘ some))} (y none) := by
-  sorry
+  have hub : S.DefPred fun y : Option α → ℝ ↦
+      y none ∈ upperBounds {t | P (Option.elim' t (y ∘ some))} := by
+    refine ((hP.reindex (Option.map some)).imp (DefPred.le none (some none))).forall_option.of_iff
+      fun y ↦ ?_
+    simp only [elim'_comp_map_some]
+    rfl
+  refine (hub.and ((hub.reindex (Option.map some)).imp
+    (DefPred.le (some none) none)).forall_option).of_iff fun y ↦ ?_
+  simp only [elim'_comp_map_some]
+  rfl
 
 /-- Lemma `lem:def-lub`, infima: the predicate `IsGLB S_x s` of `snoc(x, s)` is definable. -/
 protected theorem isGLB {P : (Option α → ℝ) → Prop} (hP : S.DefPred P) :
     S.DefPred fun y : Option α → ℝ ↦ IsGLB {t | P (Option.elim' t (y ∘ some))} (y none) := by
-  sorry
+  have hlb : S.DefPred fun y : Option α → ℝ ↦
+      y none ∈ lowerBounds {t | P (Option.elim' t (y ∘ some))} := by
+    refine ((hP.reindex (Option.map some)).imp (DefPred.le (some none) none)).forall_option.of_iff
+      fun y ↦ ?_
+    simp only [elim'_comp_map_some]
+    rfl
+  refine (hlb.and ((hlb.reindex (Option.map some)).imp
+    (DefPred.le none (some none))).forall_option).of_iff fun y ↦ ?_
+  simp only [elim'_comp_map_some]
+  rfl
 
 end DefPred
 
