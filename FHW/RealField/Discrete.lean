@@ -1,6 +1,5 @@
 import FHW.Analysis.DiscreteSets
 import FHW.RealField.Integers
-import Mathlib
 
 /-!
 # Discrete sets with a somewhere dense image
