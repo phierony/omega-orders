@@ -21,12 +21,12 @@ The mathematics is written out in full detail as a
 `blueprint/src/` (`content.tex` is the driver, one file per chapter in
 `chapters/`).
 
-**Status:** Proposition 3.8 and the real-field results (Parts II and III, and
-the parts of Part I they use) are complete. Every node there is formalized and
-proved, there is no `sorry`, and the main theorems use only the axioms
-`propext`, `Classical.choice` and `Quot.sound`. The Strong Baire Category
-Theorem (Part IV), the dichotomy (Part V) and the new nodes of Part I are
-stated in Lean; their proofs are still `sorry`. The formalized declarations
+**Status:** Parts I, II and III (the foundations, Proposition 3.8 and the
+real-field results) are complete. Every node there is formalized and proved,
+there is no `sorry`, and every declaration uses only the axioms `propext`,
+`Classical.choice` and `Quot.sound`. The Strong Baire Category Theorem
+(Part IV) and the dichotomy (Part V) are stated in Lean; their proofs are
+still `sorry`. The formalized declarations
 are in the module layout below: one file per blueprint chapter, each importing
 only the Mathlib files it needs.
 
