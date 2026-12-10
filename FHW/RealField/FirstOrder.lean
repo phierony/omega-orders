@@ -1,6 +1,5 @@
 import FHW.Definability.Bridge
 import FHW.RealField.Discrete
-import Mathlib
 
 /-!
 # Expansions of the real field: first-order forms
