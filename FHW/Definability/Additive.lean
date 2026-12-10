@@ -1,5 +1,4 @@
 import FHW.Definability.Toolkit
-import Mathlib
 
 /-!
 # Expansions of the ordered additive group
