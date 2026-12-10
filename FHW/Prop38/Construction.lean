@@ -1,6 +1,5 @@
 import FHW.Prop38.Decoding
 import FHW.Prop38.Density
-import Mathlib
 
 /-!
 # The construction
