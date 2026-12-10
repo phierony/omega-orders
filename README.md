@@ -26,7 +26,7 @@ the parts of Part I they use) are complete. Every node there is formalized and
 proved, there is no `sorry`, and the main theorems use only the axioms
 `propext`, `Classical.choice` and `Quot.sound`. The Strong Baire Category
 Theorem (Part IV), the dichotomy (Part V) and the new nodes of Part I are
-written in the blueprint and not yet formalized. The formalized declarations
+stated in Lean; their proofs are still `sorry`. The formalized declarations
 are in the module layout below: one file per blueprint chapter, each importing
 only the Mathlib files it needs.
 
