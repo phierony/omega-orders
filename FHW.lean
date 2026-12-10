@@ -21,6 +21,7 @@ import FHW.Prop38.Decoding
 import FHW.Prop38.DecodingDef
 import FHW.Prop38.Density
 import FHW.Prop38.Hyp
+import FHW.Prop38.Main
 import FHW.RealFacts
 import FHW.Setting
 import FHW.Toolkit
