@@ -190,6 +190,28 @@ protected theorem eq_const (i : α) (a : ℝ) : S.DefPred fun x : α → ℝ ↦
   have h : S.DefPred fun x : Fin 1 → ℝ ↦ x 0 = a := S.def_const a
   exact (h.reindex fun _ ↦ i).of_iff fun _ ↦ Iff.rfl
 
+/-- Order atoms with a parameter: `a < x i`, as `∃ t, t = a ∧ t < x i`. -/
+protected theorem const_lt (a : ℝ) (i : α) : S.DefPred fun x : α → ℝ ↦ a < x i := by
+  refine ((DefPred.eq_const none a).and (DefPred.lt none (some i))).exists_option.of_iff
+    fun x ↦ ?_
+  change (∃ t, t = a ∧ t < x i) ↔ a < x i
+  constructor
+  · rintro ⟨t, rfl, h⟩
+    exact h
+  · intro h
+    exact ⟨a, rfl, h⟩
+
+/-- Order atoms with a parameter: `x i < a`, as `∃ t, t = a ∧ x i < t`. -/
+protected theorem lt_const (i : α) (a : ℝ) : S.DefPred fun x : α → ℝ ↦ x i < a := by
+  refine ((DefPred.eq_const none a).and (DefPred.lt (some i) none)).exists_option.of_iff
+    fun x ↦ ?_
+  change (∃ t, t = a ∧ x i < t) ↔ x i < a
+  constructor
+  · rintro ⟨t, rfl, h⟩
+    exact h
+  · intro h
+    exact ⟨a, rfl, h⟩
+
 /-- Lemma `lem:dp-param`: substituting parameters `a` for the variables indexed by `β`. -/
 protected theorem subst_sum {P : (α ⊕ β → ℝ) → Prop} (hP : S.DefPred P) (a : β → ℝ) :
     S.DefPred fun x : α → ℝ ↦ P (Sum.elim x a) := by

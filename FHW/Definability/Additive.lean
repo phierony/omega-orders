@@ -156,6 +156,31 @@ theorem linear_le (hS : S.ExpandsAdd) (n : α → ℤ) (c : ℝ) :
     S.DefPred fun x : α → ℝ ↦ ∑ i, (n i : ℝ) * x i + c ≤ 0 :=
   linear_rel hS (R := fun s t ↦ s ≤ t) (DefPred.le 0 1) n c
 
+section Atoms
+
+variable {β : Type} [Finite β]
+
+/-- `x i < x j + x k` is definable: `∃ s, s = x j + x k ∧ x i < s`. -/
+theorem lt_add (hS : S.ExpandsAdd) (i j k : β) :
+    S.DefPred fun x : β → ℝ ↦ x i < x j + x k := by
+  have hadd : S.DefPred fun x : Fin 3 → ℝ ↦ x 2 = x 0 + x 1 := hS.def_add
+  refine ((hadd.reindex ![some j, some k, none]).and
+    (DefPred.lt (some i) none)).exists_option.of_iff fun x ↦ ?_
+  change (∃ s, s = x j + x k ∧ x i < s) ↔ _
+  constructor
+  · rintro ⟨s, rfl, h⟩
+    exact h
+  · intro h
+    exact ⟨_, rfl, h⟩
+
+/-- `|x i - x j| < x k` is definable. -/
+theorem abs_sub_lt (hS : S.ExpandsAdd) (i j k : β) :
+    S.DefPred fun x : β → ℝ ↦ |x i - x j| < x k :=
+  ((lt_add hS i k j).and (lt_add hS j k i)).of_iff fun x ↦ by
+    rw [abs_sub_lt_iff, sub_lt_iff_lt_add, sub_lt_iff_lt_add]
+
+end Atoms
+
 end DefStructure.DefPred
 
 end FHW
