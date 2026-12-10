@@ -27,6 +27,7 @@ $E\subseteq\R$ be $D_\Sigma$.
 \end{theorem}
 
 \begin{proof}
+\leanok
 \uses{lem:two-param-nd}
 (1) Let $X$ witness that $E$ is $D_\Sigma$. Each $X_{r,s}\subseteq E$ is
 compact, hence closed, with empty interior, hence nowhere dense
@@ -45,6 +46,7 @@ is nowhere dense; in particular $P(\alpha)$ holds.
 \end{lemma}
 
 \begin{proof}
+\leanok
 $\R^\alpha$ has exactly one point, and every subset is open. If
 $A=\emptyset$ it is nowhere dense; otherwise $A=\R^\alpha$ is open and
 nonempty.
@@ -61,6 +63,7 @@ $W\subseteq\overline{\mathrm{int}\,A}$.
 \end{lemma}
 
 \begin{proof}
+\leanok
 \uses{lem:open-pi, lem:dsigma-box}
 Let $x\in W$ and let $N$ be an open neighbourhood of $x$. By
 Lemma~\ref{lem:open-pi} there is a box $Q=Q(a,b)\ni x$ with $a_i<b_i$ and
@@ -82,6 +85,7 @@ $P(\texttt{Option}\,\alpha)$.
 \end{lemma}
 
 \begin{proof}
+\leanok
 \uses{lem:box-closure, lem:dsigma-box, lem:dsigma-proj, lem:dsigma-fibre,
   lem:dsigma-fsigma, lem:sbct-dense-of, thm:sbct-one, lem:ku,
   lem:baire-open, lem:dense-closure}
@@ -136,16 +140,20 @@ be $D_\Sigma$. Then $A$ has nonempty interior or is nowhere dense.
 \end{theorem}
 
 \begin{proof}
+\leanok
 \uses{lem:sbct-empty, lem:sbct-step, lem:dsigma-equiv}
-By induction over finite types (\texttt{Finite.induction\_empty\_option}):
+By induction over finite types (\texttt{Finite.induction\_empty\_option}),
+applied to the statement ``if $\beta$ is finite, then $P(\beta)$'' (the
+transport step of that induction principle assumes no finiteness):
 $P(\texttt{PEmpty})$ is Lemma~\ref{lem:sbct-empty}, and
 $P(\alpha)\Rightarrow P(\texttt{Option}\,\alpha)$ is
 Lemma~\ref{lem:sbct-step}. For the transport along $e\colon\alpha\simeq\beta$:
 if $A\subseteq\R^\beta$ is $D_\Sigma$, then its preimage under the
-homeomorphism $x\mapsto x\circ e^{-1}$ is $D_\Sigma$
-(Lemma~\ref{lem:dsigma-equiv}), and homeomorphisms preserve nonempty
-interior and nowhere density (\texttt{Homeomorph.image\_interior},
-\texttt{Homeomorph.image\_closure}).
+homeomorphism $\varphi\colon x\mapsto x\circ e^{-1}$ is $D_\Sigma$
+(Lemma~\ref{lem:dsigma-equiv}), and preimages under a homeomorphism
+commute with interior and closure (\texttt{Homeomorph.preimage\_interior},
+\texttt{Homeomorph.preimage\_closure}); as $\varphi$ is surjective,
+$\varphi^{-1}(A)$ has nonempty interior, or is nowhere dense, iff $A$ does.
 \end{proof}
 
 \begin{theorem}[Density of the interior]
@@ -158,6 +166,7 @@ open and $W\subseteq\overline A$, then $W\subseteq\overline{\mathrm{int}\,A}$.
 \end{theorem}
 
 \begin{proof}
+\leanok
 \uses{lem:sbct-dense-of, thm:sbct}
 Lemma~\ref{lem:sbct-dense-of}, whose hypothesis $P(\alpha)$ is
 Theorem~\ref{thm:sbct}.

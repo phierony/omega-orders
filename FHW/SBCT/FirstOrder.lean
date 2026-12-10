@@ -32,6 +32,12 @@ theorem sbct_firstOrder {L : FirstOrder.Language} [L.Structure ℝ]
     {A : Set (α → ℝ)} (hA : A = ⋃ r > 0, ⋃ s > 0, X r s) :
     ((interior A).Nonempty ∨ IsNowhereDense A) ∧
       ∀ W : Set (α → ℝ), IsOpen W → W ⊆ closure A → W ⊆ closure (interior A) := by
-  sorry
+  let S := DefStructure.ofLanguage L hlt
+  have hS : S.ExpandsAdd := ⟨hadd⟩
+  -- a dense ω-orderable set for `S` would be excluded by `hno`
+  have hND : S.NoDenseOmega := fun D ⟨hD, ⟨u, v, huv, hdense⟩, ⟨prec, hω, hprec⟩⟩ ↦
+    hno D (Ioo u v) prec hD isOpen_Ioo (nonempty_Ioo.2 huv) hdense hprec hω.exists_rank
+  have hAD : S.IsDSigma A := ⟨X, hX_cpt, hX_mono, hA, hX_def⟩
+  exact ⟨DefStructure.sbct hS hND hAD, fun W hW hWA ↦ DefStructure.sbct_dense hS hND hAD hW hWA⟩
 
 end FHW
