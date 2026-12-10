@@ -8,7 +8,7 @@ A Lean 4 + Mathlib formalization of
 - its consequences for **expansions of the real field**: a dense ω-orderable
   set, or a discrete set `D ⊆ ℝⁿ` with `f : D → ℝ` of somewhere dense image,
   already gives `ℤ` and every open subset of every `ℝⁿ`;
-- **in progress:** the **Strong Baire Category Theorem** (Theorem 4.1 of the
+- the **Strong Baire Category Theorem** (Theorem 4.1 of the
   same paper): in an expansion of `(ℝ,<,+)` without a dense ω-orderable set,
   every D_Σ set has interior or is nowhere dense. It rests on Lemmas 3.1–3.4
   of Hieronymi–Walsberg, which the blueprint also proves.
@@ -21,12 +21,11 @@ The mathematics is written out in full detail as a
 `blueprint/src/` (`content.tex` is the driver, one file per chapter in
 `chapters/`).
 
-**Status:** Parts I, II and III (the foundations, Proposition 3.8 and the
-real-field results) are complete. Every node there is formalized and proved,
-there is no `sorry`, and every declaration uses only the axioms `propext`,
-`Classical.choice` and `Quot.sound`. The Strong Baire Category Theorem
-(Part IV) and the dichotomy (Part V) are stated in Lean; their proofs are
-still `sorry`. The formalized declarations
+**Status:** complete. Every node of the blueprint (all five parts: the
+foundations, Proposition 3.8, the real-field results, the Strong Baire
+Category Theorem and the dichotomy) is formalized and proved, there is no
+`sorry`, and every declaration uses only the axioms `propext`,
+`Classical.choice` and `Quot.sound`. The formalized declarations
 are in the module layout below: one file per blueprint chapter, each importing
 only the Mathlib files it needs.
 

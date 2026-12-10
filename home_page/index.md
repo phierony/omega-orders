@@ -18,7 +18,7 @@ This project formalizes in Lean 4 and Mathlib:
   ω-orderable set, or a discrete set with a function of somewhere dense
   image, already defines $\mathbb Z$ and every open subset of every
   $\mathbb R^n$.
-* in progress: the Strong Baire Category Theorem (Theorem 4.1 of the same
+* the Strong Baire Category Theorem (Theorem 4.1 of the same
   paper), with Lemmas 3.1–3.4 of Hieronymi and Walsberg on monotone families
   of nowhere dense sets, and the resulting dichotomy for expansions of the
   real field: either $\mathbb Z$ is definable, or every $D_\Sigma$ set has
