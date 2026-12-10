@@ -173,6 +173,30 @@ theorem lt_add (hS : S.ExpandsAdd) (i j k : β) :
   · intro h
     exact ⟨_, rfl, h⟩
 
+/-- `c + x j ≤ x k` is definable: it is `¬ ∃ p, p = c ∧ x k < p + x j`. -/
+theorem const_add_le (hS : S.ExpandsAdd) (c : ℝ) (j k : β) :
+    S.DefPred fun x : β → ℝ ↦ c + x j ≤ x k := by
+  refine ((DefPred.eq_const none c).and
+    (lt_add hS (some k) none (some j))).exists_option.not.of_iff fun x ↦ ?_
+  change (¬∃ p, p = c ∧ x k < p + x j) ↔ _
+  constructor
+  · intro h
+    exact not_lt.1 fun h' ↦ h ⟨c, rfl, h'⟩
+  · rintro h ⟨p, rfl, h'⟩
+    exact not_lt.2 h h'
+
+/-- `x k + x j ≤ c` is definable: it is `¬ ∃ p, p = c ∧ p < x k + x j`. -/
+theorem add_le_const (hS : S.ExpandsAdd) (k j : β) (c : ℝ) :
+    S.DefPred fun x : β → ℝ ↦ x k + x j ≤ c := by
+  refine ((DefPred.eq_const none c).and
+    (lt_add hS none (some k) (some j))).exists_option.not.of_iff fun x ↦ ?_
+  change (¬∃ p, p = c ∧ p < x k + x j) ↔ _
+  constructor
+  · intro h
+    exact not_lt.1 fun h' ↦ h ⟨c, rfl, h'⟩
+  · rintro h ⟨p, rfl, h'⟩
+    exact not_lt.2 h h'
+
 /-- `|x i - x j| < x k` is definable. -/
 theorem abs_sub_lt (hS : S.ExpandsAdd) (i j k : β) :
     S.DefPred fun x : β → ℝ ↦ |x i - x j| < x k :=

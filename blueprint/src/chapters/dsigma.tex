@@ -52,6 +52,7 @@ $A=\bigcup_{n\in\N}X_{n+1,1/(n+1)}$, a countable union of closed sets.
 \end{lemma}
 
 \begin{proof}
+\leanok
 $\supseteq$ is (Σ3). If $x\in X_{r,s}$, choose $n$ with $n+1\ge r$ and
 $1/(n+1)\le s$; then $X_{r,s}\subseteq X_{n+1,1/(n+1)}$ by (Σ2). Compact sets
 are closed.
@@ -67,6 +68,7 @@ $a,b\in\R^\alpha$, then $A\cap Q(a,b)$ is $D_\Sigma$.
 \end{lemma}
 
 \begin{proof}
+\leanok
 \uses{lem:lin, lem:dp-param, lem:dp-finite, lem:dp-bool, lem:dp-reindex}
 Let $(X_{r,s})$ witness that $A$ is $D_\Sigma$ and put
 $X'_{r,s}=X_{r,s}\cap\{z : \forall i,\ a_i+s\le z_i\wedge z_i+s\le b_i\}$.
@@ -96,6 +98,7 @@ $\pi(A)\subseteq\R^\alpha$.
 \end{lemma}
 
 \begin{proof}
+\leanok
 \uses{lem:dp-exists, lem:dp-reindex}
 Use $\pi(X_{r,s})$: it is the image of $X_{r,s}$ under the continuous map
 $w\mapsto w\circ\texttt{some}$, hence compact (\texttt{IsCompact.image});
@@ -117,14 +120,14 @@ then $A_x\subseteq\R$ is $D_\Sigma$ (Definition~\ref{def:dsigma-real}).
 \end{lemma}
 
 \begin{proof}
+\leanok
 \uses{lem:dp-param, lem:dp-reindex}
-Put $Y_{r,s}=(X_{r,s})_x=\{t : \snoc(x,t)\in X_{r,s}\}$. The map
-$t\mapsto\snoc(x,t)$ is continuous, so $Y_{r,s}$ is closed. If
-$X_{r,s}\subseteq\mathrm{ball}(0,R)$ then
-$|t|\le\|\snoc(x,t)\|<R$ for $t\in Y_{r,s}$, so $Y_{r,s}$ is bounded, hence
-compact (\texttt{Metric.isCompact\_of\_isClosed\_isBounded}). Monotonicity
-and $A_x=\bigcup Y$ are inherited, and the defining set of $Y$ is that of
-$X$ with the parameters $x$ substituted (Lemma~\ref{lem:dp-param}).
+Put $Y_{r,s}=(X_{r,s})_x=\{t : \snoc(x,t)\in X_{r,s}\}$. It is the image of
+the compact set $X_{r,s}\cap\{w : w\circ\texttt{some}=x\}$ (a compact set
+intersected with a closed set) under the continuous map $w\mapsto w_\star$,
+hence compact (\texttt{IsCompact.image}). Monotonicity and $A_x=\bigcup Y$
+are inherited, and the defining set of $Y$ is that of $X$ with the parameters
+$x$ substituted (Lemma~\ref{lem:dp-param}).
 \end{proof}
 
 \begin{lemma}[Change of index type]
@@ -137,10 +140,11 @@ $\{x\in\R^\alpha : x\circ e^{-1}\in A\}$ is $D_\Sigma$.
 \end{lemma}
 
 \begin{proof}
+\leanok
 \uses{lem:dp-reindex}
-Use $X'_{r,s}=\{x : x\circ e^{-1}\in X_{r,s}\}$, the preimage of $X_{r,s}$
-under the homeomorphism $x\mapsto x\circ e^{-1}$
-(\texttt{Homeomorph.piCongrLeft}); compactness, monotonicity and the union
-are preserved, and definability follows by reindexing along
-$e^{-1}\oplus\mathrm{id}$ (Lemma~\ref{lem:dp-reindex}).
+Use $X'_{r,s}=\{x : x\circ e^{-1}\in X_{r,s}\}$. It is the image of $X_{r,s}$
+under the continuous map $y\mapsto y\circ e$, hence compact
+(\texttt{IsCompact.image}); monotonicity and the union are preserved, and
+definability follows by reindexing along $e^{-1}\oplus\mathrm{id}$
+(Lemma~\ref{lem:dp-reindex}).
 \end{proof}
