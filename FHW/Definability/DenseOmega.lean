@@ -1,6 +1,5 @@
 import FHW.Analysis.RealFacts
 import FHW.Definability.Toolkit
-import Mathlib
 
 /-!
 # Dense ω-orderable sets
