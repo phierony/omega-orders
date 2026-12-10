@@ -27,8 +27,8 @@ proved, there is no `sorry`, and the main theorems use only the axioms
 `propext`, `Classical.choice` and `Quot.sound`. The Strong Baire Category
 Theorem (Part IV), the dichotomy (Part V) and the new nodes of Part I are
 written in the blueprint and not yet formalized. The formalized declarations
-are still in the flat files `FHW/*.lean` and are being moved to the module
-layout below.
+are in the module layout below: one file per blueprint chapter, each importing
+only the Mathlib files it needs.
 
 Links: [web site](https://phierony.github.io/omega-orders/) ·
 [blueprint](https://phierony.github.io/omega-orders/blueprint/) ·
@@ -56,8 +56,8 @@ what it needs. Each blueprint chapter is one Lean module (module
 of the nodes it uses. For example, `FHW.DSigma.Basic` needs only Part I, and
 `FHW.SBCT.Main` does not import Proposition 3.8. Only
 `FHW.Definability.Bridge` and the `FirstOrder` modules import Mathlib's model
-theory. Each Lean file should import only the Mathlib files it needs, not
-all of Mathlib (the existing flat files still do; this is fixed in the move).
+theory. Each Lean file imports only the Mathlib files it needs, never all of
+Mathlib.
 
 | Part | Chapter | Lean module | Imports (FHW) |
 |---|---|---|---|
