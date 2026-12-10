@@ -1,4 +1,7 @@
-import Mathlib
+import Mathlib.Basic.Real.Basic
+import Mathlib.Data.Set.Card
+import Mathlib.Data.Set.Finite.Lemmas
+import Mathlib.Order.Interval.Finset.Nat
 
 /-!
 # Facts about ω-orders
