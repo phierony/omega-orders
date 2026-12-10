@@ -8,7 +8,9 @@
 \leanmodule{FHW.Topology.KuratowskiUlam}{Mathlib only}
 
 This chapter is pure topology. Throughout, $\alpha$ is a finite type, and
-fibres $A_x$ are as in the conventions of the introduction.
+fibres $A_x$ are as in the conventions of the introduction. (Lemmas
+\ref{lem:ku-closed} and~\ref{lem:ku} hold for every type $\alpha$, and their
+Lean statements do not assume finiteness.)
 
 \begin{lemma}[Closed sets with empty interior]
 \label{lem:ku-closed}
@@ -21,6 +23,7 @@ and nowhere dense.
 \end{lemma}
 
 \begin{proof}
+\leanok
 $E=\bigcap_{t\in\Ioo q{q'}}\{x : \snoc(x,t)\in F\}$ is an intersection of
 preimages of $F$ under continuous maps, hence closed. Suppose $O\subseteq E$
 is open and nonempty. Then
@@ -41,6 +44,7 @@ $M=\{x\in\R^\alpha : \mathrm{int}\,A_x\ne\emptyset\}$ is meagre
 \end{lemma}
 
 \begin{proof}
+\leanok
 \uses{lem:ku-closed}
 Each $F_n\subseteq A$ has empty interior. Let $x\in M$. The fibres
 $(F_n)_x$ are closed (preimages under $t\mapsto\snoc(x,t)$) and cover $A_x$.
@@ -70,6 +74,7 @@ in $M$.
 \end{lemma}
 
 \begin{proof}
+\leanok
 Let $G_j=O_j\cup(\R^\alpha\setminus\overline V)$. It is open, and dense: a
 nonempty open set $W$ either meets $V$, and then $W\cap V\subseteq
 \overline{O_j}$ meets $O_j$, or is disjoint from $V$, and then from
