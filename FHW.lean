@@ -7,6 +7,7 @@ import FHW.DecodingDef
 import FHW.Definability.Additive
 import FHW.Definability.Bridge
 import FHW.Definability.DenseOmega
+import FHW.Definability.Field
 import FHW.Definability.Structure
 import FHW.Definability.Toolkit
 import FHW.Density
