@@ -1,5 +1,5 @@
 import FHW.Order.OmegaOrder
-import Mathlib
+import Mathlib.Analysis.Normed.Ring.Lemmas
 
 /-!
 # Discrete sets and their ranks
