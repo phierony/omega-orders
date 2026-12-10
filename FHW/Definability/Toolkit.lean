@@ -1,6 +1,7 @@
 import FHW.Definability.Structure
 import FHW.Order.OmegaOrder
-import Mathlib
+import Mathlib.Basic.Finite.Sum
+import Mathlib.Data.Fin.VecNotation
 
 /-!
 # Definability toolkit
