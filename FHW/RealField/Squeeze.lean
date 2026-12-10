@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Analysis.Normed.Order.Lattice
 
 /-!
 # Squeezing ℝ into an interval
