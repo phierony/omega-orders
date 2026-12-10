@@ -36,4 +36,8 @@ theorem DefStructure.isDenseOmegaOrderable_of {S : DefStructure} {D V : Set ℝ}
   exact ((DefPred.mem hD 0).and ((DefPred.mem hD 1).and (DefPred.prec hlhd 0 1))).of_iff
     fun _ ↦ Iff.rfl
 
+/-- `NoDense(S)` (Definition `def:no-dense`): no `D ⊆ ℝ` is a dense ω-orderable set for `S`. -/
+def DefStructure.NoDenseOmega (S : DefStructure) : Prop :=
+  ∀ D : Set ℝ, ¬S.IsDenseOmegaOrderable D
+
 end FHW

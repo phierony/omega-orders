@@ -10,6 +10,7 @@
 \begin{definition}[Expanding the ordered additive group]
 \label{def:add}
 \lean{FHW.DefStructure.ExpandsAdd}
+\leanok
 \uses{def:defstr}
 A definability structure $\cS$ \emph{expands $(\R,<,+)$} if
 $\{x\in\R^3 : x_2=x_0+x_1\}\in\cS$.
@@ -19,6 +20,7 @@ $\{x\in\R^3 : x_2=x_0+x_1\}\in\cS$.
 \label{lem:lin}
 \lean{FHW.DefStructure.DefPred.eq_linear, FHW.DefStructure.DefPred.linear_eq,
   FHW.DefStructure.DefPred.linear_lt, FHW.DefStructure.DefPred.linear_le}
+\leanok
 \uses{def:add, def:defpred}
 Assume $\cS$ expands $(\R,<,+)$. Let $\alpha$ be finite, $n\colon\alpha\to\mathbb Z$
 and $c\in\R$, and put $\ell(x)=\sum_{i\in\alpha}n_ix_i+c$. Then the predicate

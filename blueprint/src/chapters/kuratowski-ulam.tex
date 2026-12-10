@@ -13,6 +13,7 @@ fibres $A_x$ are as in the conventions of the introduction.
 \begin{lemma}[Closed sets with empty interior]
 \label{lem:ku-closed}
 \lean{FHW.isNowhereDense_setOf_forall_mem_Ioo}
+\leanok
 Let $F\subseteq\R^{\texttt{Option}\,\alpha}$ be closed with empty interior,
 and $q<q'$. Then
 $E=\{x\in\R^\alpha : \forall t\in\Ioo q{q'},\ \snoc(x,t)\in F\}$ is closed
@@ -32,6 +33,7 @@ interior, hence nowhere dense (\texttt{IsClosed.isNowhereDense\_iff}).
 \begin{lemma}[Kuratowski--Ulam for $F_\sigma$ sets; {\cite[Fact~2.1]{FHW}}]
 \label{lem:ku}
 \lean{FHW.isMeagre_setOf_interior_fibre_nonempty}
+\leanok
 Let $A=\bigcup_{n\in\N}F_n\subseteq\R^{\texttt{Option}\,\alpha}$ with each
 $F_n$ closed, and suppose $A$ has empty interior. Then
 $M=\{x\in\R^\alpha : \mathrm{int}\,A_x\ne\emptyset\}$ is meagre
@@ -60,6 +62,7 @@ $M$ is meagre. In Lean: \texttt{IsNowhereDense.isMeagre},
 \begin{lemma}[Baire category in an open set]
 \label{lem:baire-open}
 \lean{FHW.exists_mem_iInter_not_mem_of_isMeagre}
+\leanok
 Let $V\subseteq\R^\alpha$ be open and nonempty, $(O_j)_{j\in J}$ a countable
 family of open sets with $V\subseteq\overline{O_j}$ for all $j$, and
 $M\subseteq\R^\alpha$ meagre. Then some $x\in V$ lies in every $O_j$ and not

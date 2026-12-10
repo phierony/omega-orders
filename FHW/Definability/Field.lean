@@ -21,6 +21,11 @@ structure DefStructure.ExpandsField (S : DefStructure) : Prop where
   /-- The graph of multiplication is definable. -/
   def_mul : S.Def {x : Fin 3 → ℝ | x 2 = x 0 * x 1}
 
+/-- Lemma `lem:field-add`: an expansion of the real field expands `(ℝ, <, +)`. -/
+theorem DefStructure.ExpandsField.expandsAdd {S : DefStructure} (hS : S.ExpandsField) :
+    S.ExpandsAdd := by
+  sorry
+
 /-! ### Polynomial predicates -/
 
 /-- Lemma `lem:poly-graph`: the graph `y = p(x)` of a polynomial, with `y` the variable `none`. -/

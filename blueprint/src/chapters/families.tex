@@ -11,6 +11,7 @@
 \label{def:family}
 \lean{FHW.DefStructure.DefFamily, FHW.DefStructure.DefFamily₂,
   FHW.FamilyIncreasing, FHW.FamilyDecreasing, FHW.FamilyMonotone₂}
+\leanok
 \uses{def:defstr}
 A \emph{one-parameter family} is a map $t\mapsto A_t\subseteq\R$; only the
 members with $t>0$ matter, and $\bigcup A$ means $\bigcup_{t>0}A_t$. It is
@@ -30,6 +31,7 @@ $0<s'\le s$ (larger in $r$, smaller in $s$).
 \label{lem:family-ops}
 \lean{FHW.DefStructure.DefFamily.def_mem, FHW.DefStructure.DefFamily₂.fix,
   FHW.DefStructure.DefFamily₂.iUnion, FHW.DefStructure.DefFamily.inter_Ioo}
+\leanok
 \uses{def:family, def:add}
 \begin{enumerate}
   \item If $A$ is a definable one-parameter family and $t>0$, then
@@ -55,6 +57,7 @@ order atoms with parameters (Lemma~\ref{lem:dp-order}).
 \begin{lemma}[Closures are definable]
 \label{lem:closure-family}
 \lean{FHW.DefStructure.DefFamily.closure, FHW.DefStructure.def_closure}
+\leanok
 \uses{def:family, def:add}
 Assume $\cS$ expands $(\R,<,+)$. If $A$ is a definable one-parameter family,
 so is $t\mapsto\overline{A_t}$. If $\{x\in\R^1 : x_0\in X\}\in\cS$, then

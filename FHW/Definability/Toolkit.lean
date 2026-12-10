@@ -228,6 +228,19 @@ protected theorem graph {D : Set ℝ} {g : ℝ → ℝ → ℝ → ℝ → ℝ}
   have h : S.DefPred fun x : Fin 5 → ℝ ↦ x 3 ∈ D ∧ x 4 = g (x 0) (x 1) (x 2) (x 3) := hg
   exact (h.reindex ![i, j, k, p, l]).of_iff fun _ ↦ Iff.rfl
 
+/-! ### Lemma `lem:def-lub`: suprema and infima -/
+
+/-- Lemma `lem:def-lub`, suprema: for a definable predicate `P` on `ℝ^(Option α)`, the predicate
+`IsLUB S_x s` of `snoc(x, s)` is definable, where `S_x = {t | P (snoc(x, t))}`. -/
+protected theorem isLUB {P : (Option α → ℝ) → Prop} (hP : S.DefPred P) :
+    S.DefPred fun y : Option α → ℝ ↦ IsLUB {t | P (Option.elim' t (y ∘ some))} (y none) := by
+  sorry
+
+/-- Lemma `lem:def-lub`, infima: the predicate `IsGLB S_x s` of `snoc(x, s)` is definable. -/
+protected theorem isGLB {P : (Option α → ℝ) → Prop} (hP : S.DefPred P) :
+    S.DefPred fun y : Option α → ℝ ↦ IsGLB {t | P (Option.elim' t (y ∘ some))} (y none) := by
+  sorry
+
 end DefPred
 
 end DefStructure

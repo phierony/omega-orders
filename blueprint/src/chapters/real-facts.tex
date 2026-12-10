@@ -113,6 +113,7 @@ $c=\sup_k p_k$ (\texttt{ciSup}). Then $p_n<p_{n+1}\le c$
 \begin{lemma}[Dense in an interval]
 \label{lem:dense-closure}
 \lean{FHW.Ioo_subset_closure_of_forall_Ioo}
+\leanok
 Let $u<v$ and $E\subseteq\R$ such that $E\cap\Ioo ab\ne\emptyset$ for all
 $a<b$ with $\Ioo ab\subseteq\Ioo uv$. Then $\Ioo uv\subseteq\overline E$; in
 particular $E$ is not nowhere dense.
@@ -152,6 +153,7 @@ each gives an injective map $\N\to E$, so $E$ is infinite
 \begin{lemma}[A box in the closure]
 \label{lem:box-closure}
 \lean{FHW.exists_box_subset_closure}
+\leanok
 If $A\subseteq\R^\alpha$ is not nowhere dense, there are $a,b\in\R^\alpha$
 with $a_i<b_i$ for all $i$ and $Q(a,b)\subseteq\overline A$.
 \end{lemma}

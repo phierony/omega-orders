@@ -14,6 +14,7 @@ $\pi(A)$ are as in the conventions of the introduction.
 \begin{definition}[$D_\Sigma$ sets]
 \label{def:dsigma}
 \lean{FHW.DefStructure.IsDSigma}
+\leanok
 \uses{def:defstr}
 Let $\alpha$ be finite. A set $A\subseteq\R^\alpha$ is \emph{$D_\Sigma$} (for
 $\cS$) if there are sets $X_{r,s}\subseteq\R^\alpha$ for $r,s>0$ such that:
@@ -34,6 +35,7 @@ Dolich--Miller--Steinhorn~\cite{DMS}.
 \begin{definition}[$D_\Sigma$ subsets of $\R$]
 \label{def:dsigma-real}
 \lean{FHW.DefStructure.IsDSigmaReal}
+\leanok
 \uses{def:family}
 A set $E\subseteq\R$ is \emph{$D_\Sigma$} if $E=\bigcup X$ for a definable
 monotone two-parameter family $X$ (Definition~\ref{def:family}) of compact
@@ -43,6 +45,7 @@ sets.
 \begin{lemma}[$D_\Sigma$ sets are $F_\sigma$]
 \label{lem:dsigma-fsigma}
 \lean{FHW.DefStructure.IsDSigma.eq_iUnion_closed}
+\leanok
 \uses{def:dsigma}
 If $(X_{r,s})$ witnesses that $A\subseteq\R^\alpha$ is $D_\Sigma$, then
 $A=\bigcup_{n\in\N}X_{n+1,1/(n+1)}$, a countable union of closed sets.
@@ -57,6 +60,7 @@ are closed.
 \begin{lemma}[Intersection with a box]
 \label{lem:dsigma-box}
 \lean{FHW.DefStructure.IsDSigma.inter_box}
+\leanok
 \uses{def:dsigma, def:add}
 Assume $\cS$ expands $(\R,<,+)$. If $A\subseteq\R^\alpha$ is $D_\Sigma$ and
 $a,b\in\R^\alpha$, then $A\cap Q(a,b)$ is $D_\Sigma$.
@@ -85,6 +89,7 @@ $X'_{r,s}=X_{r,s}\cap\{z : \forall i,\ a_i+s\le z_i\wedge z_i+s\le b_i\}$.
 \begin{lemma}[Projection]
 \label{lem:dsigma-proj}
 \lean{FHW.DefStructure.IsDSigma.proj}
+\leanok
 \uses{def:dsigma}
 If $A\subseteq\R^{\texttt{Option}\,\alpha}$ is $D_\Sigma$, so is
 $\pi(A)\subseteq\R^\alpha$.
@@ -105,6 +110,7 @@ $\texttt{inl}\,\star$ (Lemma~\ref{lem:dp-reindex}).
 \begin{lemma}[Fibres]
 \label{lem:dsigma-fibre}
 \lean{FHW.DefStructure.IsDSigma.fibre}
+\leanok
 \uses{def:dsigma, def:dsigma-real}
 If $A\subseteq\R^{\texttt{Option}\,\alpha}$ is $D_\Sigma$ and $x\in\R^\alpha$,
 then $A_x\subseteq\R$ is $D_\Sigma$ (Definition~\ref{def:dsigma-real}).
@@ -124,6 +130,7 @@ $X$ with the parameters $x$ substituted (Lemma~\ref{lem:dp-param}).
 \begin{lemma}[Change of index type]
 \label{lem:dsigma-equiv}
 \lean{FHW.DefStructure.IsDSigma.comp_equiv}
+\leanok
 \uses{def:dsigma}
 Let $e\colon\alpha\simeq\beta$. If $A\subseteq\R^\beta$ is $D_\Sigma$, then
 $\{x\in\R^\alpha : x\circ e^{-1}\in A\}$ is $D_\Sigma$.

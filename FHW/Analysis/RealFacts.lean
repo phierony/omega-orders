@@ -88,4 +88,18 @@ theorem exists_dense_Ioo_of_interior_closure {E : Set ℝ} (hE : (interior (clos
   · rw [hfin.isClosed.closure_eq] at hsub
     exact (Set.Ioo_infinite huv) (hfin.subset hsub)
 
+/-- Lemma `lem:dense-closure`: a set meeting every open subinterval of `(u, v)` is dense in
+`(u, v)`; in particular it is not nowhere dense. -/
+theorem Ioo_subset_closure_of_forall_Ioo {u v : ℝ} {E : Set ℝ} (huv : u < v)
+    (h : ∀ a b : ℝ, a < b → Ioo a b ⊆ Ioo u v → (E ∩ Ioo a b).Nonempty) :
+    Ioo u v ⊆ closure E ∧ ¬IsNowhereDense E := by
+  sorry
+
+/-- Lemma `lem:box-closure`: the closure of a set that is not nowhere dense contains an open box
+`Q(a, b) = {z | ∀ i, a i < z i < b i}` with `a i < b i` for all `i`. -/
+theorem exists_box_subset_closure {α : Type*} {A : Set (α → ℝ)}
+    (hA : ¬IsNowhereDense A) :
+    ∃ a b : α → ℝ, (∀ i, a i < b i) ∧ (univ.pi fun i ↦ Ioo (a i) (b i)) ⊆ closure A := by
+  sorry
+
 end FHW

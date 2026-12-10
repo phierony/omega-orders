@@ -13,6 +13,7 @@ the Strong Baire Category Theorem (Chapter~\ref{chap:sbct-one}).
 \begin{lemma}[Separated sets are finite]
 \label{lem:sep-finite}
 \lean{FHW.finite_of_separated}
+\leanok
 Let $S\subseteq\Icc mM$ and $\delta>0$ be such that $\delta\le|x-y|$ for all
 distinct $x,y\in S$. Then $S$ is finite.
 \end{lemma}
@@ -28,6 +29,7 @@ $\varphi$ is injective on $S$ with values in a finite set, and $S$ is finite
 \begin{lemma}[A gap between two points]
 \label{lem:gap-between}
 \lean{FHW.exists_gap_between}
+\leanok
 Let $C\subseteq\R$ be closed, $x,y\in C$ and $z\notin C$ with $x<z<y$. Let
 $a=\sup(C\cap\Icc xz)$ and $b=\inf(C\cap\Icc zy)$. Then $a,b\in C$,
 $x\le a<z<b\le y$ and $C\cap\Ioo ab=\emptyset$.
@@ -45,6 +47,7 @@ case is a contradiction.
 \begin{definition}[Gap lengths]
 \label{def:gap-lengths}
 \lean{FHW.gapLengths}
+\leanok
 For $C\subseteq\R$ let
 $\Lambda(C)=\{\ell>0 : \exists a\in C,\ a+\ell\in C,\
 C\cap\Ioo a{a+\ell}=\emptyset\}$, the set of lengths of bounded
@@ -54,6 +57,7 @@ complementary intervals of $C$.
 \begin{definition}[Endpoints]
 \label{def:endpoints}
 \lean{FHW.endpoints}
+\leanok
 For $K\subseteq\R$ and $\delta>0$ let $E_\delta(K)$ be the set of $e\in K$
 such that $K\cap\Ioo e{e+\delta}=\emptyset$ or
 $K\cap\Ioo{e-\delta}e=\emptyset$. If $\delta'\le\delta$ then
@@ -63,6 +67,7 @@ $E_\delta(K)\subseteq E_{\delta'}(K)$.
 \begin{lemma}[Endpoint sets are finite]
 \label{lem:endpoints-finite}
 \lean{FHW.endpoints_finite}
+\leanok
 \uses{def:endpoints}
 If $K\subseteq\R$ is bounded and $\delta>0$, then $E_\delta(K)$ is finite.
 \end{lemma}
@@ -79,6 +84,7 @@ $K\cap\Ioo{e-\delta}e=\emptyset$, and $E_\delta(K)$ is their union.
 \begin{lemma}[Endpoints form nets]
 \label{lem:endpoint-net}
 \lean{FHW.exists_endpoints_dense}
+\leanok
 \uses{def:endpoints}
 Let $K\subseteq\R$ be compact and nowhere dense and $\varepsilon>0$. Then
 there is $\delta\in(0,1]$ such that every $x\in K$ satisfies
@@ -108,6 +114,7 @@ $\varepsilon/2$ of some $x_i$, hence within $\varepsilon$ of $e_{x_i}$.
 \begin{lemma}[A dense member]
 \label{lem:dense-member}
 \lean{FHW.exists_dense_member}
+\leanok
 Let $(A_t)_{t>0}$ be subsets of $\R$ with $A_t\subseteq A_{t'}$ whenever
 $0<t\le t'$, and let $u<v$ be such that
 $\bigcup A$ meets every $\Ioo ab\subseteq\Ioo uv$ with $a<b$. Then for every
