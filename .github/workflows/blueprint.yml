@@ -64,8 +64,28 @@ jobs:
           lint: false          # set to true once a lint driver is configured
           mk_all-check: true   # FHW.lean must import every file in FHW/
 
+      # The docs action would upload and deploy in one step; its deploy then
+      # sometimes looks up the artifact before GitHub lists it. So it only
+      # builds here, and the deploy runs in a separate job.
       - name: Compile blueprint and documentation
         uses: leanprover-community/docgen-action@deed0cdc44dd8e5de07a300773eb751d33e32fc8 # 2025-10-26
         with:
           blueprint: true
           homepage: home_page
+          deploy: false
+
+      - name: Upload website (API documentation, blueprint and home page)
+        if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+        with:
+          path: home_page/_site
+
+  deploy:
+    needs: build_project
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    name: Deploy to GitHub Pages
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
