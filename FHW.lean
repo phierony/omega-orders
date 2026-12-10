@@ -5,6 +5,7 @@ import FHW.Construction
 import FHW.Decoding
 import FHW.DecodingDef
 import FHW.Definability.Bridge
+import FHW.Definability.DenseOmega
 import FHW.Definability.Structure
 import FHW.Definability.Toolkit
 import FHW.Density
