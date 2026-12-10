@@ -4,6 +4,7 @@ import FHW.Decoding
 import FHW.DecodingDef
 import FHW.Definability.Bridge
 import FHW.Definability.Structure
+import FHW.Definability.Toolkit
 import FHW.Density
 import FHW.Discrete
 import FHW.Field
