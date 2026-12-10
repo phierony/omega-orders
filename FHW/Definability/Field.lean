@@ -1,5 +1,5 @@
 import FHW.Definability.Additive
-import Mathlib
+import Mathlib.Algebra.MvPolynomial.Eval
 
 /-!
 # Expansions of the real field
