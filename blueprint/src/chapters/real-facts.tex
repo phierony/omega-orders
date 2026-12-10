@@ -120,6 +120,7 @@ particular $E$ is not nowhere dense.
 \end{lemma}
 
 \begin{proof}
+\leanok
 Let $x\in\Ioo uv$ and $\varepsilon>0$. The interval
 $\Ioo{\max(u,x-\varepsilon)}{\min(v,x+\varepsilon)}$ is nonempty and contained
 in $\Ioo uv$, so it contains a point of $E$, at distance less than
@@ -159,9 +160,13 @@ with $a_i<b_i$ for all $i$ and $Q(a,b)\subseteq\overline A$.
 \end{lemma}
 
 \begin{proof}
-\uses{lem:open-pi}
-Take $x\in\mathrm{int}\,\overline A$. Lemma~\ref{lem:open-pi} gives
-$\varepsilon>0$ such that the cube of radius $\varepsilon$ around $x$ lies
-in $\mathrm{int}\,\overline A$. Put $a_i=x_i-\varepsilon/2$ and
-$b_i=x_i+\varepsilon/2$.
+\leanok
+Take $x\in\mathrm{int}\,\overline A$. Since $\mathrm{int}\,\overline A$ is
+open in the product topology (\texttt{isOpen\_pi\_iff}), there are a finite
+set $I$ of indices and open sets $U_i\ni x_i$, $i\in I$, such that every $z$
+with $z_i\in U_i$ for all $i\in I$ lies in $\mathrm{int}\,\overline A$. For
+$i\in I$ choose $\varepsilon_i>0$ with
+$\Ioo{x_i-\varepsilon_i}{x_i+\varepsilon_i}\subseteq U_i$; for $i\notin I$ put
+$\varepsilon_i=1$. Then $a_i=x_i-\varepsilon_i$ and $b_i=x_i+\varepsilon_i$
+work.
 \end{proof}

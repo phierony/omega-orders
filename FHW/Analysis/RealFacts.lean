@@ -93,13 +93,36 @@ theorem exists_dense_Ioo_of_interior_closure {E : Set ℝ} (hE : (interior (clos
 theorem Ioo_subset_closure_of_forall_Ioo {u v : ℝ} {E : Set ℝ} (huv : u < v)
     (h : ∀ a b : ℝ, a < b → Ioo a b ⊆ Ioo u v → (E ∩ Ioo a b).Nonempty) :
     Ioo u v ⊆ closure E ∧ ¬IsNowhereDense E := by
-  sorry
+  have hsub : Ioo u v ⊆ closure E := by
+    intro x hx
+    refine Metric.mem_closure_iff.2 fun ε hε ↦ ?_
+    obtain ⟨y, hyE, hy⟩ := h (max u (x - ε)) (min v (x + ε))
+      (max_lt (lt_min huv (by linarith [hx.1])) (lt_min (by linarith [hx.2]) (by linarith)))
+      (Ioo_subset_Ioo (le_max_left _ _) (min_le_left _ _))
+    have h1 : x - ε < y := lt_of_le_of_lt (le_max_right _ _) hy.1
+    have h2 : y < x + ε := lt_of_lt_of_le hy.2 (min_le_right _ _)
+    exact ⟨y, hyE, by rw [Real.dist_eq]; exact abs_sub_lt_iff.2 ⟨by linarith, by linarith⟩⟩
+  refine ⟨hsub, fun hnd ↦ ?_⟩
+  have hint : Ioo u v ⊆ interior (closure E) := interior_maximal hsub isOpen_Ioo
+  have hnd' : interior (closure E) = ∅ := hnd
+  rw [hnd'] at hint
+  exact (nonempty_Ioo.2 huv).ne_empty (subset_empty_iff.1 hint)
 
 /-- Lemma `lem:box-closure`: the closure of a set that is not nowhere dense contains an open box
 `Q(a, b) = {z | ∀ i, a i < z i < b i}` with `a i < b i` for all `i`. -/
 theorem exists_box_subset_closure {α : Type*} {A : Set (α → ℝ)}
     (hA : ¬IsNowhereDense A) :
     ∃ a b : α → ℝ, (∀ i, a i < b i) ∧ (univ.pi fun i ↦ Ioo (a i) (b i)) ⊆ closure A := by
-  sorry
+  obtain ⟨x, hx⟩ := Set.nonempty_iff_ne_empty.2 hA
+  obtain ⟨I, u, hu, hIu⟩ := isOpen_pi_iff.1 isOpen_interior x hx
+  have hε : ∀ i, ∃ ε > (0 : ℝ), i ∈ I → Ioo (x i - ε) (x i + ε) ⊆ u i := by
+    intro i
+    by_cases hi : i ∈ I
+    · obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 (hu i hi).1 (x i) (hu i hi).2
+      exact ⟨ε, hε, fun _ ↦ by rwa [← Real.ball_eq_Ioo]⟩
+    · exact ⟨1, one_pos, fun h ↦ absurd h hi⟩
+  choose ε hε hsub using hε
+  refine ⟨fun i ↦ x i - ε i, fun i ↦ x i + ε i, fun i ↦ by linarith [hε i], fun z hz ↦ ?_⟩
+  exact interior_subset (hIu fun i hi ↦ hsub i (Finset.mem_coe.1 hi) (hz i (mem_univ i)))
 
 end FHW
