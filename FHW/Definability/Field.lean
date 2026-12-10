@@ -23,8 +23,8 @@ structure DefStructure.ExpandsField (S : DefStructure) : Prop where
 
 /-- Lemma `lem:field-add`: an expansion of the real field expands `(ℝ, <, +)`. -/
 theorem DefStructure.ExpandsField.expandsAdd {S : DefStructure} (hS : S.ExpandsField) :
-    S.ExpandsAdd := by
-  sorry
+    S.ExpandsAdd :=
+  ⟨hS.def_add⟩
 
 /-! ### Polynomial predicates -/
 
