@@ -1,6 +1,6 @@
 import FHW.Definability.Structure
 import FHW.Order.OmegaOrder
-import Mathlib
+import Mathlib.Topology.MetricSpace.Pseudo.Defs
 
 /-!
 # Proposition 3.8: hypotheses
