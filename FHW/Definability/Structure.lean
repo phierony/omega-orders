@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Basic.Finite.Defs
+import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Continuity
 
 /-!
 # Definability structures
