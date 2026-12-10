@@ -1,6 +1,5 @@
 import FHW.Prop38.Construction
 import FHW.Prop38.DecodingDef
-import Mathlib
 
 /-!
 # Proof of Proposition 3.8
