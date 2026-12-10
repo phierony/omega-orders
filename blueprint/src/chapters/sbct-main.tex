@@ -15,6 +15,7 @@ set $A\subseteq\R^\alpha$ has nonempty interior or is nowhere dense.
 \label{thm:sbct-one}
 \lean{FHW.DefStructure.isNowhereDense_of_isDSigmaReal,
   FHW.DefStructure.interior_nonempty_of_isDSigmaReal}
+\leanok
 \uses{def:dsigma-real, def:add, def:no-dense}
 Assume that $\cS$ expands $(\R,<,+)$ and $\mathrm{NoDense}(\cS)$, and let
 $E\subseteq\R$ be $D_\Sigma$.
@@ -37,6 +38,7 @@ but $\Ioo ab\subseteq\mathrm{int}\,\overline E$.
 \begin{lemma}[No coordinates]
 \label{lem:sbct-empty}
 \lean{FHW.DefStructure.sbct_of_isEmpty}
+\leanok
 \uses{def:dsigma}
 If $\alpha$ is empty, then every $A\subseteq\R^\alpha$ has nonempty interior or
 is nowhere dense; in particular $P(\alpha)$ holds.
@@ -51,6 +53,7 @@ nonempty.
 \begin{lemma}[From the first clause to the second]
 \label{lem:sbct-dense-of}
 \lean{FHW.DefStructure.subset_closure_interior_of_sbct}
+\leanok
 \uses{def:dsigma, def:add}
 Let $\alpha$ be finite and assume $P(\alpha)$. If $A\subseteq\R^\alpha$ is
 $D_\Sigma$, $W\subseteq\R^\alpha$ is open and $W\subseteq\overline A$, then
@@ -72,6 +75,7 @@ meets $\mathrm{int}\,A$, i.e.\ $x\in\overline{\mathrm{int}\,A}$.
 \begin{lemma}[The induction step]
 \label{lem:sbct-step}
 \lean{FHW.DefStructure.sbct_option}
+\leanok
 \uses{def:dsigma, def:add, def:no-dense}
 Let $\alpha$ be finite. Then $P(\alpha)$ implies
 $P(\texttt{Option}\,\alpha)$.
@@ -124,6 +128,7 @@ dense. We show that $A$ has nonempty interior.
 \begin{theorem}[Strong Baire Category Theorem; {\cite[Theorem~4.1]{FHW}}]
 \label{thm:sbct}
 \lean{FHW.DefStructure.sbct}
+\leanok
 \uses{def:dsigma, def:add, def:no-dense}
 Let $\cS$ be a definability structure that expands $(\R,<,+)$ with
 $\mathrm{NoDense}(\cS)$. Let $\alpha$ be finite and let $A\subseteq\R^\alpha$
@@ -146,6 +151,7 @@ interior and nowhere density (\texttt{Homeomorph.image\_interior},
 \begin{theorem}[Density of the interior]
 \label{thm:sbct-dense}
 \lean{FHW.DefStructure.sbct_dense}
+\leanok
 \uses{def:dsigma, def:add, def:no-dense}
 Under the hypotheses of Theorem~\ref{thm:sbct}, if $W\subseteq\R^\alpha$ is
 open and $W\subseteq\overline A$, then $W\subseteq\overline{\mathrm{int}\,A}$.

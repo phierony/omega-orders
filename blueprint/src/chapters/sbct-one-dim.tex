@@ -62,6 +62,7 @@ dense means \texttt{IsNowhereDense}: the closure has empty interior.
 \begin{definition}[The chain order of a family]
 \label{def:chain-prec}
 \lean{FHW.chainPrec}
+\leanok
 \uses{def:family}
 For a one-parameter family $A$ let $E=\bigcup A$ and define
 \[
@@ -74,6 +75,7 @@ For a one-parameter family $A$ let $E=\bigcup A$ and define
 \begin{lemma}[The chain order is an $\omega$-order]
 \label{lem:chain-order}
 \lean{FHW.isOmegaOrder_chainPrec}
+\leanok
 \uses{def:chain-prec, def:omega}
 Let $A$ be a monotone one-parameter family of finite sets such that
 $E=\bigcup A$ is infinite. Then $\prec_A$ is an $\omega$-order on $E$.
@@ -117,6 +119,7 @@ Lemma~\ref{lem:omega-of-finite}.
 \begin{lemma}[The chain order is definable]
 \label{lem:chain-def}
 \lean{FHW.DefStructure.def_iUnion_family, FHW.DefStructure.def_chainPrec}
+\leanok
 \uses{def:chain-prec, def:defpred}
 If $A$ is a definable one-parameter family, then
 $\{x\in\R^1 : x_0\in\bigcup A\}\in\cS$ and
@@ -133,6 +136,7 @@ atoms, connectives and quantifiers over $t$.
 \begin{lemma}[Families of finite sets; {\cite[Lemma~3.1]{HW}}]
 \label{lem:finite-family}
 \lean{FHW.DefStructure.isNowhereDense_iUnion_of_finite}
+\leanok
 \uses{def:family, def:no-dense}
 Assume $\mathrm{NoDense}(\cS)$. Let $A$ be a definable monotone
 one-parameter family of finite subsets of $\R$. Then $\bigcup A$ is nowhere
@@ -163,6 +167,7 @@ at once.
 \begin{lemma}[Dichotomy; {\cite[Lemma~3.2]{HW}}]
 \label{lem:dichotomy}
 \lean{FHW.DefStructure.dichotomy}
+\leanok
 \uses{def:add, def:gap-lengths}
 Assume $\cS$ expands $(\R,<,+)$. Then one of the following holds.
 \begin{enumerate}
@@ -208,6 +213,7 @@ $C\cap\Ioo ab=\emptyset$, so $b-a\in L$ and $b-a\le y-x<\delta$.
 \begin{lemma}[A definable family of finite nets]
 \label{lem:net-family}
 \lean{FHW.DefStructure.exists_net_family}
+\leanok
 \uses{def:family, def:add}
 Assume $\cS$ expands $(\R,<,+)$, and let $K$ be a definable one-parameter
 family of compact nowhere dense subsets of $\R$. Then there is a definable
@@ -247,6 +253,7 @@ h+h=s\wedge e\in E_h(K_t)\big)$ (Lemma~\ref{lem:def-lub}).
 \begin{lemma}[Decreasing families; {\cite[Lemma~3.3]{HW}}]
 \label{lem:decreasing-nd}
 \lean{FHW.DefStructure.isNowhereDense_iUnion_of_decreasing}
+\leanok
 \uses{def:family, def:add, def:no-dense}
 Assume that $\cS$ expands $(\R,<,+)$ and $\mathrm{NoDense}(\cS)$. Let $A$
 be a definable decreasing one-parameter family of nowhere dense subsets of
@@ -290,6 +297,7 @@ In both cases this contradicts $I\subseteq\overline{\bigcup K}$.
 \begin{lemma}[Increasing families; {\cite[Lemma~3.3]{HW}}]
 \label{lem:increasing-nd}
 \lean{FHW.DefStructure.isNowhereDense_iUnion_of_increasing}
+\leanok
 \uses{def:family, def:add, def:no-dense}
 Assume that $\cS$ expands $(\R,<,+)$ and $\mathrm{NoDense}(\cS)$. Let $A$
 be a definable increasing one-parameter family of nowhere dense subsets of
@@ -333,6 +341,7 @@ contradiction.
 \begin{lemma}[Two-parameter families; {\cite[Lemma~3.4]{HW}}, {\cite[Fact~3.4]{FHW}}]
 \label{lem:two-param-nd}
 \lean{FHW.DefStructure.isNowhereDense_iUnion₂}
+\leanok
 \uses{def:family, def:add, def:no-dense}
 Assume that $\cS$ expands $(\R,<,+)$ and $\mathrm{NoDense}(\cS)$. Let $X$ be
 a definable monotone two-parameter family of nowhere dense subsets of $\R$.
