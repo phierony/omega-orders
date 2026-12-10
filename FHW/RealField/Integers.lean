@@ -1,6 +1,6 @@
 import FHW.Prop38.Main
 import FHW.RealField.Decoding
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # The integers and the open sets
