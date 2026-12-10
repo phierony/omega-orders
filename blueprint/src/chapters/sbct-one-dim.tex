@@ -82,6 +82,7 @@ $E=\bigcup A$ is infinite. Then $\prec_A$ is an $\omega$-order on $E$.
 \end{lemma}
 
 \begin{proof}
+\leanok
 \uses{lem:omega-of-finite}
 For $e\in\R$ let $T(e)=\{t>0 : e\in A_t\}$.
 \begin{enumerate}
@@ -127,6 +128,7 @@ $\{x\in\R^2 : x_0\prec_A x_1\}\in\cS$.
 \end{lemma}
 
 \begin{proof}
+\leanok
 \uses{lem:dp-exists, lem:dp-forall, lem:dp-bool, lem:dp-order, lem:dp-reindex}
 $x\in\bigcup A\iff\exists t\,(0<t\wedge x\in A_t)$. The formula of
 Definition~\ref{def:chain-prec} uses only membership in the family, order
@@ -144,6 +146,7 @@ dense.
 \end{lemma}
 
 \begin{proof}
+\leanok
 \uses{lem:somewhere-dense, lem:chain-order, lem:chain-def, def:dense-omega}
 Suppose $E=\bigcup A$ is not nowhere dense, i.e.\ somewhere dense. By
 Lemma~\ref{lem:somewhere-dense} there are $u<v$ such that $E$ meets every
@@ -180,6 +183,7 @@ Assume $\cS$ expands $(\R,<,+)$. Then one of the following holds.
 \end{lemma}
 
 \begin{proof}
+\leanok
 \uses{lem:closure-family, lem:sep-finite, lem:gap-between, lem:lin,
   lem:dp-exists, lem:dp-forall, lem:dp-bool}
 Suppose (1) fails: some definable bounded nowhere dense $X$ is infinite. Let
@@ -223,6 +227,7 @@ $e\in B_t$.
 \end{lemma}
 
 \begin{proof}
+\leanok
 \uses{lem:endpoint-net, lem:endpoints-finite, lem:def-lub, lem:lin,
   lem:dp-exists, lem:dp-forall, lem:dp-bool, lem:dp-reindex}
 For $t>0$ let $\Delta_t$ be the set of $\delta\in(0,1]$ such that every
@@ -261,6 +266,7 @@ $\R$. Then $\bigcup A$ is nowhere dense.
 \end{lemma}
 
 \begin{proof}
+\leanok
 \uses{lem:somewhere-dense, lem:closure-family, lem:family-ops,
   lem:dichotomy, lem:finite-family, lem:net-family, lem:lin, lem:dp-exists,
   lem:dp-bool, lem:dense-closure}
@@ -305,6 +311,7 @@ $\R$. Then $\bigcup A$ is nowhere dense.
 \end{lemma}
 
 \begin{proof}
+\leanok
 \uses{lem:somewhere-dense, lem:dense-member, lem:decreasing-nd, lem:def-lub,
   lem:lin, lem:dp-exists, lem:dp-forall, lem:dp-bool, lem:dense-closure}
 Suppose not, and take $u<v$ as in Lemma~\ref{lem:somewhere-dense}. For
@@ -349,6 +356,7 @@ Then $\bigcup X$ is nowhere dense.
 \end{lemma}
 
 \begin{proof}
+\leanok
 \uses{lem:family-ops, lem:decreasing-nd, lem:increasing-nd}
 For $r>0$ let $Y_r=\bigcup_{s>0}X_{r,s}$. For fixed $r$, the family
 $s\mapsto X_{r,s}$ is definable (Lemma~\ref{lem:family-ops}(2)) and
