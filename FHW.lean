@@ -26,6 +26,7 @@ import FHW.Prop38.Main
 import FHW.RealFacts
 import FHW.RealField.Decoding
 import FHW.RealField.Discrete
+import FHW.RealField.FirstOrder
 import FHW.RealField.Integers
 import FHW.RealField.Squeeze
 import FHW.Setting
