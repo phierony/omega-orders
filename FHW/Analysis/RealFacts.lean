@@ -1,4 +1,7 @@
-import Mathlib
+import Mathlib.Analysis.Normed.Order.Lattice
+import Mathlib.Order.CompletePartialOrder
+import Mathlib.Order.Interval.Set.Infinite
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Elementary facts about ℝ
