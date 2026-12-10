@@ -19,6 +19,7 @@ distinct $x,y\in S$. Then $S$ is finite.
 \end{lemma}
 
 \begin{proof}
+\leanok
 Let $\varphi(x)=\lfloor (x-m)/\delta\rfloor$ (\texttt{Nat.floor}). For
 $x\in S$, $\varphi(x)\le\lfloor(M-m)/\delta\rfloor$. If $\varphi(x)=\varphi(y)$
 then $|(x-m)/\delta-(y-m)/\delta|<1$, so $|x-y|<\delta$ and $x=y$. So
@@ -36,6 +37,7 @@ $x\le a<z<b\le y$ and $C\cap\Ioo ab=\emptyset$.
 \end{lemma}
 
 \begin{proof}
+\leanok
 $C\cap\Icc xz$ is compact and contains $x$, so it contains its supremum
 $a$ (by \texttt{IsCompact.sSup\_mem}). Then $x\le a\le z$, and $a\ne z$
 because $z\notin C$.
@@ -73,6 +75,7 @@ If $K\subseteq\R$ is bounded and $\delta>0$, then $E_\delta(K)$ is finite.
 \end{lemma}
 
 \begin{proof}
+\leanok
 \uses{lem:sep-finite}
 Let $R$ be the set of $e\in K$ with $K\cap\Ioo e{e+\delta}=\emptyset$. If
 $e<e'$ are in $R$, then $e'\in K$ is not in $\Ioo e{e+\delta}$, so
@@ -92,6 +95,7 @@ $|x-e|<\varepsilon$ for some $e\in E_\delta(K)$.
 \end{lemma}
 
 \begin{proof}
+\leanok
 For each $x\in K$ we find $\delta_x>0$ and $e_x\in E_{\delta_x}(K)$ with
 $|x-e_x|<\varepsilon/2$. Since $K$ is closed and nowhere dense, it has empty
 interior, so there is $z\in\Ioo{x-\varepsilon/2}{x+\varepsilon/2}\setminus K$.
@@ -123,6 +127,7 @@ $|x-a|<\varepsilon$ for some $a\in A_t$.
 \end{lemma}
 
 \begin{proof}
+\leanok
 Choose $N\ge1$ with $h:=(v-u)/N<\varepsilon$. For $k<N$ the interval
 $I_k=\Ioo{u+kh}{u+(k+1)h}$ contains some $a_k\in A_{t_k}$. Let
 $t=\max_kt_k$; as $A$ is increasing, all $a_k\in A_t$. For $x\in\Ioo uv$ let
