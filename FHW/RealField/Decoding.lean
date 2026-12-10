@@ -2,7 +2,6 @@ import FHW.Definability.DenseOmega
 import FHW.Definability.Field
 import FHW.Prop38.Hyp
 import FHW.RealField.Squeeze
-import Mathlib
 
 /-!
 # Decoding with the field operations
