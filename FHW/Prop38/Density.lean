@@ -1,6 +1,5 @@
 import FHW.Analysis.RealFacts
 import FHW.Prop38.Hyp
-import Mathlib
 
 /-!
 # Consequences of density
