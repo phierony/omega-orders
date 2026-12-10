@@ -1,6 +1,5 @@
 import FHW.Definability.Bridge
 import FHW.Prop38.Main
-import Mathlib
 
 /-!
 # Proposition 3.8: first-order form
