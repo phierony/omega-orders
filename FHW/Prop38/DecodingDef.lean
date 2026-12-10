@@ -1,7 +1,6 @@
 import FHW.Definability.Toolkit
 import FHW.Prop38.Decoding
 import FHW.Prop38.Hyp
-import Mathlib
 
 /-!
 # Definability of the decoding
