@@ -1,5 +1,5 @@
 import FHW.Definability.Structure
-import Mathlib
+import Mathlib.ModelTheory.Definability
 
 /-!
 # First-order definability
