@@ -1,25 +1,10 @@
 import Mathlib
 import FHW.Definability.Structure
+import FHW.Order.OmegaOrder
 
 namespace FHW
 
 open Set
-
-/-- `Preceq D prec x y` is `x ⪯ y`: `x ≺ y`, or `x = y ∈ D` (Definition `def:omega`). -/
-def Preceq (D : Set ℝ) (prec : ℝ → ℝ → Prop) (x y : ℝ) : Prop :=
-  prec x y ∨ (x = y ∧ y ∈ D)
-
-/-- `prec` is an *ω-order on `D`* (Definition `def:omega`). -/
-structure IsOmegaOrder (D : Set ℝ) (prec : ℝ → ℝ → Prop) : Prop where
-  /-- (O1) `x ≺ y` implies `x ∈ D` and `y ∈ D`. -/
-  mem_of_prec : ∀ {x y : ℝ}, prec x y → x ∈ D ∧ y ∈ D
-  /-- (O2) A map `ν : ℝ → ℕ`, bijective from `D` onto `ℕ`, with `x ≺ y ↔ ν x < ν y` on `D`. -/
-  exists_rank : ∃ ν : ℝ → ℕ, BijOn ν D univ ∧ ∀ x ∈ D, ∀ y ∈ D, (prec x y ↔ ν x < ν y)
-
-/-- A map `ν` as in (O2), fixed by choice. -/
-noncomputable def IsOmegaOrder.rank {D : Set ℝ} {prec : ℝ → ℝ → Prop}
-    (h : IsOmegaOrder D prec) : ℝ → ℕ :=
-  h.exists_rank.choose
 
 /-- The hypotheses `Hyp` of Proposition 3.8 (Definition `def:hyp`), for a definability
 structure `S`, sets `U, D ⊆ ℝ`, a relation `prec` (written `≺`) and `g : ℝ⁴ → ℝ`, curried and

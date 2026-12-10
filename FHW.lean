@@ -9,6 +9,7 @@ import FHW.Discrete
 import FHW.Field
 import FHW.Main
 import FHW.OmegaOrder
+import FHW.Order.OmegaOrder
 import FHW.RealFacts
 import FHW.Setting
 import FHW.Toolkit
