@@ -404,26 +404,6 @@ theorem def_imagePrec {S : DefStructure} (hS : S.ExpandsField) (hD : IsDiscreteS
   · intro h
     exact ⟨_, _, ⟨hy, rfl⟩, ⟨hz, rfl⟩, h⟩
 
-end FHW
-
-namespace FHW
-
-open Set
-
-/-- Lemma `lem:somewhere-dense`. -/
-theorem exists_dense_Ioo_of_interior_closure {E : Set ℝ} (hE : (interior (closure E)).Nonempty) :
-    ∃ u v : ℝ, u < v ∧ (∀ a b : ℝ, a < b → Ioo a b ⊆ Ioo u v → (E ∩ Ioo a b).Nonempty) ∧
-      E.Infinite := by
-  obtain ⟨u, v, huv, hsub⟩ := exists_Ioo_subset_of_interior_nonempty hE
-  refine ⟨u, v, huv, fun a b hab hab' ↦ ?_, fun hfin ↦ ?_⟩
-  · have hmid : (a + b) / 2 ∈ Ioo a b := ⟨by linarith, by linarith⟩
-    exact (closure_inter_open_nonempty_iff isOpen_Ioo).1 ⟨_, hsub (hab' hmid), hmid⟩
-  · rw [hfin.isClosed.closure_eq] at hsub
-    exact (Set.Ioo_infinite huv) (hfin.subset hsub)
-
-variable {ι : Type} [Fintype ι]
-variable {D : Set (ι → ℝ)} {x : ι → ℝ}
-
 /-- Theorem `thm:discrete-Z`: a definable discrete `D ⊆ ℝ^ι` with a definable `f` whose image
 is somewhere dense yields `ℤ` and every open subset of every `ℝ^κ`, `κ` finite. -/
 theorem DefStructure.def_int_of_discrete {S : DefStructure} (hS : S.ExpandsField)
