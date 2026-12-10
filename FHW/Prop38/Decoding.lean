@@ -1,5 +1,4 @@
 import FHW.Order.OmegaOrder
-import Mathlib
 
 /-!
 # Neighbours, left approximations and decoding
